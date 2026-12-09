@@ -41,7 +41,7 @@ export async function currentClass(fresh = false): Promise<ClassInfo> {
     return { id: "day-" + day, name: day, createdAt: 0, ...defaultSettings(), open: ALL_STEPS };
   }
   if (!fresh && cached && Date.now() - cached.at < CACHE_MS) return cached.value;
-  const value = (await store().activeClass()) || (await store().startClass("First class", defaultSettings()));
+  const value = (await store().activeClass()) || (await store().startClass(new Date().toISOString().slice(0, 10), defaultSettings()));
   cached = { at: Date.now(), value };
   return value;
 }

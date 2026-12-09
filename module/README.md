@@ -23,7 +23,7 @@ It uses two settings and keeps them apart. The opening is a job a few years from
 <table>
 <tr>
 <td width="50%" valign="top"><img src="../webapp/docs/screenshots/student-ask-before.png" alt="A student's screen in the practice tool: the prompt they would usually send, and the AI's reply handing over the whole function"><br><sub>What students see: Ask, before the lesson. A direct ask gets the whole answer.</sub></td>
-<td width="50%" valign="top"><img src="../webapp/docs/screenshots/dashboard-steps.png" alt="The instructor dashboard: how many students are here, and the six steps, each with a button to open or lock it"><br><sub>What you see, if you use the dashboard: who is where, and a button to open each step when the class reaches it.</sub></td>
+<td width="50%" valign="top"><img src="../webapp/docs/screenshots/dashboard.png" alt="The control room: how many students are here, and a tile for each step with its Open button beside how many students are on it, how many have finished, and its headline numbers"><br><sub>What you see, if you use the control room: who is where, and a button to open each step when the class reaches it.</sub></td>
 </tr>
 </table>
 
@@ -53,7 +53,7 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 
 - [ ] Read the session plan, then go through the deck with the facilitator script beside it.
 - [ ] Get the practice tool running at an address students can reach: [Put it online for a class](../webapp/README.md#put-it-online-for-a-class). Decide whether Ask gets live replies from Claude, which needs an API key, whether students sign in with their UTORid, and whether you steer the class from the [instructor dashboard](../webapp/README.md#instructor-dashboard).
-- [ ] With the dashboard: open `/instructor` before the session and start a new class for it. During the session, open each step as the class reaches it: the slide that sends students to the tool is the moment to open its step.
+- [ ] With the control room: open `/instructor` before the session and press **New session**. During the session, open each step as the class reaches it: the slide that sends students to the tool is the moment to open its step. A step stays open once opened, so slower students can finish it.
 - [ ] Type the tool's address on slide 10, in place of "Your facilitator will show the address of the practice tool."
 - [ ] Open that address on a laptop other than your own and go through the start page and the first Ask step.
 - [ ] With live replies: check the key's spend limit and rate limit against the size of the class ([Limits and cost](../webapp/README.md#limits-and-cost)).

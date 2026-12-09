@@ -17,6 +17,8 @@ const PRICE_OUT = 10;
 export type Bar = { label: string; count: number; right?: boolean };
 export type Chart = { title: string; total: number; bars: Bar[] };
 export type Entry = { who: string; lines: { label: string; text: string }[] };
+/* A headline number for a step's tile: "27 of 39 got the whole code handed over". */
+export type Stat = { count: number; total: number; text: string };
 export type StepView = {
   key: ScreenKey;
   index: number;
@@ -25,6 +27,7 @@ export type StepView = {
   work: string; // which assignment
   here: number;
   done: number;
+  stats: Stat[];
   charts: Chart[];
   entries: Entry[];
 };
@@ -134,6 +137,48 @@ function chartsFor(key: ScreenKey, students: StudentRecord[]): { charts: Chart[]
   }
 }
 
+/* The one or two numbers that say most about a step, shown on its tile beside its button. */
+function headlines(key: ScreenKey, students: StudentRecord[]): Stat[] {
+  const all = students.map((record) => record.answers || {});
+  const count = (list: typeof all, test: (a: (typeof all)[number]) => boolean) => list.filter(test).length;
+  switch (key) {
+    case "ask-before": {
+      const sent = all.filter((a) => has(a, "sent1"));
+      return [{ count: count(sent, (a) => Boolean(a.reply1?.gaveCode)), total: sent.length, text: "got the whole code handed over" }];
+    }
+    case "ask-after": {
+      const sent = all.filter((a) => has(a, "sent2"));
+      return [{ count: count(sent, (a) => { const found = partsFor(a, "sent2"); return PARTS.every((part) => found[part.id]); }), total: sent.length, text: "prompts had all six parts" }];
+    }
+    case "review-before": {
+      const picked = all.filter((a) => typeof a.beforePick === "number");
+      return [
+        { count: count(picked, (a) => a.beforePick === -1), total: picked.length, text: "handed the code in as it was" },
+        { count: count(picked, (a) => BEFORE.flawLines.includes(a.beforePick as number)), total: picked.length, text: "clicked the line with the mistake" },
+      ];
+    }
+    case "review-after": {
+      const guessed = all.filter((a) => typeof a.firstPrediction === "number");
+      const clicked = all.filter((a) => typeof a.line === "number");
+      return [
+        { count: count(guessed, (a) => Boolean(AFTER.predict.options[a.firstPrediction as number]?.correct)), total: guessed.length, text: "chose a check that could catch it, first time" },
+        { count: count(clicked, (a) => AFTER.flawLines.includes(a.line as number)), total: clicked.length, text: "found the mistake" },
+      ];
+    }
+    case "own-before": {
+      // Out of the students who have reached this step.
+      const reached = students.filter((record) => record.step >= SCREENS.findIndex((screen) => screen.key === key)).map((record) => record.answers || {});
+      return [{ count: count(reached, (a) => has(a, "note1")), total: reached.length, text: "wrote their usual note" }];
+    }
+    case "own-after": {
+      const reached = students.filter((record) => record.step >= SCREENS.findIndex((screen) => screen.key === key)).map((record) => record.answers || {});
+      return [{ count: count(reached, (a) => STEMS.every((stem) => has(a, ("own_" + stem.id) as "own_used"))), total: reached.length, text: "wrote all three lines" }];
+    }
+    default:
+      return [];
+  }
+}
+
 /* Finished a step: what the tool asks for before Next. The last step has no Next, so it is finished when all three lines are written. */
 function finished(key: ScreenKey, record: StudentRecord): boolean {
   const a = record.answers || {};
@@ -153,6 +198,7 @@ export function stepViews(students: StudentRecord[], now: number): StepView[] {
       work: screen.task === "current" ? SCENARIO.current.title : screen.task === "next" ? SCENARIO.next.title : "",
       here: students.filter((record) => record.step === index && now - record.lastSeen < HERE_MS).length,
       done: students.filter((record) => finished(screen.key, record)).length,
+      stats: headlines(screen.key, students),
       charts,
       entries,
     };

@@ -110,36 +110,28 @@ Another instructor can deploy their own copy with their own key in the same way.
 
 ## Instructor dashboard
 
-Off unless `INSTRUCTOR_PASSWORD` is set to at least 8 characters. A shorter one leaves it off, every step open, and `/instructor` says why. On, the tool runs as a class that the instructor steers from `/instructor`, signed in with that password:
+Off unless `INSTRUCTOR_PASSWORD` is set to at least 8 characters. A shorter one leaves it off, every step open, and `/instructor` says why. On, `/instructor` is a control room for the session in front of you, signed in with that password:
 
-- **Steps open when the class gets to them.** A new class has only the Start page open. Each of the six steps (each habit, before and after its lesson) has a button that opens or locks it for every student. Their screens change within a few seconds, without a reload. A locked step is greyed in the tabs, and a student who tries it is told the facilitator will open it.
-- **Where students are:** how many are here now and how many have joined, and for each step, how many are on it and how many have finished it.
-- **What they answered:** for each step, bar charts of what they chose (handed in the agent's code as it was or changed a line, the check they predicted first, whether they found the mistake, what they decided) and of what the AI did with their prompts and which of the six parts the prompts had; and everything they wrote, with their UTORid when sign-in is on.
-- **Live AI:** turn live replies off or on for the class, see the calls, the tokens and the estimated cost, and change the calls per student and the token budget for the class.
-- **A new class for each delivery.** Start a new class before each session. Everyone starts afresh, the steps lock again and the AI limits start again. The previous class's data is kept.
-- **Download the data:** everything kept for the class, as one JSON file.
+- **A tile for each step,** for each habit before and after its lesson. Its **Open** button sits beside how many students are on it now, how many have finished it, and the one or two numbers that say most about it: "26 of 38 got the whole code handed over", "19 of 26 found the mistake". **Answers**, under the tile, folds out the bar charts and everything students wrote, with their UTORid when sign-in is on.
+- **Steps open when the class gets to them, and stay open.** A session starts with only the Start page open. Opening a step shows it on every student's screen within a few seconds, without a reload. It cannot be locked again, so slower students can still finish it. A locked step is greyed in the students' tabs, and a student who tries it is told the facilitator will open it.
+- **Live AI in one row:** its On or Off button beside the calls, the cost so far and the tokens against the session's budget. **Limits** folds out the calls per student and the token budget.
+- **A live dot** beside everything live: the connection (red, with no dot, if it drops), each open step, and live AI when it is on.
+- **New session**, at the foot, before each delivery: every step locks again, every student starts afresh and the AI limits reset. The previous session's answers stay in the database; **Download the data** first if you want a copy.
 
-![The dashboard: how many students are here and have joined, AI calls and cost, and the six steps, each with how many students are on it, how many have finished, and a button to open or lock it](docs/screenshots/dashboard-steps.png)
+![The control room: how many students are here and have joined; a row for Ask, Review and Own, each with two tiles, before and after the lesson. Open tiles show a live dot, how many students are on the step and have finished it, and their headline numbers; locked tiles show an Open button. Live AI at the foot, with its Turn off button beside the calls, the cost and the tokens.](docs/screenshots/dashboard.png)
 
-<sub>The top of the dashboard in the middle of a session: Ask and Review are open, Own is still locked.</sub>
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/screenshots/dashboard-answers-review.png" alt="Bar charts for Review after the lesson: the check students chose first, whether they found the mistake, and what they decided to do with the code"><br><sub>What students chose in Review, after the lesson. The right answers are marked in words.</sub></td>
-<td width="50%" valign="top"><img src="docs/screenshots/dashboard-answers-ask.png" alt="Bar charts for Ask before the lesson: what the AI did with their prompts and which of the six parts the prompts had, with what each student wrote below"><br><sub>What the AI did with their prompts in Ask, and below, what each student wrote and got back. With sign-in on, each is named by UTORid.</sub></td>
-</tr>
-</table>
+<sub>The control room in the middle of a session: Ask and Review are open, Own is still locked.</sub>
 
 <table>
 <tr>
+<td width="50%" valign="top"><img src="docs/screenshots/dashboard-answers.png" alt="The tile for Review after the lesson with its Answers open: bar charts of the check students chose first, whether they found the mistake, and what they decided to do with the code"><br><sub>A tile with its Answers open. The right answers are marked in words.</sub></td>
 <td width="50%" valign="top"><img src="docs/screenshots/student-locked.png" alt="A student's screen on a step that is not open yet: the tab is greyed and a panel says the facilitator will open it"><br><sub>What a student sees on a step that is still locked. It opens by itself when you open it.</sub></td>
-<td width="50%" valign="top"><img src="docs/screenshots/dashboard-ai.png" alt="The Live AI panel: live replies on, tokens used against the class budget, and the calls per student and token budget"><br><sub>Live AI: turn replies off, watch the tokens against the budget, change the caps.</sub></td>
 </tr>
 </table>
 
-The projector view (`?present`) is never locked and never counted. The dashboard refreshes every 4 seconds, and the students' pages ask which steps are open every 5.
+The projector view (`?present`) is never locked and never counted. The control room refreshes every 4 seconds, and the students' pages ask which steps are open every 5.
 
-One password is shared by everyone who runs the class. A wrong password waits a second before it is refused; a right one lasts 12 hours on that browser; changing the password signs everyone out. With UTORid sign-in on, the dashboard also needs a UTORid sign-in.
+One password is shared by everyone who runs the class. A wrong password waits a second before it is refused; a right one lasts 12 hours on that browser; changing the password signs everyone out. With UTORid sign-in on, the control room also needs a UTORid sign-in.
 
 ### Where the data is kept
 
@@ -160,7 +152,7 @@ firebase deploy --only firestore:rules --project <project-id>
 
 Give the app access:
 
-- **On your laptop:** sign in once with `gcloud auth application-default login`, then set `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID` and, if gcloud attached another project of yours for billing, `GOOGLE_CLOUD_QUOTA_PROJECT`. `webapp/.env.example` has the lines. Pointed at `practice`, your laptop shares the live database and the live class: do not develop while a class is running, and start a new class from the dashboard before teaching. Leave Firebase off and the data stays in memory instead; a separate database for development needs the Blaze plan.
+- **On your laptop:** sign in once with `gcloud auth application-default login`, then set `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID` and, if gcloud attached another project of yours for billing, `GOOGLE_CLOUD_QUOTA_PROJECT`. `webapp/.env.example` has the lines. Pointed at `practice`, your laptop shares the live database and the live class: do not develop while a class is running, and start a new session from the control room before teaching. Leave Firebase off and the data stays in memory instead; a separate database for development needs the Blaze plan.
 - **On hosting:** in the Firebase console, Project settings, Service accounts, generate a new private key. Paste the whole JSON file into `FIREBASE_SERVICE_ACCOUNT`, set `FIREBASE_DATABASE_ID=practice`, and keep the file itself out of the repository.
 
 **Before a class, move the project to the Blaze plan** (pay as you go) and set a budget alert. The free plan allows 50,000 reads and 20,000 writes a day. Each student's page writes when their work changes and checks in once a minute, about 100 to 200 writes in a session, so a class of 300 goes past the free limit. On Blaze such a class costs well under a dollar.
@@ -268,7 +260,7 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Not set | Turns on live replies from Claude in Ask. Without it, Ask shows illustrated replies. |
 | `AI_MODEL` | `claude-sonnet-5-5` | The model that replies and checks the six parts |
-| `AI_MAX_CALLS_PER_STUDENT`, `AI_TOKEN_BUDGET` | 12 and 2,000,000 | The caps on calls to Claude for a new class: see [Limits and cost](#limits-and-cost). The dashboard can change them for its class. |
+| `AI_MAX_CALLS_PER_STUDENT`, `AI_TOKEN_BUDGET` | 12 and 2,000,000 | The caps on calls to Claude for a new session: see [Limits and cost](#limits-and-cost). The control room can change them for its session. |
 | `INSTRUCTOR_PASSWORD` | Not set | Turns on the [instructor dashboard](#instructor-dashboard). At least 8 characters. |
 | `FIREBASE_SERVICE_ACCOUNT` | Not set | A service account's JSON key, for hosting: keeps the data in Firestore. See [Where the data is kept](#where-the-data-is-kept). |
 | `FIREBASE_PROJECT_ID` | Not set | On a laptop, instead of the key: the project, reached with `gcloud auth application-default login` |
@@ -394,7 +386,7 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 - Every screen has been run in a browser in both modes: without a key (illustrations) and with canned replies standing in for Claude.
 - **With a real key, on 3 December 2026:** seven typical student prompts were sent twice, and the Ask screens were run end to end in a browser. A direct ask got code in about 2.5 seconds, with the first words in under a second. The six-part example prompt got one guiding question. The check marked the right parts. That run led to four fixes: the label for tutoring replies, Markdown shown properly, code inside sentences hidden, and a stricter test for "What you have".
 - **Not tested: a whole class at once.** One person's calls say nothing about rate limits under load.
-- **The instructor dashboard, on 9 December 2026, with the data in memory:** sign-in (a wrong password refused after a second, a forged cookie refused, sign-out); a new class starting with only Start open; opening and locking a step, which reached a student's open page in the browser within 8 seconds without a reload; a locked tab greyed and refused; progress from 27 students, unknown fields dropped and oversized answers refused; each refresh returning only the students who changed; the calls-per-student cap, live replies off, and the token budget, each refusing calls; the tokens recorded on the student; the download holding every prompt and reply; a new class starting empty. The charts and counts were checked against 23 students' sample answers.
+- **The instructor dashboard, on 9 December 2026, with the data in memory:** sign-in (a wrong password refused after a second, a forged cookie refused, sign-out); a new session starting with only Start open; opening a step, which reached a student's open page in the browser within 8 seconds without a reload, and a request to lock it again refused; a locked tab greyed and refused; progress from 27 students, unknown fields dropped and oversized answers refused; each refresh returning only the students who changed; the calls-per-student cap, live replies off, and the token budget, each refusing calls; the tokens recorded on the student; the download holding every prompt and reply; a new session starting empty. The control room's tiles, headline numbers and charts were checked in a browser against sample answers.
 - **The same checks against Firestore, on 9 December 2026** (project `carte-genai-module`, database `practice`), all passing; and, in an earlier test project, three more: a refresh read only the one student who changed; answers a student cleared were gone from the stored record; and five calls sent at once against a cap of 2 got exactly 2 answers. The test data was deleted afterwards. Not tested: a whole class at once, or hosting with a service account key.
 - **UTORid sign-in, on 9 December 2026, against the stand-in only:** a full sign-in in a browser and with scripts; the same answer posted twice, from another browser, and altered, all refused; a forged or missing cookie refused on the page and on both calls to Claude; the limit reached by UTORid even with new browser ids; Sign out; Weblogin signing the response, the assertion or both, with and without encryption; and sign-in off, unchanged. **Not tested against the real Weblogin**, which needs the app registered first. The first sign-in there may need `SSO_ID_ATTRIBUTE` or the signing settings adjusted to what U of T sends.
 

@@ -1,8 +1,9 @@
 /* POST /api/instructor/class
    Changes the class:
-     { action: "open", step, open }                         opens or locks one step for everyone
+     { action: "open", step }                               opens one step for everyone. It stays open: a step is
+                                                            never locked again, so slower students can finish it.
      { action: "settings", ai?, perStudent?, tokenBudget? }  live AI on or off, and its caps
-     { action: "new", name }                                 starts a new class, with every step but Start locked
+     { action: "new", name }                                 starts a new session, with every step but Start locked
    Returns the class as it now is. */
 import { currentClass, defaultSettings, forgetClass } from "@/lib/classroom";
 import { Failure, toFailure } from "@/lib/claude";
@@ -31,9 +32,10 @@ export async function POST(request: Request) {
 
     if (body.action === "open") {
       const step = body.step as ScreenKey;
-      if (!STEPS.includes(step) || step === "start" || typeof body.open !== "boolean") throw new Failure(400, "bad_request");
+      if (!STEPS.includes(step) || step === "start") throw new Failure(400, "bad_request");
+      if (body.open === false) throw new Failure(400, "cannot_lock");
       const open = new Set(current.open);
-      if (body.open) open.add(step); else open.delete(step);
+      open.add(step);
       await store().updateClass(current.id, { open: STEPS.filter((key) => open.has(key)) });
     } else if (body.action === "settings") {
       const patch: Partial<ClassSettings> = {};

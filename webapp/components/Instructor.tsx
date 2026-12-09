@@ -1,24 +1,35 @@
 "use client";
 
-/* The instructor dashboard. It asks the server every few seconds for the students whose record changed,
-   keeps them all here, and works out the counts in this browser (lib/overview.ts).
+/* The instructor's control room for the session in front of them. It asks the server every few seconds for
+   the students whose record changed, keeps them all here, and works out the numbers in this browser
+   (lib/overview.ts).
 
-   - Steps: open or lock each step for every student. Students see the change within seconds.
-   - Live AI: on or off, the calls and tokens used, the cost so far, and the two caps.
-   - Answers: for each step, what students chose and what they wrote. */
+   - Each of the six steps is a tile: its Open button beside who is on it, who has finished it, and the one
+     or two numbers that say most about it. Its answers fold away under the tile. A step once open stays
+     open, so slower students can finish it: an open tile has no button.
+   - Live AI is one row: its On or Off button beside the calls, the cost and the token budget.
+   - New session, at the foot, clears the room for the next delivery. */
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { stepViews, totals, type Chart, type StepView } from "@/lib/overview";
 import type { ClassInfo, StudentRecord } from "@/lib/store";
 
 const REFRESH_MS = 4000;
+const HABITS = ["Ask", "Review", "Own"];
 
 type Setup = { store: "firestore" | "memory"; sso: boolean; ai: "live" | "mock" | "off" };
 type Data = { now: number; class: ClassInfo; students: StudentRecord[]; tokensUsed: number; setup: Setup };
+type Change = (body: Record<string, unknown>) => Promise<boolean>;
 
 const number = (value: number) => Math.round(value).toLocaleString("en-CA");
 
+/* A pulsing dot beside whatever is live right now: the connection, an open step, live AI. Always beside
+   words that say the same, so it never carries meaning by colour alone. */
+function LiveDot() {
+  return <span className="live-dot" aria-hidden="true" />;
+}
+
 export default function Instructor({ signedIn }: { signedIn: boolean }) {
-  return signedIn ? <Dashboard /> : <Login />;
+  return signedIn ? <ControlRoom /> : <Login />;
 }
 
 function Login() {
@@ -36,7 +47,7 @@ function Login() {
   };
   return (
     <main className="dash dash-login">
-      <h1>Instructor dashboard</h1>
+      <h1>Control room</h1>
       <form onSubmit={submit}>
         <label htmlFor="password">Password</label>
         <input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} autoFocus />
@@ -47,68 +58,70 @@ function Login() {
   );
 }
 
-function Dashboard() {
-  const [cls, setCls] = useState<ClassInfo | null>(null);
+function ControlRoom() {
+  const [session, setSession] = useState<ClassInfo | null>(null);
   const [records, setRecords] = useState<Map<string, StudentRecord>>(new Map());
   const [now, setNow] = useState(0);
   const [tokensUsed, setTokensUsed] = useState(0);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [error, setError] = useState("");
+  const [heardAt, setHeardAt] = useState(0);
+  const [clock, setClock] = useState(0);
   const since = useRef(0);
-  const classId = useRef("");
+  const sessionId = useRef("");
 
   const load = useCallback(async () => {
     const response = await fetch("/api/instructor/data?since=" + since.current, { cache: "no-store" }).catch(() => null);
     if (response && response.status === 401) { window.location.reload(); return; }
-    if (!response || !response.ok) { setError("Could not reach the server. Trying again…"); return; }
+    if (!response || !response.ok) { setError("Connection lost. Trying again…"); return; }
     const data: Data = await response.json();
-    if (data.class.id !== classId.current && since.current !== 0) {
-      // Another dashboard started a new class: read it from the start.
+    if (data.class.id !== sessionId.current && since.current !== 0) {
+      // A new session was started from another browser: read it from the start.
       since.current = 0;
-      classId.current = data.class.id;
+      sessionId.current = data.class.id;
       setRecords(new Map());
       return load();
     }
-    classId.current = data.class.id;
+    sessionId.current = data.class.id;
     setError("");
     setRecords((old) => {
       const next = new Map(old);
       for (const record of data.students) next.set(record.key, record);
       return next;
     });
-    setCls(data.class);
+    setSession(data.class);
     setNow(data.now);
     setTokensUsed(data.tokensUsed);
     setSetup(data.setup);
+    setHeardAt(Date.now());
     since.current = data.now;
   }, []);
 
   useEffect(() => {
     load();
     const timer = setInterval(load, REFRESH_MS);
-    return () => clearInterval(timer);
+    const tick = setInterval(() => setClock(Date.now()), 1000);
+    return () => { clearInterval(timer); clearInterval(tick); };
   }, [load]);
 
-  const change = async (body: Record<string, unknown>): Promise<boolean> => {
+  const change: Change = async (body) => {
     const response = await fetch("/api/instructor/class", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
     if (response && response.status === 401) { window.location.reload(); return false; }
     if (!response || !response.ok) { setError("That did not save. Try again."); return false; }
     const data = (await response.json()) as { class: ClassInfo };
-    setCls(data.class);
-    if (data.class.id !== classId.current) {
+    setSession(data.class);
+    if (data.class.id !== sessionId.current) {
       since.current = 0;
-      classId.current = data.class.id;
+      sessionId.current = data.class.id;
       setRecords(new Map());
       load();
     }
     return true;
   };
 
-  const newClass = () => {
-    const name = window.prompt("Name of the new class, for example CSC111, 1 March:");
-    if (!name || !name.trim()) return;
-    if (!window.confirm("Start \"" + name.trim() + "\"? Every student starts afresh, every step but Start is locked, and the AI limits start again. The current class's data is kept.")) return;
-    change({ action: "new", name: name.trim() });
+  const newSession = () => {
+    if (!window.confirm("Start a new session? Every step locks again, every student starts afresh and the AI limits reset. This session's answers stay in the database: download them first if you want a copy.")) return;
+    change({ action: "new", name: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) });
   };
   const signOut = async () => {
     await fetch("/api/instructor/logout", { method: "POST" }).catch(() => null);
@@ -119,145 +132,138 @@ function Dashboard() {
   const views = useMemo(() => stepViews(students, now), [students, now]);
   const sums = useMemo(() => totals(students, now), [students, now]);
 
-  if (!cls || !setup) return <main className="dash"><h1>Instructor dashboard</h1><p className="lead">{error || "Loading…"}</p></main>;
+  if (!session || !setup) return <main className="dash"><h1>Control room</h1><p className="lead">{error || "Loading…"}</p></main>;
+  const ago = Math.max(0, Math.round(((clock || heardAt) - heardAt) / 1000));
 
   return (
-    <main className="dash">
-      <header className="dash-top">
+    <main className="dash room">
+      <header className="room-top">
         <div>
-          <p className="label">Instructor dashboard</p>
-          <h1>{cls.name}</h1>
-          <p className="muted small">{"Started " + new Date(cls.createdAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })}</p>
+          <p className="label">Control room</p>
+          <h1>Ask, Review, Own</h1>
+          <p className={"room-pulse" + (error ? " lost" : "")} role="status">{error ? error : <><LiveDot />{ago < 2 ? "Live: just updated" : "Live: updated " + ago + " seconds ago"}</>}</p>
+        </div>
+        <div className="room-figures">
+          <p><span className="room-big">{number(sums.here)}</span> here now</p>
+          <p><span className="room-big">{number(sums.joined)}</span> joined</p>
         </div>
         <div className="dash-actions">
-          <button type="button" onClick={newClass}>Start a new class</button>
           <a className="dash-button" href="/api/instructor/export" download>Download the data</a>
           <button type="button" className="quiet" onClick={signOut}>Sign out</button>
         </div>
       </header>
 
       {setup.store === "memory" ? <p className="dash-note">Kept in this server&apos;s memory only: it is lost when the server restarts, and not shared between servers. Set up Firebase before teaching with it.</p> : null}
-      {setup.ai === "off" ? <p className="dash-note">No API key is set, so Ask shows illustrations and there is no live AI to manage.</p> : null}
-      <p className="error" role="alert">{error}</p>
 
-      <div className="dash-figures">
-        <Figure value={number(sums.here)} label="here now" />
-        <Figure value={number(sums.joined)} label="joined this class" />
-        <Figure value={number(sums.calls)} label="AI calls" />
-        <Figure value={"$" + sums.dollars.toFixed(2)} label="spent on AI (US, estimated)" />
-      </div>
-
-      <section>
-        <h2>Steps</h2>
-        <p className="muted">Students can open a step only once it is open here. Opening or locking one changes every screen within a few seconds.</p>
-        <table className="dash-steps">
-          <thead>
-            <tr><th scope="col">Step</th><th scope="col">Here now</th><th scope="col">Finished</th><th scope="col">For students</th></tr>
-          </thead>
-          <tbody>
-            {views.map((view) => <StepRow key={view.key} view={view} open={view.key === "start" || cls.open.includes(view.key)} onToggle={(open) => change({ action: "open", step: view.key, open })} />)}
-          </tbody>
-        </table>
+      <section className="room-habits" aria-label="Steps">
+        {HABITS.map((habit) => (
+          <div className="room-habit" key={habit}>
+            <h2>{habit}</h2>
+            {views.filter((view) => view.habit === habit).map((view) => (
+              <Tile key={view.key} view={view} joined={sums.joined} open={session.open.includes(view.key)} onOpen={() => {
+                if (window.confirm("Open " + view.habit + ", " + view.when.toLowerCase() + ", for every student? It stays open for the rest of the session.")) change({ action: "open", step: view.key });
+              }} />
+            ))}
+          </div>
+        ))}
       </section>
 
-      <AiPanel cls={cls} tokensUsed={tokensUsed} calls={sums.calls} mode={setup.ai} change={change} />
+      <AiRow session={session} tokensUsed={tokensUsed} calls={sums.calls} dollars={sums.dollars} mode={setup.ai} change={change} />
 
-      <section>
-        <h2>Answers</h2>
-        <div className="dash-cards">
-          {views.filter((view) => view.charts.length || view.entries.length).map((view) => <AnswerCard key={view.key} view={view} />)}
-        </div>
-      </section>
+      <footer className="room-foot">
+        <p className="muted small">{"This session started " + new Date(session.createdAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) + " Before the next delivery, start a new one."}</p>
+        <button type="button" onClick={newSession}>New session</button>
+      </footer>
     </main>
   );
 }
 
-function Figure({ value, label }: { value: string; label: string }) {
+/* One step: its Open button (until it is open), who is on it and who has finished, and its headline numbers. */
+function Tile({ view, joined, open, onOpen }: { view: StepView; joined: number; open: boolean; onOpen: () => void }) {
+  const share = joined ? Math.min(100, (100 * view.done) / joined) : 0;
+  const answered = view.stats.some((stat) => stat.total > 0); // until someone has answered, the tile says so
   return (
-    <div className="dash-figure">
-      <p className="dash-figure-value">{value}</p>
-      <p className="muted">{label}</p>
-    </div>
-  );
-}
-
-function stepName(view: StepView): string {
-  return view.key === "start" ? "Start page" : view.habit + ": " + view.when.toLowerCase();
-}
-
-function StepRow({ view, open, onToggle }: { view: StepView; open: boolean; onToggle: (open: boolean) => void }) {
-  return (
-    <tr className={open ? "" : "shut"}>
-      <th scope="row">
-        <span className="dash-step-name">{stepName(view)}</span>
-        {view.work ? <span className="muted small">{view.work}</span> : null}
-      </th>
-      <td>{view.here}</td>
-      <td>{view.key === "start" ? "" : view.done}</td>
-      <td>
-        {view.key === "start" ? <span className="muted">Always open</span> : (
-          <button type="button" className={open ? "dash-open" : "primary"} aria-pressed={open} onClick={() => onToggle(!open)}>
-            {open ? "Open: lock it" : "Locked: open it"}
-          </button>
+    <article className={"tile" + (open ? " open" : "")}>
+      <div className="tile-head">
+        <div>
+          <h3>{view.when}</h3>
+          <p className="muted small">{view.work}</p>
+        </div>
+        {open ? null : (
+          <button type="button" className="primary" aria-label={"Open " + view.habit + ", " + view.when.toLowerCase()} onClick={onOpen}>Open</button>
         )}
-      </td>
-    </tr>
+      </div>
+      <p className={"tile-state" + (open ? " on" : "")}>{open ? <><LiveDot />Open to students</> : "Locked"}</p>
+      <div className="tile-numbers">
+        <p><span className="room-big">{view.here}</span> here now</p>
+        <p><span className="room-big">{view.done}</span> finished</p>
+      </div>
+      <div className="room-meter" role="img" aria-label={view.done + " of " + joined + " students finished"} title={view.done + " of " + joined + " finished"}><span style={{ width: share + "%" }} /></div>
+      {answered
+        ? view.stats.map((stat) => <p key={stat.text} className="tile-stat"><strong>{stat.count + " of " + stat.total}</strong>{" " + stat.text}</p>)
+        : <p className="tile-stat muted">No answers yet</p>}
+      {answered && (view.charts.length || view.entries.length) ? (
+        <details className="tile-more">
+          <summary>Answers</summary>
+          {view.charts.map((chart) => <ChartView key={chart.title} chart={chart} />)}
+          {view.entries.length ? (
+            <ol className="dash-entries">
+              {view.entries.map((entry, i) => (
+                <li key={entry.who + i}>
+                  <p className="dash-who">{entry.who}</p>
+                  {entry.lines.map((line) => <p key={line.label}><span className="muted">{line.label + ": "}</span>{line.text}</p>)}
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </details>
+      ) : null}
+    </article>
   );
 }
 
-function AiPanel({ cls, tokensUsed, calls, mode, change }: { cls: ClassInfo; tokensUsed: number; calls: number; mode: Setup["ai"]; change: (body: Record<string, unknown>) => Promise<boolean> }) {
-  const [perStudent, setPerStudent] = useState(String(cls.perStudent));
-  const [budget, setBudget] = useState(String(cls.tokenBudget));
-  useEffect(() => { setPerStudent(String(cls.perStudent)); setBudget(String(cls.tokenBudget)); }, [cls.id, cls.perStudent, cls.tokenBudget]);
-  const share = cls.tokenBudget ? Math.min(100, (100 * tokensUsed) / cls.tokenBudget) : 100;
+/* Live AI in one row: the button beside what it has used. The two caps fold away under Limits. */
+function AiRow({ session, tokensUsed, calls, dollars, mode, change }: { session: ClassInfo; tokensUsed: number; calls: number; dollars: number; mode: Setup["ai"]; change: Change }) {
+  const [perStudent, setPerStudent] = useState(String(session.perStudent));
+  const [budget, setBudget] = useState(String(session.tokenBudget));
+  useEffect(() => { setPerStudent(String(session.perStudent)); setBudget(String(session.tokenBudget)); }, [session.id, session.perStudent, session.tokenBudget]);
+  const share = session.tokenBudget ? Math.min(100, (100 * tokensUsed) / session.tokenBudget) : 100;
   const save = (event: FormEvent) => {
     event.preventDefault();
     change({ action: "settings", perStudent: Number(perStudent), tokenBudget: Number(budget) });
   };
+  if (mode === "off") {
+    return (
+      <section className="room-ai">
+        <h2>Live AI</h2>
+        <p className="muted">No API key is set, so Ask shows illustrated replies and there is nothing to control.</p>
+      </section>
+    );
+  }
   return (
-    <section>
-      <h2>Live AI</h2>
-      {mode === "mock" ? <p className="muted small dash-mock">Canned replies (MOCK_AI): the tokens are estimates, and nothing is spent.</p> : null}
-      <div className="dash-ai">
-        <p>
-          {"Live replies in Ask are "}<strong>{cls.ai ? "on" : "off"}</strong>{". "}
-          <button type="button" onClick={() => change({ action: "settings", ai: !cls.ai })}>{cls.ai ? "Turn them off" : "Turn them on"}</button>
-        </p>
-        <p className="muted small">Off, students see the illustrated replies instead. Nothing else changes.</p>
-        <div className="dash-meter" role="img" aria-label={number(tokensUsed) + " of " + number(cls.tokenBudget) + " tokens used"} title={number(tokensUsed) + " of " + number(cls.tokenBudget) + " tokens"}>
-          <span style={{ width: share + "%" }} />
+    <section className="room-ai">
+      <div className="room-ai-row">
+        <h2>Live AI</h2>
+        <p className={"tile-state" + (session.ai ? " on" : "")}>{session.ai ? <><LiveDot />On</> : "Off: illustrations"}</p>
+        <button type="button" className={session.ai ? "tile-lock" : "primary"} aria-pressed={session.ai} onClick={() => change({ action: "settings", ai: !session.ai })}>{session.ai ? "Turn off" : "Turn on"}</button>
+        <p><span className="room-big">{number(calls)}</span> calls</p>
+        <p><span className="room-big">{"$" + dollars.toFixed(2)}</span> spent</p>
+        <div className="room-budget">
+          <div className="room-meter" role="img" aria-label={number(tokensUsed) + " of " + number(session.tokenBudget) + " tokens used"}><span style={{ width: share + "%" }} /></div>
+          <p className="muted small">{number(tokensUsed) + " of " + number(session.tokenBudget) + " tokens"}</p>
         </div>
-        <p>{number(tokensUsed) + " of " + number(cls.tokenBudget) + " tokens used, in " + number(calls) + " calls. At the budget, live replies stop for the class."}</p>
+      </div>
+      {mode === "mock" ? <p className="muted small dash-mock">Canned replies (MOCK_AI): the tokens are estimates, and nothing is spent.</p> : null}
+      <details className="tile-more">
+        <summary>Limits</summary>
         <form className="dash-caps" onSubmit={save}>
           <label>Calls per student <input type="number" min={0} max={1000} value={perStudent} onChange={(event) => setPerStudent(event.target.value)} /></label>
-          <label>Token budget for the class <input type="number" min={0} step={100000} value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
+          <label>Token budget for the session <input type="number" min={0} step={100000} value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
           <button type="submit">Save</button>
         </form>
-      </div>
+        <p className="muted small">At the budget, live replies stop and students see the illustrations.</p>
+      </details>
     </section>
-  );
-}
-
-function AnswerCard({ view }: { view: StepView }) {
-  return (
-    <article className="dash-card">
-      <h3>{stepName(view)}</h3>
-      <p className="muted small">{view.work}</p>
-      {view.charts.map((chart) => <ChartView key={chart.title} chart={chart} />)}
-      {view.entries.length ? (
-        <details>
-          <summary>{"What they wrote (" + view.entries.length + ")"}</summary>
-          <ol className="dash-entries">
-            {view.entries.map((entry, i) => (
-              <li key={entry.who + i}>
-                <p className="dash-who">{entry.who}</p>
-                {entry.lines.map((line) => <p key={line.label}><span className="muted">{line.label + ": "}</span>{line.text}</p>)}
-              </li>
-            ))}
-          </ol>
-        </details>
-      ) : null}
-    </article>
   );
 }
 

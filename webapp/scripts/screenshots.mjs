@@ -94,7 +94,8 @@ function studentAnswers(n, step) {
 async function fillClass() {
   await api("/api/instructor/login", { password: PASSWORD });
   await api("/api/instructor/class", { action: "new", name: "CSC111, 1 March" });
-  for (const step of ["ask-before", "ask-after", "review-before", "review-after", "own-before", "own-after"]) await api("/api/instructor/class", { action: "open", step, open: true });
+  // Mid-session: Ask and Review open, Own not yet. A step once open stays open, so Own is opened last.
+  for (const step of ["ask-before", "ask-after", "review-before", "review-after"]) await api("/api/instructor/class", { action: "open", step });
   // 38 students, most of them in Review, as in the middle of a session.
   const steps = [1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4];
   for (const [n, step] of steps.entries()) {
@@ -162,13 +163,7 @@ async function main() {
   await new Promise((resolve) => setTimeout(resolve, 300));
   await shoot(page, "student-review-after.png", { x: 0, y: await page.evaluate(() => window.scrollY), width: WIDTH, height: 800 });
 
-  const finished = { ...studentAnswers(1, 6), sent2: ASK_AFTER, prompt2: ASK_AFTER, decision: 1 };
-  await student(page, classId, 6, finished);
-  await shoot(page, "student-own-after.png");
-
-  // A step the instructor has not opened yet: Own, as in the middle of a session. The dashboard shows it locked too.
-  for (const step of ["own-before", "own-after"]) await api("/api/instructor/class", { action: "open", step, open: false });
-  await new Promise((resolve) => setTimeout(resolve, 3500)); // the class is read at most every 3 seconds
+  // A step the instructor has not opened yet: Own. The control room shows it locked too.
   await student(page, classId, 5, { ...studentAnswers(2, 4) });
   await until(page, "Not open yet");
   await shoot(page, "student-locked.png", { x: 0, y: 0, width: WIDTH, height: 520 });
@@ -176,23 +171,30 @@ async function main() {
   await student(page, classId, 3, {}, "?present");
   await shoot(page, "projector.png");
 
-  console.log("Dashboard:");
+  console.log("Control room:");
   const [name, value] = cookie.split("=");
   await page.setCookie({ name, value, url: APP });
   await page.goto(APP + "/instructor", { waitUntil: "networkidle0" });
-  await until(page, "Here now");
-  // Notes about this run's setup (data in memory, canned replies) that an instructor's own copy does not show.
-  await page.addStyleTag({ content: ".dash-note, .dash-mock { display: none !important; }" });
-  await shoot(page, "dashboard-steps.png", await between(page, ".dash-top", ".dash-steps"));
-  await shoot(page, "dashboard-ai.png", await between(page, "section:has(.dash-ai)", ".dash-caps", 24, 1000));
-  const cards = await page.$$(".dash-card");
-  const titles = await Promise.all(cards.map((card) => card.evaluate((node) => node.querySelector("h3")?.textContent || "")));
-  await cards[titles.indexOf("Review: after the lesson")].screenshot({ path: join(OUT, "dashboard-answers-review.png") });
-  console.log("  dashboard-answers-review.png");
-  const ask = cards[titles.indexOf("Ask: before the lesson")];
-  await ask.evaluate((node) => node.querySelector("details")?.setAttribute("open", ""));
-  await ask.screenshot({ path: join(OUT, "dashboard-answers-ask.png") });
-  console.log("  dashboard-answers-ask.png");
+  await until(page, "here now");
+  // Notes about this run's setup (data in memory, canned replies) that an instructor's own copy does not show,
+  // and the live dot held still so every run looks the same.
+  await page.addStyleTag({ content: ".dash-note, .dash-mock { display: none !important; } .live-dot::after { animation: none !important; opacity: 0 !important; }" });
+  await page.setViewport({ width: WIDTH, height: 1400, deviceScaleFactor: 1.5 });
+  await shoot(page, "dashboard.png", await between(page, ".room-top", ".room-ai"));
+  const tiles = await page.$$(".tile");
+  const names = await Promise.all(tiles.map((tile) => tile.evaluate((node) => (node.closest(".room-habit")?.querySelector("h2")?.textContent || "") + ": " + (node.querySelector("h3")?.textContent || ""))));
+  const reviewAfter = tiles[names.indexOf("Review: After the lesson")];
+  await reviewAfter.evaluate((node) => node.querySelector("details")?.setAttribute("open", ""));
+  await reviewAfter.screenshot({ path: join(OUT, "dashboard-answers.png") });
+  console.log("  dashboard-answers.png");
+
+  // Then Own opens, and a student finishes it.
+  for (const step of ["own-before", "own-after"]) await api("/api/instructor/class", { action: "open", step });
+  await new Promise((resolve) => setTimeout(resolve, 3500)); // a server reads the class at most every 3 seconds
+  await page.setViewport({ width: WIDTH, height: 800, deviceScaleFactor: 1.5 });
+  const finished = { ...studentAnswers(1, 6), sent2: ASK_AFTER, prompt2: ASK_AFTER, decision: 1 };
+  await student(page, classId, 6, finished);
+  await shoot(page, "student-own-after.png");
 
   await browser.close();
 }
