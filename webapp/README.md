@@ -110,7 +110,7 @@ Another instructor can deploy their own copy with their own key in the same way.
 
 ## Instructor dashboard
 
-Off unless `INSTRUCTOR_PASSWORD` is set to at least 12 characters. A shorter one leaves it off, every step open, and `/instructor` says why. On, the tool runs as a class that the instructor steers from `/instructor`, signed in with that password:
+Off unless `INSTRUCTOR_PASSWORD` is set to at least 8 characters. A shorter one leaves it off, every step open, and `/instructor` says why. On, the tool runs as a class that the instructor steers from `/instructor`, signed in with that password:
 
 - **Steps open when the class gets to them.** A new class has only the Start page open. Each of the six steps (each habit, before and after its lesson) has a button that opens or locks it for every student. Their screens change within a few seconds, without a reload. A locked step is greyed in the tabs, and a student who tries it is told the facilitator will open it.
 - **Where students are:** how many are here now and how many have joined, and for each step, how many are on it and how many have finished it.
@@ -248,7 +248,7 @@ Everything that ties the tool to one person's accounts is a setting, not code, s
 | Setting | Yours |
 |---|---|
 | `ANTHROPIC_API_KEY` | Your Anthropic API key, with a spend limit on its workspace |
-| `INSTRUCTOR_PASSWORD` | A new password of at least 12 characters, for whoever runs the class |
+| `INSTRUCTOR_PASSWORD` | A new password of at least 8 characters, for whoever runs the class |
 | `FIREBASE_SERVICE_ACCOUNT` | Your service account key: the whole JSON file. It names the project, so `FIREBASE_PROJECT_ID` is not needed. |
 | `FIREBASE_DATABASE_ID` | Your database's name. Leave it out if it is `(default)`. |
 
@@ -269,7 +269,7 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 | `ANTHROPIC_API_KEY` | Not set | Turns on live replies from Claude in Ask. Without it, Ask shows illustrated replies. |
 | `AI_MODEL` | `claude-sonnet-5-5` | The model that replies and checks the six parts |
 | `AI_MAX_CALLS_PER_STUDENT`, `AI_TOKEN_BUDGET` | 12 and 2,000,000 | The caps on calls to Claude for a new class: see [Limits and cost](#limits-and-cost). The dashboard can change them for its class. |
-| `INSTRUCTOR_PASSWORD` | Not set | Turns on the [instructor dashboard](#instructor-dashboard). At least 12 characters. |
+| `INSTRUCTOR_PASSWORD` | Not set | Turns on the [instructor dashboard](#instructor-dashboard). At least 8 characters. |
 | `FIREBASE_SERVICE_ACCOUNT` | Not set | A service account's JSON key, for hosting: keeps the data in Firestore. See [Where the data is kept](#where-the-data-is-kept). |
 | `FIREBASE_PROJECT_ID` | Not set | On a laptop, instead of the key: the project, reached with `gcloud auth application-default login` |
 | `FIREBASE_DATABASE_ID` | `(default)` | The Firestore database. This module's is `practice`. |

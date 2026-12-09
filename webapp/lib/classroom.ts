@@ -14,7 +14,7 @@ import { store, type ClassInfo, type ClassSettings, type Student } from "./store
 export const ALL_STEPS: ScreenKey[] = SCREENS.map((screen) => screen.key);
 const CACHE_MS = 3000; // how long a server reuses what it last read about the class
 
-export const MIN_PASSWORD = 12;
+export const MIN_PASSWORD = 8;
 
 /* On only with a password the dashboard accepts. A password that is set but too short leaves the tool as it
    is with the dashboard off, every step open, rather than locking students out of steps nobody can open. */
