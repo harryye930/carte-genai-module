@@ -1,8 +1,18 @@
-# If an Agent Can Write Your Code, What Is Left for You to Learn?
+# Teaching the session
 
-Start here if you are delivering this session.
+**If an Agent Can Write Your Code, What Is Left for You to Learn?** Start here if you are delivering this session. For the layout of the whole repository, see [the repository overview](../README.md).
 
-A 90-minute guest session for first- and second-year computing students. Students learn three habits for working with AI coding agents: **Ask** (a direct ask gets you the answer and teaches you nothing, so ask for something that builds what you know), **Review** (say what the code should do before you see it, then read it against that) and **Own** (say what the AI did, what you checked and what you stand behind, because that is how your own work gets counted). The first 45 minutes also runs alone as a 50-minute lecture.
+A 90-minute guest session for first- and second-year computing students. Students learn three habits for working with AI coding agents: **Ask** (a direct ask gets you the answer and teaches you nothing, so ask for something that builds what you know), **Review** (say what the code should do before you see it, then read it against that) and **Own** (say what the AI did, what you checked and what you stand behind, because that is how your own work gets counted). The first 45 minutes also runs alone as a 50-minute lecture. The second half, a game, is designed but not yet built.
+
+On this page:
+
+- [How it is taught](#how-it-is-taught)
+- [What you and the students need](#what-you-and-the-students-need)
+- [The materials, in the order to read them](#the-materials-in-the-order-to-read-them)
+- [Before the session](#before-the-session)
+- [How the pieces line up](#how-the-pieces-line-up): the clock, the slides and the tool, side by side
+- [AI tools and the fallback](#ai-tools-and-the-fallback): what to do if the wifi, the tool or the AI fails
+- [Changing the materials](#changing-the-materials)
 
 ## How it is taught
 
@@ -14,23 +24,36 @@ It uses two settings and keeps them apart. The opening is a job a few years from
 
 | | Needs |
 |---|---|
-| Students | A laptop with a browser, one between two is fine, and something to write on. First-year Python: functions, lists, reading a short test. No account, no install. |
+| Students | A laptop with a browser, one between two is fine, and something to write on. First-year Python: functions, lists, reading a short test. No AI account and no install. If the practice tool is set up with UTORid sign-in, their UTORid. |
 | Facilitator | A laptop on the projector, with PowerPoint or anything that opens a `.pptx`. Comfortable reading Python and explaining why changing a list inside a function changes it for the caller. No experience with AI tools is assumed. |
 | Host instructor | To permit AI use for this class, and to tell students to bring a laptop. |
 
-## The materials
+## The materials, in the order to read them
 
-| File | What it is | Who uses it |
-|---|---|---|
-| `session-plan-90min.md` | The whole session: timing, both halves, the 50-minute version | Facilitator, first read |
-| `part1-lecture/slides/lecture.pptx` | **The slide deck for the first half, and the ending.** 39 slides in large type, with hand-drawn characters (you, the agent, the manager and two students) carrying the story. Wherever students have to do something themselves, a yellow box with a round sign says what and for how long. Each slide's speaker notes say what to say, what to ask the room and what to listen for. | Facilitator, during delivery |
-| `part1-lecture/facilitator-script.md` | The same content as the speaker notes, as a readable script, plus where students get stuck and what to cut | Facilitator, to prepare |
-| `part1-lecture/answer-sheet.md` | The answers for both pieces of work: the flaws, the fixes, the prediction key, strong and weak notes, sources | Facilitator |
-| `../webapp/` | The practice tool for the six required tasks, two per habit | Students |
-| `part1-lecture/code/` | The code the slides and the tool show, runnable, with a check script | Facilitator, to verify |
-| `survey-skills.md` | Our two suggested skills for the programme's survey | The programme |
+| | File | What it is | Who uses it |
+|---|---|---|---|
+| 1 | [session-plan-90min.md](session-plan-90min.md) | The whole session: timing, both halves, the 50-minute version | Facilitator, first read |
+| 2 | [part1-lecture/slides/lecture.pptx](part1-lecture/slides/lecture.pptx) | **The slide deck for the first half, and the ending.** 39 slides in large type, with hand-drawn characters (you, the agent, the manager and two students) carrying the story. Wherever students have to do something themselves, a yellow box with a round sign says what and for how long. Each slide's speaker notes say what to say, what to ask the room and what to listen for. | Facilitator, during delivery |
+| 3 | [part1-lecture/facilitator-script.md](part1-lecture/facilitator-script.md) | The same content as the speaker notes, as a readable script, plus where students get stuck and what to cut | Facilitator, to prepare |
+| 4 | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | The answers for both pieces of work: the flaws, the fixes, the prediction key, strong and weak notes, sources | Facilitator |
+| 5 | [../webapp/](../webapp/README.md) | The practice tool for the six required tasks, two per habit. Its README says how to run it and put it online. | Students; whoever hosts it |
+| 6 | [part1-lecture/code/](part1-lecture/code/README.md) | The code the slides and the tool show, runnable, with the check script | Facilitator, to verify |
+| 7 | [survey-skills.md](survey-skills.md) | Our two suggested skills for the programme's survey | The programme |
+
+## Before the session
+
+- [ ] Read the session plan, then go through the deck with the facilitator script beside it.
+- [ ] Get the practice tool running at an address students can reach: [Put it online for a class](../webapp/README.md#put-it-online-for-a-class). Decide whether Ask gets live replies from Claude, which needs an API key, and whether students sign in with their UTORid.
+- [ ] Type the tool's address on slide 10, in place of "Your facilitator will show the address of the practice tool."
+- [ ] Open that address on a laptop other than your own and go through the start page and the first Ask step.
+- [ ] With live replies: check the key's spend limit and rate limit against the size of the class ([Limits and cost](../webapp/README.md#limits-and-cost)).
+- [ ] Ask the host instructor to permit AI use for this class and to tell students to bring a laptop.
+- [ ] Get the programme's survey link, for the start and the end.
+- [ ] Have the answer sheet at hand, and know the paper fallback below in case the wifi or the tool fails.
 
 ## How the pieces line up
+
+The 90-minute session. Slide numbers are the deck's. In the tool, each activity has two steps, shown as "Step 1 of 2" at the foot of the screen.
 
 | Clock | Segment | Slides | In the room | Practice tool | Goes in the student's log |
 |---|---|---|---|---|---|
@@ -44,46 +67,35 @@ It uses two settings and keeps them apart. The opening is a job a few years from
 | 1:16 | Debrief and close | 34–39 | The two students from Own, drawn as figures and followed along a timeline from this week to their first job, with the room guessing each next stop; back to the job: answer the opening question again; "When …, I will …" | | |
 | 1:25 | Programme survey | | The programme's link | | |
 
-## Where each thing is decided
-
-To change something, change it in the place named here, rebuild, and run the check. Everything else follows.
-
-| What | Decided in |
-|---|---|
-| The current assignment, the next assignment, what to ask for instead of the answer, the six parts of the prompt, the agent's code for both, the prediction, the three stems | `../webapp/scenario.js`. The deck reads these from the same file when it is built. |
-| The slides, what to say, what to ask the room, how long each slide takes | `part1-lecture/slides/build_lecture.js`. Building it writes `lecture.pptx` and `facilitator-script.md`. |
-| The answers | `part1-lecture/answer-sheet.md` |
-| The shape of the whole session and the 50-minute version | `session-plan-90min.md` |
-| The survey | The programme. We only suggest two skills, in `survey-skills.md` |
-
-To rebuild the deck and the script (needs Node and the `pptxgenjs` package). The pictures are PNG files in `part1-lecture/slides/art/`; to change a drawing, edit and run `art/make_art.py` (needs Python with Pillow), then rebuild:
-
-```bash
-node module/part1-lecture/slides/build_lecture.js
-```
-
-To check that the deck, the tool, the code and these documents still agree:
-
-```bash
-python3 module/part1-lecture/code/check_materials.py
-```
-
-You can also edit `lecture.pptx` directly in PowerPoint. If you do, the next rebuild will overwrite your edits, so make lasting changes in `build_lecture.js`.
-
 ## AI tools and the fallback
 
-- **Students need no AI account.** The practice tool has no login. It is a Next.js app that someone has to run or host, and it works in one of two ways:
+- **Students need no AI account.** The practice tool has no login unless whoever hosts it switches on UTORid sign-in through U of T's Weblogin; students then sign in once with their UTORid. How to set that up is in [Sign-in with UTORid](../webapp/README.md#sign-in-with-utorid). The tool is a Next.js app that someone has to run or host, and it works in one of two ways:
   - **Without an API key.** Nothing leaves the browser, and the AI replies in Ask are illustrations chosen by keywords in the student's prompt.
-  - **With an Anthropic API key** set on the server. Each student's two Ask prompts go to Claude (Sonnet 5.5) for a real reply and a check of the six parts. Calls are capped per student and for the class, and the tool falls back to the illustrations if a call fails. Setup, hosting, cost and privacy are in `../webapp/README.md`.
+  - **With an Anthropic API key** set on the server. Each student's two Ask prompts go to Claude (Sonnet 5.5) for a real reply and a check of the six parts. Calls are capped per student and for the class, and the tool falls back to the illustrations if a call fails. Setup, hosting, cost and privacy are in [the practice tool's README](../webapp/README.md).
 - **Review and Own never use a live model.** The agent's work is fixed text so that every student reviews the same code.
 - **If the live AI fails or runs out:** the tool says so and shows the illustration. The activity carries on.
 - **If the site is down:** there is no offline copy of the tool.
 - **If the wifi or the tool fails:** the lecture still runs from the slides, which show both pieces of work, the `quiz_average` code and what `letter_grade` should give. Students write their prompts, prediction and three lines on paper; show the `letter_grade` code from the answer sheet once they have predicted.
 
-## Status
+## Changing the materials
 
-| Piece | State |
-|---|---|
-| First half: deck, script, answer sheet, code, practice tool | Written, built and checked. Not yet piloted with students. |
-| Second half: the game | Designed (`../design/game-design.md`). Not written or built. |
-| 50-minute version | Outlined in the session plan. Uses the first half as is. |
+The deck, the practice tool, the code and the documents are separate files that repeat the same assignments, code and timings. Change the file named here, make the same change in the others listed, then run the check: it tells you anything you missed.
+
+| To change | Edit | Then also change |
+|---|---|---|
+| The current or the next assignment, what to ask for instead of the answer, the six parts of the prompt, the agent's code, the prediction, the three stems | [../webapp/scenario.js](../webapp/scenario.js), which is what the tool shows | The same text on the slides in `lecture.pptx`. If the code changed, the files in [part1-lecture/code/](part1-lecture/code/README.md) and the answer sheet. |
+| What a slide shows, or what to say on it | `part1-lecture/slides/lecture.pptx`, in PowerPoint. What to say is in each slide's speaker notes. | The same words in `facilitator-script.md`. If you add, remove or move a slide, or change its minutes, `outline.json` (below). |
+| The answers | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | |
+| Timings, the shape of the session, the 50-minute version | [session-plan-90min.md](session-plan-90min.md) | The table above, and `outline.json` if a slide's clock or minutes change |
+| A drawing | `part1-lecture/slides/art/make_art.py`, then run it (needs Python with Pillow). It redraws the PNG files beside it and copies the ones the tool uses into `../webapp/public/art/`. | The picture on the slide: replace it in PowerPoint. |
+| The survey | Nothing here: the programme runs it. We only suggest two skills, in [survey-skills.md](survey-skills.md). | |
+
+`part1-lecture/slides/outline.json` lists the slides in order, one entry each: its title and section, whether it is an Activity or Discuss slide, whether it has the yellow box, its clock and minutes, which steps of the tool it sends students to and which assignment it is on, and how many clicks it builds in. The check reads the deck through it, so keep it in step with the deck.
+
+To check that the deck, the tool, the code and these documents still agree (needs Python 3 with `pytest`, and Node):
+
+```bash
+python3 module/part1-lecture/code/check_materials.py
+```
+
+It ends with "Everything agrees." or lists what is out of step.

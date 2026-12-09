@@ -79,7 +79,7 @@ If the session breaks, break at 0:45.
 
 ## Second half: the game (0:45 to 1:30)
 
-Each group steers one character from first year to the job. Full design in `../design/game-design.md`. What the facilitator needs to know:
+Each group steers one character from first year to the job. The full design is not in this repository yet. What the facilitator needs to know:
 
 - **Every year has one decision and one skill moment.** The decision is a trade-off with no free option. The skill moment is the group doing one of the three moves for real.
 - **The shortcut pays now and costs later.** A group that skips the move meets it again later at a higher price. No single choice ends the game.
@@ -158,7 +158,7 @@ For the facilitator, not the students.
 
 1. The code change for Year 2 of the game. The first half uses original quiz-average and letter-grade tasks.
 2. The tool is a Next.js app and can give live replies from Claude in Ask (see `../webapp/README.md`). It has been run with a real key by one person; it still needs a place to host it (Vercel is the simplest) and a check of the key's rate limit against the size of the class. Without a key the tool shows illustrated replies.
-6. The practice tool's address, to print on the activity slides (set `TOOL_ADDRESS` when building the deck).
 3. Two evidence lines cite work that is not yet published. See "Before this is shared" in `part1-lecture/facilitator-script.md`. No task content or code comes from the studies.
 4. Whether the host courses' students already did the CSC108 prompting lab.
 5. A pilot with students, and building the game, before 10 December.
+6. The practice tool's address, to type on slide 10 in place of "Your facilitator will show the address of the practice tool."

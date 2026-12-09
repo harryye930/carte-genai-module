@@ -2,6 +2,8 @@
 
 The practice tool shows this code as text; it never runs it. These files exist so the facilitator can confirm that what the tool and the answer sheet say is true.
 
+Part of the module's materials: see [module/README.md](../../README.md) for the rest, and the [answer sheet](../answer-sheet.md) for what each flaw is and how it is fixed.
+
 The current assignment, used in the task before the Review lesson:
 
 | File | What it is |
@@ -28,4 +30,4 @@ python3 module/part1-lecture/code/check_materials.py
 
 It runs the tests, then compares this code with the practice tool, the slides, the answer sheet, the script and the session plan. It should end with "Everything agrees."
 
-If you change the code here, change the same lines in `webapp/scenario.js`.
+If you change the code here, change the same lines in [webapp/scenario.js](../../../webapp/scenario.js), on the slides in `lecture.pptx` and in the answer sheet, then run the check again.

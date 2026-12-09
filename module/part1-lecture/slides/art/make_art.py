@@ -2,8 +2,8 @@
 
 Run:  python3 module/part1-lecture/slides/art/make_art.py
 It also copies the drawings the practice tool uses into webapp/public/art.
-Needs Pillow (pip install pillow). The PNG files it writes are kept next to this script, so the
-deck can be rebuilt without running it. Run it again only to change a drawing.
+Needs Pillow (pip install pillow). The PNG files it writes are kept next to this script. Run it again
+only to change a drawing; then, to use the new drawing on a slide, replace the picture in lecture.pptx.
 
 Student A is orange with spiky hair. Student B is teal with a bun. "You", the student in the
 opening who has not yet become either, is slate grey with a side fringe and no letter. The agent

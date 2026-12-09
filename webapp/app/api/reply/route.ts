@@ -5,7 +5,7 @@
      {"t":"error","code":"refused"}
    Errors before the reply starts (no key, a limit reached) come back as a normal JSON error. */
 import { aiMode, describeReply, Failure, MAX_PROMPT_CHARS, streamReply, toFailure } from "@/lib/claude";
-import { readRequest, spend } from "@/lib/limits";
+import { countedId, readRequest, spend } from "@/lib/limits";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   try {
     if (aiMode() === "off") throw new Failure(503, "not_configured");
     const { prompt, id } = await readRequest(request, MAX_PROMPT_CHARS);
-    await spend(id);
+    await spend(countedId(request, id));
 
     const encoder = new TextEncoder();
     const line = (data: object) => encoder.encode(JSON.stringify(data) + "\n");

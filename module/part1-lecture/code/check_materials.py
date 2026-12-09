@@ -10,7 +10,8 @@ Run from anywhere:  python3 module/part1-lecture/code/check_materials.py
    assignment, and that the timings agree across the deck, the tool, the session plan and the module index.
 5. Checks that the programme's survey has not crept into the deck or the tool.
 
-If the deck is out of date, rebuild it first:  node module/part1-lecture/slides/build_lecture.js
+The deck is read from lecture.pptx, and its slide list (times, tool steps, yellow boxes) from outline.json beside it.
+If you add, remove or move a slide in PowerPoint, change outline.json to match before running this.
 """
 
 from __future__ import annotations
@@ -193,7 +194,7 @@ def main() -> int:
     slides = deck_slides()
     deck = "\n".join(slides)
     outline = json.loads((SLIDES / "outline.json").read_text())
-    check(len(slides) == len(outline["slides"]) and all(entry["title"].split(".")[0][:20] in slides[i].replace("\n", " ") for i, entry in enumerate(outline["slides"])), "lecture.pptx is the deck that outline.json describes (rebuild if not)")
+    check(len(slides) == len(outline["slides"]) and all(entry["title"].split(".")[0][:20] in slides[i].replace("\n", " ") for i, entry in enumerate(outline["slides"])), "lecture.pptx is the deck that outline.json describes (if you changed the slides, change outline.json to match)")
     cur, nxt = S["current"], S["next"]
     check(all(rule in deck for rule in cur["rules"]) and cur["policy"] in deck and cur["intro"] in deck, "the deck shows the current assignment as the tool shows it")
     check(all(rule in deck for rule in nxt["rules"]) and nxt["policy"] in deck and nxt["intro"] in deck, "the deck shows the next assignment as the tool shows it")
@@ -367,7 +368,8 @@ def main() -> int:
     check('title: "1. The prompt I sent", lines: has(a, "sent2")' in log, "the first box of the log is the prompt the student sent on the next assignment")
     check("prompt1" not in log.split("export function logBoxes")[1].split("export function logText")[0] and "note1" not in log.split("export function logBoxes")[1].split("export function logText")[0], "the log keeps only the next assignment: what students did on the current assignment stays on their screen")
     check("REPLY_SYSTEM" in server and not re.search(r"tutor|lesson|lecture|student", server.split("const REPLY_SYSTEM")[1].split("].join")[0], flags=re.I), "the model that replies is told nothing about the lesson, so a direct ask gets a direct answer")
-    check("spend(id)" in tool_source("app/api/reply/route.ts") and "spend(id)" in tool_source("app/api/check/route.ts"), "both calls to Claude count against the per-student and class limits")
+    check("spend(countedId(request, id))" in tool_source("app/api/reply/route.ts") and "spend(countedId(request, id))" in tool_source("app/api/check/route.ts"), "both calls to Claude count against the per-student and class limits")
+    check("Failure(401, \"signed_out\")" in tool_source("lib/limits.ts") and "!ssoEnabled()" in tool_source("proxy.ts"), "with UTORid sign-in on, both calls to Claude need a sign-in; with it off, nothing changes")
 
     print("The tool looks like the deck")
     art = SLIDES / "art"
@@ -398,22 +400,27 @@ def main() -> int:
     check(all(rule in styles for rule in ("--current:", "--next:", ".work.current", ".work.next")) and "<Now habit=" in shell and '"sheet-" + task' in ui
           and all((WEBAPP / "public" / "art" / f"sheet-{w}.png").exists() for w in ("current", "next")),
           "each piece of work has its own colour and its own hand-drawn sheet, and every screen opens by naming the one it is on")
-    build = (SLIDES / "build_lecture.js").read_text()
-    check(not re.search(r"border-(left|top|right|bottom): ([2-9]|\d{2,})(\.\d+)?px solid", styles) and "RECTANGLE" not in build.split("function workMark")[1].split("\n}")[0]
-          and "addShape" not in build.split('title: "Today you work on two assignments"')[1].split("\n  },")[0],
-          "no coloured bars, in the tool or on the slides: blocks are set apart by soft tints of their colour, the assignments by their sheet drawings and coloured words")
+    # The deck's build script is kept by the module's author and is not in the repository. Where it is present,
+    # the slides are checked for coloured bars as well; otherwise only the tool is.
+    build_script = SLIDES / "build_lecture.js"
+    build = build_script.read_text() if build_script.exists() else None
+    check(not re.search(r"border-(left|top|right|bottom): ([2-9]|\d{2,})(\.\d+)?px solid", styles)
+          and (build is None or ("RECTANGLE" not in build.split("function workMark")[1].split("\n}")[0]
+                                 and "addShape" not in build.split('title: "Today you work on two assignments"')[1].split("\n  },")[0])),
+          "no coloured bars, in the tool" + (" or on the slides" if build else "") + ": blocks are set apart by soft tints of their colour, the assignments by their sheet drawings and coloured words")
     check('screen.task === "current" ? <p className="log-hint">{LOG_LATER}</p>' in shell, "the log, which is about the next assignment only, is folded away on screens about the current assignment")
     def outside_comparisons(body):
         """The screen's code without its comparison boxes, or the test that decides whether one is drawn."""
         return re.sub(r"(\{[\w.]+ \? )?<ForComparison\b.*?</ForComparison>", "", body, flags=re.S)
     check(not re.search(r'task="current"|part\.example', outside_comparisons(views["AskAfter"])) and not re.search(r"a\.note1|stem\.example", outside_comparisons(views["OwnAfter"]))
           and views["AskAfter"].count('<ForComparison task="current"') == 2 and views["OwnAfter"].count('<ForComparison task="current"') == 2,
-          "on the next assignment, everything from the current assignment (the first reply and note, the lesson's example prompt, Student B's lines) is shut in a box marked with the lab, only to compare")
+          "on the next assignment, everything from the current assignment (the first reply and note, the lesson's example prompt, Student B's lines) is shut in a box marked with the current assignment, only to compare")
     check('art="b-note"' in views["OwnAfter"], "Student B is drawn beside their lines, as on the slides")
-    build = (SLIDES / "build_lecture.js").read_text()
-    deck_colours = dict(re.findall(r'(current|next): "([0-9A-F]{6})"', re.search(r"const WORK = \{[^}]*\}", build).group(0)))
     tool_colours = dict(re.findall(r"--(current|next): #([0-9a-f]{6})", styles))
-    check(deck_colours and {k: v.lower() for k, v in deck_colours.items()} == tool_colours, "the deck and the tool use the same blue for the current assignment and the same green for the next")
+    with zipfile.ZipFile(SLIDES / "lecture.pptx") as pptx:
+        overview_xml = pptx.read(f"ppt/slides/slide{first('Today you work on two assignments')}.xml").decode()
+    check(len(tool_colours) == 2 and all(f'val="{colour.upper()}"' in overview_xml for colour in tool_colours.values()),
+          "the deck and the tool use the same blue for the current assignment and the same green for the next")
     on_tool = {label: entry["work"] for entry in outline["slides"] for label in entry["tool"]}
     check(on_tool and all(work == ("current" if label.endswith(" 1") else "next") for label, work in on_tool.items()),
           "every slide that sends students to the tool names, in its colour, the assignment that screen is on")

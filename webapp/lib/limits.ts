@@ -1,4 +1,5 @@
-/* Server only. Caps on how many calls to Claude one browser, and the whole class, can make.
+/* Server only. Caps on how many calls to Claude one student, and the whole class, can make.
+   A student is their UTORid when sign-in is switched on (lib/session.ts), and otherwise their browser.
 
    Counting needs a place to keep the counts:
    - With UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN set, counts are kept in Upstash Redis.
@@ -8,6 +9,7 @@
 
    Set a spend limit on the API key's workspace in the Anthropic Console as well. That is the hard stop. */
 import { Failure } from "./claude";
+import { limitId, sessionFrom, ssoEnabled } from "./session";
 
 const PER_STUDENT = Number(process.env.AI_MAX_CALLS_PER_STUDENT || 12);
 const TOTAL = Number(process.env.AI_MAX_CALLS_TOTAL || 3000);
@@ -19,7 +21,16 @@ function useRedis(): boolean {
   return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
 }
 
-/* Counts one call for this browser. Throws a Failure when a cap is reached. */
+/* Who a call is counted against: the signed-in student, or with sign-in off, the id the browser sent.
+   Throws when sign-in is on and the call carries no valid sign-in. */
+export function countedId(request: Request, browserId: string): string {
+  if (!ssoEnabled()) return browserId;
+  const utorid = sessionFrom(request);
+  if (!utorid) throw new Failure(401, "signed_out");
+  return limitId(utorid);
+}
+
+/* Counts one call for this student. Throws a Failure when a cap is reached. */
 export async function spend(id: string): Promise<void> {
   if (useRedis()) {
     const { Redis } = await import("@upstash/redis");

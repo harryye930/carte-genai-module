@@ -35,7 +35,7 @@ function browserId(): string {
   }
 }
 
-function Start({ live, present }: { live: boolean; present: boolean }) {
+function Start({ live, present, user }: { live: boolean; present: boolean; user: string | null }) {
   const [address, setAddress] = useState("");
   useEffect(() => { setAddress(window.location.host + window.location.pathname); }, []);
   return (
@@ -72,6 +72,7 @@ function Start({ live, present }: { live: boolean; present: boolean }) {
       {present ? <p className="lead">Open this page on your laptop:</p> : null}
       {present ? <p className="big">{address}</p> : null}
       <p className="muted small">{live ? S.ask.live.privacy : "Nothing you type leaves your browser."}</p>
+      {user ? <p className="muted small">You signed in with your UTORid. The tool uses it only to keep you signed in and to count your AI replies. It is never kept with anything you write.</p> : null}
     </>
   );
 }
@@ -85,8 +86,10 @@ const SCREEN_VIEWS: Record<Exclude<ScreenKey, "start">, () => ReactNode> = {
   "own-after": OwnAfter,
 };
 
-export default function Practice({ live, present }: { live: boolean; present: boolean }) {
-  const storageKey = STORAGE_KEY + (present ? "-present" : "");
+/* user: the signed-in UTORid when sign-in is on, otherwise null. Each student's work is kept under their
+   own name in the browser, so two students taking turns on one laptop never see each other's. */
+export default function Practice({ live, present, user }: { live: boolean; present: boolean; user: string | null }) {
+  const storageKey = STORAGE_KEY + (present ? "-present" : "") + (user ? "-" + user : "");
   /* null until the browser's saved state has been read, so the server and the browser draw the same first page. */
   const [state, setState] = useState<State | null>(null);
   const [id, setId] = useState("");
@@ -150,6 +153,7 @@ export default function Practice({ live, present }: { live: boolean; present: bo
             ))}
           </ol>
           <button type="button" className="quiet" onClick={restart}>Start over</button>
+          {user && !present ? <a className="quiet" href="/api/auth/logout" aria-label={"Sign out " + user} title={"Signed in as " + user}>Sign out</a> : null}
         </div>
       </header>
 
@@ -158,7 +162,7 @@ export default function Practice({ live, present }: { live: boolean; present: bo
           {state ? (
             <>
               <Now habit={SECTIONS[screen.section]} task={screen.task} />
-              {View ? <View /> : <Start live={live} present={present} />}
+              {View ? <View /> : <Start live={live} present={present} user={user} />}
               <div>
                 <div className="nav">
                   {step > 0 ? <button type="button" onClick={() => goTo(step - 1)}>Back</button> : <span />}

@@ -166,6 +166,8 @@ button.primary { background: var(--teal); color: #fff; border-color: var(--teal)
 button.primary:hover { background: #0b5a5a; border-color: #0b5a5a; }
 button.quiet { border-color: transparent; background: transparent; color: var(--grey); font-size: 16px; padding: 4px 8px; }
 button.quiet:hover { color: var(--ink); border-color: transparent; }
+a.quiet { color: var(--grey); font-size: 16px; padding: 4px 8px; text-decoration: none; white-space: nowrap; }
+a.quiet:hover { color: var(--ink); }
 button.choice { display: block; width: 100%; text-align: left; padding: 13px 16px; font-size: 21px; }
 button.choice + button.choice { margin-top: 10px; }
 button.choice.on { border-color: var(--teal); border-width: 2px; padding: 12.5px 15.5px; background: var(--teal-tint); color: var(--teal); font-weight: 700; }

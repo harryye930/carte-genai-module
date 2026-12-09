@@ -3,10 +3,13 @@
 /reference/
 /.claude/
 CLAUDE.md
+/TODO.md
+module/part1-lecture/slides/build_lecture.js
 # Written by `next dev` for coding agents; not for instructors
 webapp/AGENTS.md
 
 # Secrets: only the template is shared
+webapp/.mock-idp/
 .env
 .env.*
 !.env.example
