@@ -16,6 +16,7 @@ For the layout of the whole repository, see [the repository overview](../README.
 | Put it online for a class | [Put it online for a class](#put-it-online-for-a-class) |
 | Open steps as the class reaches them, and see what students did | [Instructor dashboard](#instructor-dashboard) |
 | Let only U of T students in | [Sign-in with UTORid](#sign-in-with-utorid) |
+| Run it with your own accounts, taking over from someone else | [Taking it over](#taking-it-over) |
 | Look up a setting | [All settings](#all-settings) |
 | Know what it costs, and what is sent where | [Limits and cost](#limits-and-cost) and [Privacy](#privacy) |
 | Show it on the projector, or send students to a step | [How it fits the lecture](#how-it-fits-the-lecture) |
@@ -109,7 +110,7 @@ Another instructor can deploy their own copy with their own key in the same way.
 
 ## Instructor dashboard
 
-Off unless `INSTRUCTOR_PASSWORD` is set (at least 12 characters). On, the tool runs as a class that the instructor steers from `/instructor`, signed in with that password:
+Off unless `INSTRUCTOR_PASSWORD` is set to at least 12 characters. A shorter one leaves it off, every step open, and `/instructor` says why. On, the tool runs as a class that the instructor steers from `/instructor`, signed in with that password:
 
 - **Steps open when the class gets to them.** A new class has only the Start page open. Each of the six steps (each habit, before and after its lesson) has a button that opens or locks it for every student. Their screens change within a few seconds, without a reload. A locked step is greyed in the tabs, and a student who tries it is told the facilitator will open it.
 - **Where students are:** how many are here now and how many have joined, and for each step, how many are on it and how many have finished it.
@@ -144,14 +145,14 @@ One password is shared by everyone who runs the class. A wrong password waits a 
 
 In Firestore, Google's Firebase database, used only from the app's own server. Its rules (`firestore.rules`) give browsers no access at all. Without Firebase the data is kept in the server's memory: fine for trying it on a laptop, but lost when the server restarts and not shared between the instances of serverless hosting. The dashboard warns when that is the case.
 
-This module's own copy is set up: Firebase project `carte-genai-practice`, Firestore database `practice`, in Toronto (`northamerica-northeast2`), with the rules deployed. To set up another:
+This module's own copy is set up: Firebase project `carte-genai-module`, Firestore database `practice`, in Toronto (`northamerica-northeast2`), with the rules deployed. `practice` is the live database, used by the site on Vercel. To set up another:
 
 ```bash
 firebase projects:create <project-id>
 firebase firestore:databases:create practice --location northamerica-northeast2 --project <project-id>
 ```
 
-Then, from `webapp/`, deploy the rules (`firebase.json` names the database `practice`):
+Create the database first. Then, from `webapp/`, deploy the rules. `firebase.json` names the database `practice`: if yours has another name, change it there before deploying. Deploying the rules for a database that does not exist yet creates it in a US region, and a database's region cannot be changed afterwards.
 
 ```bash
 firebase deploy --only firestore:rules --project <project-id>
@@ -159,7 +160,7 @@ firebase deploy --only firestore:rules --project <project-id>
 
 Give the app access:
 
-- **On your laptop:** sign in once with `gcloud auth application-default login`, then set `FIREBASE_PROJECT_ID` and `FIREBASE_DATABASE_ID=practice`. If gcloud attached another project of yours for billing, also set `GOOGLE_CLOUD_QUOTA_PROJECT` to this one.
+- **On your laptop:** sign in once with `gcloud auth application-default login`, then set `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID` and, if gcloud attached another project of yours for billing, `GOOGLE_CLOUD_QUOTA_PROJECT`. `webapp/.env.example` has the lines. Pointed at `practice`, your laptop shares the live database and the live class: do not develop while a class is running, and start a new class from the dashboard before teaching. Leave Firebase off and the data stays in memory instead; a separate database for development needs the Blaze plan.
 - **On hosting:** in the Firebase console, Project settings, Service accounts, generate a new private key. Paste the whole JSON file into `FIREBASE_SERVICE_ACCOUNT`, set `FIREBASE_DATABASE_ID=practice`, and keep the file itself out of the repository.
 
 **Before a class, move the project to the Blaze plan** (pay as you go) and set a budget alert. The free plan allows 50,000 reads and 20,000 writes a day. Each student's page writes when their work changes and checks in once a minute, about 100 to 200 writes in a session, so a class of 300 goes past the free limit. On Blaze such a class costs well under a dollar.
@@ -170,7 +171,7 @@ Give the app access:
 INSTRUCTOR_PASSWORD=choose-a-long-password npm run dev:class --prefix webapp
 ```
 
-That starts the tool with the dashboard on, canned AI replies and the data in memory, on `http://localhost:8769`. The dashboard is at `http://localhost:8769/instructor`. Add `FIREBASE_PROJECT_ID=carte-genai-practice FIREBASE_DATABASE_ID=practice GOOGLE_CLOUD_QUOTA_PROJECT=carte-genai-practice` in front to keep the data in Firestore.
+That starts the tool with the dashboard on, canned AI replies and the data in memory, on `http://localhost:8769`. The dashboard is at `http://localhost:8769/instructor`. To keep the data in Firestore instead, add the Firebase settings, as in [Where the data is kept](#where-the-data-is-kept).
 
 ## Sign-in with UTORid
 
@@ -230,6 +231,34 @@ npm run dev:sso --prefix webapp
 ```
 
 This starts a stand-in for Weblogin on `http://localhost:8767` and the tool, with sign-in on, on `http://localhost:8768`. The stand-in asks for a UTORid and no password, and answers the way Shibboleth does by default: the response signed and the assertion encrypted. Ask uses canned replies, so no API key is used. `MOCK_IDP_SIGN=assertion` or `both`, and `MOCK_IDP_ENCRYPT=0`, try Weblogin's other likely settings. Its test keys are made in `webapp/.mock-idp/`, which is not committed.
+
+## Taking it over
+
+Everything that ties the tool to one person's accounts is a setting, not code, so someone taking over can run it with their own: their own Anthropic key, Firebase project, Vercel project and password. Nothing in the code names a project or a database.
+
+**1. Get the code.** The repository is private: ask to be added on GitHub as a collaborator, or for a copy.
+
+**2. Choose where the data goes.**
+
+- *A new Firebase project of your own.* Create the project and a Firestore database, in Toronto for U of T student data, then deploy the rules: see [Where the data is kept](#where-the-data-is-kept), and do it in that order. Generate a service account key for it (Firebase console, Project settings, Service accounts). The new database starts empty: earlier classes stay in the old project, so download any you want to keep from the dashboard ("Download the data") before the handover.
+- *Or the existing project.* Its owner adds you as a member in the Firebase console, and you generate your own service account key. The data stays where it is.
+
+**3. Host it.** On Vercel: import the repository, set the project's Root Directory to `webapp`, and set:
+
+| Setting | Yours |
+|---|---|
+| `ANTHROPIC_API_KEY` | Your Anthropic API key, with a spend limit on its workspace |
+| `INSTRUCTOR_PASSWORD` | A new password of at least 12 characters, for whoever runs the class |
+| `FIREBASE_SERVICE_ACCOUNT` | Your service account key: the whole JSON file. It names the project, so `FIREBASE_PROJECT_ID` is not needed. |
+| `FIREBASE_DATABASE_ID` | Your database's name. Leave it out if it is `(default)`. |
+
+Variables take effect at the next deployment, so redeploy after setting them. With the Vercel command line, `vercel link` connects your copy of the repository to your Vercel project, and `vercel env add <NAME> --environment production` sets each one.
+
+**4. UTORid sign-in, if you use it.** U of T registers the app for one web address. A copy at a new address needs registering again, or the old registration moved to it: see [What U of T has to do](#what-u-of-t-has-to-do). Your copy also needs its own `SSO_SESSION_SECRET` and key pair.
+
+**5. On your laptop.** Sign in to gcloud with your own account (`gcloud auth application-default login`) and set `FIREBASE_PROJECT_ID`, `FIREBASE_DATABASE_ID` and `GOOGLE_CLOUD_QUOTA_PROJECT` to your project, as in [Where the data is kept](#where-the-data-is-kept). With the live database, keep development and classes apart in time.
+
+**6. Before your first class,** move your Firebase project to the Blaze plan with a budget alert, and go through [Before the session](../module/README.md#before-the-session).
 
 ## All settings
 
@@ -366,7 +395,7 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 - **With a real key, on 3 December 2026:** seven typical student prompts were sent twice, and the Ask screens were run end to end in a browser. A direct ask got code in about 2.5 seconds, with the first words in under a second. The six-part example prompt got one guiding question. The check marked the right parts. That run led to four fixes: the label for tutoring replies, Markdown shown properly, code inside sentences hidden, and a stricter test for "What you have".
 - **Not tested: a whole class at once.** One person's calls say nothing about rate limits under load.
 - **The instructor dashboard, on 9 December 2026, with the data in memory:** sign-in (a wrong password refused after a second, a forged cookie refused, sign-out); a new class starting with only Start open; opening and locking a step, which reached a student's open page in the browser within 8 seconds without a reload; a locked tab greyed and refused; progress from 27 students, unknown fields dropped and oversized answers refused; each refresh returning only the students who changed; the calls-per-student cap, live replies off, and the token budget, each refusing calls; the tokens recorded on the student; the download holding every prompt and reply; a new class starting empty. The charts and counts were checked against 23 students' sample answers.
-- **The same checks against Firestore, on 9 December 2026** (project `carte-genai-practice`, database `practice`), all passing, and three more: a refresh read only the one student who changed; answers a student cleared were gone from the stored record; and five calls sent at once against a cap of 2 got exactly 2 answers. The test data was deleted afterwards. Not tested: a whole class at once, or hosting with a service account key.
+- **The same checks against Firestore, on 9 December 2026** (project `carte-genai-module`, database `practice`), all passing; and, in an earlier test project, three more: a refresh read only the one student who changed; answers a student cleared were gone from the stored record; and five calls sent at once against a cap of 2 got exactly 2 answers. The test data was deleted afterwards. Not tested: a whole class at once, or hosting with a service account key.
 - **UTORid sign-in, on 9 December 2026, against the stand-in only:** a full sign-in in a browser and with scripts; the same answer posted twice, from another browser, and altered, all refused; a forged or missing cookie refused on the page and on both calls to Claude; the limit reached by UTORid even with new browser ids; Sign out; Weblogin signing the response, the assertion or both, with and without encryption; and sign-in off, unchanged. **Not tested against the real Weblogin**, which needs the app registered first. The first sign-in there may need `SSO_ID_ATTRIBUTE` or the signing settings adjusted to what U of T sends.
 
 ## Not built yet
