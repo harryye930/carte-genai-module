@@ -1,0 +1,26 @@
+{
+  "name": "ask-review-own-practice",
+  "private": true,
+  "description": "Practice tool for the Ask, Review, Own lecture.",
+  "scripts": {
+    "dev": "next dev -p 8765",
+    "dev:mock": "MOCK_AI=1 next dev -p 8766",
+    "build": "next build",
+    "start": "next start -p 8765"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@upstash/redis": "latest",
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-markdown": "^10.1.0",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "typescript": "latest"
+  }
+}

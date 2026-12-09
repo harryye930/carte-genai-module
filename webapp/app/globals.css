@@ -1,0 +1,323 @@
+/* The practice tool is styled to match the lecture's slide deck: a white page, large plain type,
+   teal for what matters, and the same hand-drawn characters. Unlike the slides, each screen holds
+   several kinds of thing at once, so each kind has its own look and a label, in the drawings' colours:
+   the situation (the blue-grey of "you"), the work (a sheet of paper), what the AI says (the robot's
+   violet), and your turn (the yellow of the slides' task box, with the same sign). No pills, badges
+   or shadows. */
+
+:root {
+  color-scheme: light;
+  --ink: #1a1a1a;      /* text, as on the slides */
+  --grey: #5f6368;     /* secondary text */
+  --quiet: #9aa0a6;    /* the least important text */
+  --line: #e3e5e8;     /* thin rules */
+  --edge: #c4c8cd;     /* outlines of fields and buttons */
+  --teal: #0f6e6e;     /* the deck's accent: labels, the current habit, what is right */
+  --teal-tint: #e4f3f1;
+  --orange: #a8530a;   /* the deck's Discuss label: cautions */
+  --red: #b3261e;      /* the deck's red: the flaw */
+  --red-tint: #fbeae8;
+  --yellow: #ffd64f;   /* the marker yellow of the drawings: the stop bar and the edge of your turn */
+  --yellow-tint: #fff6d2;
+  --you: #4d586b;      /* the blue-grey of "you" in the drawings: the situation, and your own work */
+  --you-tint: #eef1f6;
+  --violet: #5f45b8;   /* the robot's violet, darkened for text: what the AI or the agent says */
+  --violet-line: #d8cdf8;
+  --violet-tint: #f6f2ff;
+  --paper-line: #c9ced5; /* the two assignments: a white sheet of paper with a grey edge */
+  --current: #2b5d9b;      /* the current assignment: blue */
+  --next: #3d7a1f;     /* the next assignment: green */
+  --next-tint: #eef6e8;
+  --orange-tint: #fdf1e6;
+  --grey-tint: #f4f5f7;
+  --font: Calibri, Carlito, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Courier New", Courier, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 19px/1.5 var(--font);
+}
+
+h1, h2, h3, p, pre { margin: 0; }
+pre { font: inherit; }
+h1 { font-size: 36px; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+a { color: var(--teal); }
+
+/* ---------- top: the three habits, with the current one in teal, as at the foot of each slide ---------- */
+
+.top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.top-inner { max-width: 1240px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: baseline; gap: 36px; }
+.brand { font-weight: 700; font-size: 17px; white-space: nowrap; }
+.sections { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; flex: 1; }
+.sections button.tab { font-size: 17px; padding: 0; border: 0; background: none; color: var(--quiet); border-radius: 0; }
+.sections button.tab:hover { color: var(--ink); }
+.sections button.tab.on { color: var(--teal); font-weight: 700; }
+
+/* ---------- page ---------- */
+
+.layout { max-width: 1240px; margin: 0 auto; padding: 40px 32px 72px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start; }
+main { max-width: 780px; }
+main > * + * { margin-top: 22px; }
+
+.kicker { font-size: 18px; font-weight: 700; color: var(--teal); }  /* like "Activity, 2 min" above a slide's title */
+
+/* Which piece of work: its name in its colour, as coloured words, not a badge. */
+.work { font-weight: 700; }
+.work code { font-family: var(--mono); font-size: 0.92em; font-weight: 700; }
+.work.current { color: var(--current); }
+.work.next { color: var(--next); }
+/* The top of every screen: the piece of work's hand-drawn sheet, then the habit and when, and the piece of work in its colour. No bar and no badge: the drawing and the coloured words do it, as on the slides. */
+.now-bar { display: flex; gap: 14px; align-items: center; }
+.now-work { font-size: 24px; line-height: 1.3; margin-top: 2px; }
+/* A title beside its sheet: the assignment itself, the key, the log. */
+.sheet-title { display: flex; gap: 10px; align-items: center; }
+.sheet-title .art { flex: none; }
+.now-work .muted { font-weight: 400; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 28px; margin-top: 6px; }
+.head h1 { flex: 1; padding-top: 6px; }
+
+/* The small label at the top of each kind of block, in that kind's colour. */
+.label { font-size: 15px; font-weight: 700; line-height: 1.3; }
+
+/* The situation: what is happening to you. */
+.scene { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; background: var(--you-tint); border-radius: 16px; padding: 20px 26px 0 26px; }
+.scene-text { flex: 1; padding-bottom: 22px; }
+.scene-text > * + * { margin-top: 10px; }
+.scene .label { color: var(--you); }
+.scene .art { margin-top: 4px; }
+
+/* The work: the current or the next assignment, as a white sheet of paper, with the edge of a second sheet
+   behind it (two hard lines, not a soft shadow). */
+.sheet { background: #fff; border: 1.5px solid var(--paper-line); border-radius: 3px; padding: 18px 24px 20px; margin-right: 6px;
+  box-shadow: 5px 5px 0 -1.5px #fff, 5px 5px 0 0 var(--paper-line); }
+.sheet h3 { font-size: 19px; }
+.sheet.current h3 { color: var(--current); }
+.sheet.next h3 { color: var(--next); }
+.sheet .label { color: var(--grey); }
+
+/* Your own earlier work: your code so far, the note you wrote. A soft panel in the blue-grey of "you": no bars. */
+.mine { background: var(--you-tint); border-radius: 12px; padding: 12px 18px 14px; }
+.mine > * + * { margin-top: 6px; }
+.mine .label { color: var(--you); }
+.quote-text { white-space: pre-wrap; }
+
+/* Your turn, in the yellow of the slides' task box with the same sign. Think about it: the same yellow, a thinking sign. */
+.turn { display: flex; gap: 18px; align-items: flex-start; background: var(--yellow-tint); border: 2px solid var(--yellow); border-radius: 16px; padding: 18px 22px 20px 18px; }
+.turn > .art { margin-top: 2px; }
+.turn-body { flex: 1; min-width: 0; }
+.turn-body > * + * { margin-top: 14px; }
+.turn .label { color: var(--ink); }
+.turn label.field { margin-top: 6px; }
+.turn details { background: #fff; border-radius: 10px; padding: 10px 14px; }
+.art { flex: none; height: auto; }
+.lead { font-size: 23px; line-height: 1.4; }
+.muted { color: var(--grey); }
+.small { font-size: 16px; }
+.big { font-size: 30px; line-height: 1.3; font-weight: 700; text-wrap: balance; }
+
+/* For comparison: earlier work, or an example from the lesson. Only to look at, so it is shut until opened,
+   with a dashed edge in the colour of the piece of work it comes from. */
+details.compare, .turn details.compare { background: #fff; border: 2px dashed var(--edge); border-radius: 10px; padding: 10px 16px 12px; }
+details.compare.current, .compare.current { border-color: var(--current); }
+details.compare.next, .compare.next { border-color: var(--next); }
+details.compare summary { color: var(--ink); list-style: none; }
+details.compare summary::-webkit-details-marker { display: none; }
+details.compare summary > span { display: block; }
+/* The arrow goes before the title, the line to click; the label above it says where it comes from. */
+.compare-title::before { content: "\25B8"; display: inline-block; width: 22px; color: var(--grey); }
+details.compare[open] .compare-title::before { content: "\25BE"; }
+.compare-label { font-size: 15px; font-weight: 700; color: var(--grey); display: flex !important; gap: 8px; align-items: center; }
+.compare-title { font-size: 19px; font-weight: 700; }
+.compare-body { display: flex; gap: 16px; align-items: flex-start; margin-top: 10px; }
+.compare-text { flex: 1; min-width: 0; }
+.compare-text > * + * { margin-top: 8px; }
+
+/* A group of lines that belong together. No border and no background: spacing does the work. */
+.card > * + * { margin-top: 8px; }
+.card ul { margin: 0; padding-left: 24px; }
+.card li + li { margin-top: 4px; }
+/* Set apart by a rule down the left, like a quotation. */
+.sunken { background: var(--grey-tint); border-radius: 10px; padding: 10px 16px; }
+.quote { background: var(--grey-tint); border-radius: 10px; padding: 10px 16px; white-space: pre-wrap; }
+.expect { background: var(--teal-tint); border-radius: 12px; padding: 12px 18px 14px; }
+.expect .lead { color: var(--teal); font-weight: 700; }
+
+/* ---------- things a student types in or presses ---------- */
+
+label.field { display: block; font-weight: 700; font-size: 18px; }
+textarea, input[type="text"] {
+  width: 100%; margin-top: 8px; padding: 12px 14px; font: inherit; font-weight: 400; color: var(--ink);
+  background: #fff; border: 1.5px solid var(--edge); border-radius: 6px; resize: vertical;
+}
+textarea:focus, input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-tint); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1.5px solid var(--edge); background: #fff; color: var(--ink); padding: 9px 20px; }
+button:hover { border-color: var(--grey); }
+button:disabled { cursor: default; opacity: 0.55; }
+button.primary { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 700; }
+button.primary:hover { background: #0b5a5a; border-color: #0b5a5a; }
+button.quiet { border-color: transparent; background: transparent; color: var(--grey); font-size: 16px; padding: 4px 8px; }
+button.quiet:hover { color: var(--ink); border-color: transparent; }
+button.choice { display: block; width: 100%; text-align: left; padding: 13px 16px; font-size: 21px; }
+button.choice + button.choice { margin-top: 10px; }
+button.choice.on { border-color: var(--teal); border-width: 2px; padding: 12.5px 15.5px; background: var(--teal-tint); color: var(--teal); font-weight: 700; }
+/* Once checked, the choices stay solid on the yellow of a turn: the chosen one teal, the rest grey. */
+button.choice:disabled { opacity: 1; color: var(--quiet); }
+button.choice.on:disabled { color: var(--teal); }
+.row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+.nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); }
+.nav button { font-size: 20px; padding: 10px 28px; }
+.error { color: var(--red); font-size: 17px; min-height: 26px; margin-top: 10px; }
+
+/* The yellow bar that sends students back to the room. The slides call it by this colour. Solid, so it
+   stands out from the pale yellow of a turn. */
+.pause { background: var(--yellow); color: var(--ink); border-radius: 4px; padding: 14px 18px; font-weight: 700; font-size: 20px; }
+
+/* ---------- Ask ---------- */
+
+/* The six parts of the prompt, as a plain checklist. Found: teal with a tick. Not found: grey with a dash. */
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+.chip { text-align: left; padding: 4px 0; border: 0; background: none; border-radius: 0; display: flex; gap: 10px; align-items: baseline; font-size: 19px; }
+.chip .mark { font-weight: 700; width: 16px; flex: none; }
+.chip.yes { color: var(--teal); font-weight: 700; }
+.chip.no { color: var(--quiet); }
+.chip:hover span:last-child { text-decoration: underline; }
+
+/* What the AI or the agent says: the robot from the slides on the left, a violet speech bubble on the right. */
+.reply { display: flex; gap: 14px; align-items: flex-start; }
+.reply-body { position: relative; flex: 1; min-width: 0; background: var(--violet-tint); border: 1.5px solid var(--violet-line); border-radius: 16px; padding: 14px 20px 16px; margin-top: 18px; }
+.reply-body::before { content: ""; position: absolute; left: -10px; top: 26px; width: 16px; height: 16px; background: var(--violet-tint); border-left: 1.5px solid var(--violet-line); border-bottom: 1.5px solid var(--violet-line); transform: rotate(45deg); }
+.reply-body > * + * { margin-top: 8px; }
+.who { font-size: 15px; font-weight: 700; color: var(--violet); }
+/* What the student said to the agent: a blue-grey bubble on the right, as in a chat. */
+.said { margin-left: auto; max-width: 78%; background: var(--you-tint); border-radius: 16px; padding: 12px 18px 14px; }
+.said > * + * { margin-top: 4px; }
+.said .label { color: var(--you); }
+.chat > * + * { margin-top: 10px; }
+/* The agent's code: a soft violet panel with a violet label, so it is never mistaken for the student's. */
+.agent-code { background: var(--violet-tint); border-radius: 12px; padding: 10px 8px 12px; }
+.reply-body .agent-code { background: #fff; }  /* the agent's test file, opened inside its own violet bubble */
+.agent-code > .label { color: var(--violet); padding-left: 12px; margin-bottom: 4px; }
+/* The agent's test file, opened with a click inside its bubble. */
+details.tests summary { color: var(--violet); }
+/* What kind of reply it was. Coloured words, not a badge. */
+.tag { font-weight: 700; }
+.tag.good { color: var(--teal); }
+.tag.bad { color: var(--red); }
+.tag.warn { color: var(--orange); }
+/* Code the student is not shown yet: grey bars where the lines would be. */
+.bar { height: 11px; border-radius: 3px; background: var(--line); }
+.bars > * + * { margin-top: 8px; }
+.stack > * + * { margin-top: 8px; }
+
+/* Markdown in a live reply */
+.md > * + * { margin-top: 8px; }
+.md ul, .md ol { margin: 0; padding-left: 24px; }
+.md li + li { margin-top: 3px; }
+.md h1, .md h2, .md h3, .md h4 { font-size: 19px; line-height: 1.4; font-weight: 700; }
+.md code { font-family: var(--mono); font-size: 0.9em; }
+/* The answer the student was handed on the current assignment, shown in full and marked in red. */
+.handed { background: var(--red-tint); border-radius: 10px; padding: 10px 16px 12px; }
+.handed-label { font-size: 15px; font-weight: 700; color: var(--red); font-family: var(--font); }
+.handed pre { margin: 6px 0 0; font-family: var(--mono); font-size: 16px; line-height: 1.55; white-space: pre; overflow-x: auto; color: var(--ink); }
+.md pre.snippet { margin: 0; font-family: var(--mono); font-size: 16px; line-height: 1.55; white-space: pre; overflow-x: auto; background: var(--grey-tint); border-radius: 8px; padding: 8px 14px; }
+
+/* ---------- Review ---------- */
+
+/* Code as on the slides: plain monospace with grey line numbers, no frame. */
+.code { font-family: var(--mono); font-size: 18px; line-height: 1.65; overflow-x: auto; }
+.code .ln { display: flex; width: 100%; border: 0; border-radius: 0; background: transparent; padding: 0 14px 0 0; font: inherit; text-align: left; white-space: pre; color: var(--ink); border-radius: 4px; }
+.code .ln .no { width: 44px; text-align: right; padding-right: 18px; color: var(--quiet); user-select: none; flex: none; }
+.code button.ln:hover { background: var(--teal-tint); }
+.code .ln.picked { background: var(--teal-tint); color: var(--teal); font-weight: 700; }
+.code .ln.missed { background: #e9ebee; }  /* the line the student clicked, when it was not the one */
+.code .ln.flaw { color: var(--red); font-weight: 700; background: var(--red-tint); }
+.code .ln.added { color: var(--teal); font-weight: 700; }
+.run { font-family: var(--mono); font-size: 16px; }
+.run > * + * { margin-top: 2px; }
+.session { font-family: var(--mono); font-size: 18px; line-height: 1.6; }
+.session > * + * { margin-top: 0; }
+.session .in::before { content: ">>> "; color: var(--quiet); }
+.session p:not(.in) { font-weight: 700; }
+.session .note { font-family: var(--font); font-weight: 400; font-size: 17px; color: var(--red); margin-left: 14px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+/* What the tool says about the student's answer: a soft panel in the colour of the verdict. */
+.feedback { background: var(--orange-tint); border-radius: 12px; padding: 12px 18px 14px; }
+.feedback.good { background: var(--teal-tint); }
+/* A fix: the corrected code, with the changed lines in teal. */
+.fix { background: #fff; border: 1.5px solid var(--teal); border-radius: 12px; padding: 10px 8px 12px; }
+.fix > .label { color: var(--teal); padding-left: 12px; margin-bottom: 4px; }
+
+/* ---------- Start ---------- */
+
+.moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.move h3 { font-size: 30px; color: var(--teal); margin-top: 6px; }
+.move > * + * { margin-top: 4px; }
+
+details > * + * { margin-top: 8px; }
+
+/* The key on the start page: one line for each kind of block, in three groups. */
+.key { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; }
+.key .key-head { grid-column: 1 / -1; font-size: 15px; font-weight: 700; color: var(--grey); margin-top: 8px; }
+.key .key-head:first-child { margin-top: 0; }
+.key .sheet { margin-right: 6px; }
+.key .compare { border: 2px dashed var(--current); border-radius: 10px; }
+.key > div { padding: 10px 14px; font-size: 17px; }
+.key > div > * + * { margin-top: 2px; }
+.key .scene { display: block; border-radius: 12px; padding: 10px 14px; }
+.key .turn { gap: 12px; align-items: center; border-radius: 12px; padding: 10px 14px; }
+.key .mine { padding: 6px 0 6px 18px; }
+.key .reply-body { margin-top: 0; }
+.key .reply-body::before { display: none; }
+summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+
+/* ---------- the log, beside the activities ---------- */
+
+.log { position: sticky; top: 84px; border-left: 1px solid var(--line); padding-left: 28px; }
+.log-hint { font-size: 16px; color: var(--grey); margin-top: 2px; }
+.log-for { font-size: 17px; margin-top: 2px; }
+/* On a screen about the current assignment the log is folded away: it is about the next assignment only. */
+.log.later h2 { color: var(--quiet); }
+.box { margin-top: 14px; font-size: 17px; line-height: 1.45; border-radius: 10px; padding: 8px 12px; margin-left: -12px; }
+.box h3 { font-size: 17px; color: var(--next); margin-bottom: 3px; }
+.box.empty { color: var(--quiet); }
+.box.empty h3 { color: var(--quiet); }
+.box.now { background: var(--next-tint); }
+.box p + p { margin-top: 6px; }
+.box p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.box p.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- on the projector (?present): larger type and a bar that tells the room what to do now ---------- */
+
+body.present { font-size: 23px; }
+body.present h1 { font-size: 46px; }
+body.present .big { font-size: 38px; }
+body.present .lead { font-size: 28px; }
+body.present .layout { max-width: 1560px; grid-template-columns: minmax(0, 1fr) 380px; padding-bottom: 130px; }
+body.present main { max-width: 1020px; }
+body.present .code, body.present .session { font-size: 23px; }
+body.present .box { font-size: 19px; }
+body.present .label, body.present .who { font-size: 18px; }
+.pace { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; gap: 28px; align-items: baseline; padding: 16px 32px; background: var(--ink); color: #fff; font-size: 24px; }
+.pace-step { font-weight: 700; white-space: nowrap; color: var(--yellow); }
+.pace-now { flex: 1; }
+.pace-time { white-space: nowrap; opacity: 0.8; font-size: 20px; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 24px 20px 56px; }
+  .log { position: static; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
+  .box { margin-left: 0; }
+  .sections { gap: 18px; }
+  .moves, .two { grid-template-columns: minmax(0, 1fr); }
+  .head .art, .scene > .art { display: none; }
+  .key { grid-template-columns: minmax(0, 1fr); }
+}

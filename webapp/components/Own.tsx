@@ -1,0 +1,47 @@
+"use client";
+
+/* The two Own screens. Before the lesson, on your current assignment: the note the student would usually write.
+   After it, on the next assignment: three lines written from the log, and the log to keep. No model is called. */
+import { logText } from "@/lib/log";
+import type { TextKey } from "@/lib/state";
+import { CopyButton, Field, ForComparison, Head, Pause, S, Turn, usePractice } from "./ui";
+
+const STEMS = S.own.stems as { id: string; label: string; example: string; hint?: string }[];
+
+export function OwnBefore() {
+  return (
+    <>
+      <Head title="Hand in your current assignment" art="you-note">
+        <p className="lead">{S.own.before}</p>
+      </Head>
+      <Turn>
+        <Field name="note1" label="Write your AI-use note" rows={3} />
+      </Turn>
+      <Pause />
+    </>
+  );
+}
+
+export function OwnAfter() {
+  const { a } = usePractice();
+  return (
+    <>
+      <Head title="Hand in your next assignment" art="you-cheer">
+        <p className="lead">{S.own.after}</p>
+      </Head>
+      <Turn>
+        {STEMS.map((stem) => <Field key={stem.id} name={("own_" + stem.id) as TextKey} label={stem.label + (stem.hint ? " (" + stem.hint + ")" : "")} rows={2} />)}
+        {/* Both are about your current assignment, one click away and marked with it, so they are not mistaken for the next assignment. */}
+        <ForComparison task="current" example title={S.own.example} art="b-note">
+          {STEMS.map((stem) => <p key={stem.id}><strong>{stem.label + ": "}</strong>{stem.example}</p>)}
+        </ForComparison>
+        {a.note1 ? <ForComparison task="current" title={S.own.earlier}><p className="quote-text">{a.note1}</p></ForComparison> : null}
+      </Turn>
+      <Turn>
+        <h2>Keep your log</h2>
+        <p>None of it was written by the AI. Copy it somewhere you will find it.</p>
+        <div className="row"><CopyButton className="primary" label="Copy my log" text={() => logText(a)} /></div>
+      </Turn>
+    </>
+  );
+}

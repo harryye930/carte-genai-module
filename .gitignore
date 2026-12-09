@@ -1,0 +1,29 @@
+# Development notes and working material: kept locally, not in the repo
+/design/
+/reference/
+/.claude/
+CLAUDE.md
+# Written by `next dev` for coding agents; not for instructors
+webapp/AGENTS.md
+
+# Secrets: only the template is shared
+.env
+.env.*
+!.env.example
+
+# Node / Next.js build output (webapp/.gitignore covers these too)
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS, editors, Office lock files
+.DS_Store
+.vscode/
+.idea/
+~$*

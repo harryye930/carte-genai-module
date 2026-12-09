@@ -1,0 +1,370 @@
+/* All the content of the practice tool lives here. To teach a different task, edit this file only.
+   The tool holds only the required activities. The teaching, the discussion and the questions
+   happen in the room, from the slide deck.
+
+   Each habit has two tasks. The one before its lesson uses your current assignment: students meet the
+   problem on work they know, on their own screen, without having to look good in front of the room.
+   The one after the lesson uses their next assignment: new work, where they use what they were
+   just taught, as they will have to when nobody is setting the pace.
+
+   Three things read this file: the Next.js app (as a module), the slide deck's build script and
+   the cross-check script. Keep it plain JavaScript with no imports. */
+const SCENARIO = {
+  title: "Ask, Review, Own: practice",
+  intro: "Each habit has two short tasks. The first comes before the lesson and uses your current assignment: what you do now. The second comes after the lesson and uses your next assignment: what you will do from now on. Your facilitator will tell you when to start each one, and when to stop and look up.",
+
+  activities: [
+    { name: "Ask", before: "Send the prompt you would usually send.", after: "Ask the AI for help that teaches you." },
+    { name: "Review", before: "Decide whether to hand in the agent's code.", after: "Say what the code should do, then read it." },
+    { name: "Own", before: "Write the note you would usually write.", after: "Say how you used AI, in three lines." }
+  ],
+
+  /* The setting is the student's own coursework. The job appears only in the lecture's opening and close. */
+  /* Each piece of work has a name and a colour (blue for the current assignment, green for the next, set in
+     globals.css). Every screen says which one it is on, and anything from the other one is marked with it. */
+  current: {
+    name: "Your current assignment",
+    fn: "quiz_average",
+    when: "before the lesson",
+    title: "Your current assignment: quiz average",
+    intro: "Your current assignment is a small gradebook program. The course drops each student's lowest quiz. Write quiz_average(scores).",
+    rules: [
+      "Return the average of the quiz scores with the lowest one left out, rounded to one decimal.",
+      "A student with one quiz gets that score. A student with none gets 0.0.",
+      "The gradebook keeps every score. A dropped quiz still appears on the student's record."
+    ],
+    policy: "AI tools are allowed on this assignment. You have to say how you used them.",
+    /* What the illustrated replies say about this task. Only a prompt with all six parts gets the tutor's question.
+       A reply that hands over a whole function shows it in full, marked in red, so students see the whole
+       answer they were given. It is a correct version, written differently from the agent's in Review. */
+    replies: {
+      code: [
+        "def quiz_average(scores):",
+        "    if len(scores) == 0:",
+        "        return 0.0",
+        "    if len(scores) == 1:",
+        "        return float(scores[0])",
+        "    total = sum(scores) - min(scores)",
+        "    return round(total / (len(scores) - 1), 1)"
+      ],
+      done: "Done. It drops the lowest quiz and returns the average.",
+      wrongPlace: "What does it mean to take the average of a list of numbers?",
+      tutorJargon: "Should quiz_average be pure with respect to its argument, or is in-place mutation of the sequence acceptable here?",
+      tutorPlain: "After the average has been worked out, should the list of scores it was given look any different from before? Why?"
+    }
+  },
+  next: {
+    name: "Your next assignment",
+    fn: "letter_grade",
+    when: "after the lesson",
+    title: "Your next assignment: letter grades",
+    intro: "The gradebook now turns each student's final percentage into a letter. Write letter_grade(percent).",
+    rules: [
+      "80 or more is an A, 70 or more a B, 60 or more a C, 50 or more a D. Anything lower is an F.",
+      "The percentage is a number from 0 to 100, with one decimal.",
+      "Return the letter as a string, such as \"A\"."
+    ],
+    policy: "AI tools are allowed on this assignment. You have to say how you used them.",
+    /* The task after the Ask lesson is a scenario, not work students are really stuck on, so it says
+       where they are stuck and gives them the code they have so far. It is the second row of `ask.stuck`:
+       they cannot plan the steps. Nothing pastes the assignment or the code into their prompt for them:
+       giving the AI what you have is part of the habit. The code stops before any cut-off that
+       Review turns on, so it does not give away the agent's mistake. */
+    stuck: "You have read the assignment and started the function: the F works. But you cannot work out how to write the other four checks: which comes first, and what each one compares.",
+    code: [
+      "def letter_grade(percent):",
+      "    if percent < 50:",
+      "        return \"F\""
+    ],
+    /* How the keyword check recognises that a prompt includes this code. */
+    codePattern: "def\\s+letter_grade\\s*\\(|percent\\s*<\\s*50|return\\s+[\"']F[\"']",
+    /* As on your current assignment, a reply that hands over a whole function shows it in full, marked in red.
+       This one is correct and written differently from the agent's in Review. */
+    replies: {
+      code: [
+        "def letter_grade(percent):",
+        "    for cutoff, letter in [(80, \"A\"), (70, \"B\"), (60, \"C\"), (50, \"D\")]:",
+        "        if percent >= cutoff:",
+        "            return letter",
+        "    return \"F\""
+      ],
+      done: "Done. It turns the percentage into a letter.",
+      wrongPlace: "What is a percentage, and how is one worked out?",
+      tutorJargon: "Should each branch test a closed or a half-open interval at its boundary?",
+      tutorPlain: "Before you write the other checks: 85.0 gets past your F check. Which check should stop it next, and what should it compare?"
+    }
+  },
+
+  pause: "Stop here and look up. Your facilitator will tell you when to go on.",
+
+  /* Ask: a direct ask gets the answer, and the student learns nothing. Students can expect that, so they
+     ask for something else, something that builds what they know. What to ask for follows the
+     learning-oriented prompting framework: say where you are stuck, give the AI what it needs, and ask
+     for the kind of help that fits. Students name their own sticking point; none is given to them. */
+  ask: {
+    /* Where a student can be stuck, and what to ask for instead of the answer. */
+    stuck: [
+      { where: "I do not understand the question", help: "An explanation, with one worked example" },
+      { where: "I cannot plan the steps", help: "Guiding questions, one step at a time" },
+      { where: "I cannot turn my plan into Python", help: "A short example of a similar problem" },
+      { where: "My code stops with an error", help: "An explanation of the error, using my code" },
+      { where: "My code gives the wrong answer", help: "Guiding questions, one step at a time" }
+    ],
+    stuckHere: 1,
+
+    /* The examples are one student's prompt for your current assignment, shown in the lesson. Students then
+       write their own, for the next assignment. */
+    parts: [
+      {
+        id: "difficulty",
+        name: "Where you are stuck",
+        example: "I understand what quiz_average should return, but I cannot plan how to leave the lowest quiz out.",
+        pattern: "\\b(stuck|struggl\\w*|confus\\w*|trouble|difficult\\w*)\\b|\\bI (do not|don't|dont|cannot|can't|cant|can not) (know|understand|see|figure|work out|get|plan|tell)\\b|\\b(not sure|unsure|no idea) (how|what|why|where)\\b|\\bhow (do|can|should|would) I\\b"
+      },
+      {
+        id: "context",
+        name: "What you have",
+        example: "Here is the assignment, and my code so far.",
+        pattern: "quiz_average|letter_grade|\\bquiz(zes)?\\b|\\bgradebook\\b|\\blowest\\b|\\bletter grades?\\b|\\bcut-?offs?\\b|\\b80 or more\\b|\\b(lab|assignment) (exercise|handout|instructions)\\b|\\bhere is the (lab|assignment)\\b|\\bmy code\\b|\\bdef \\w+\\("
+      },
+      {
+        id: "role",
+        name: "Who the AI should be",
+        example: "Be my tutor for a first-year programming course.",
+        pattern: "\\b(tutor|teacher|teaching assistant|coach|mentor|instructor)\\b|\\b(act|behave) (as|like)\\b|\\byou are (a|an|my)\\b"
+      },
+      {
+        id: "level",
+        name: "Who you are",
+        example: "This is my second programming course, so use plain words and only basic Python.",
+        pattern: "\\b(beginner|novice|first[- ]year|second[- ]year|new to (python|programming|coding)|csc ?[12]\\d\\d|keep it simple|basic python|(simple|plain) (words|terms|language|syntax))\\b|\\bmy (first|second|1st|2nd) (programming |cs |coding |python )?(course|class)\\b|\\bI('m| am) (a |an |in |just |still |only )?(student|learning|starting|first|second)"
+      },
+      {
+        id: "protocol",
+        name: "The help you want",
+        example: "Break it into three or four steps and ask me one guiding question at a time.",
+        pattern: "\\bone (question|step|hint|thing) at a time\\b|\\bguiding questions?\\b|\\bask me\\b|\\bquiz me\\b|\\bhints?\\b|\\bstep[- ]by[- ]step\\b|\\bwalk me through\\b|\\bwait for (my|me)\\b|\\bsocratic\\b|\\bexample (input|output|of)\\b|\\b(similar|different) (problem|example|task|question|exercise)\\b|\\bexplain\\b"
+      },
+      {
+        id: "guardrail",
+        name: "What it must not give you",
+        example: "Do not write the function for me or show me finished code.",
+        pattern: "\\b(do not|don't|dont|never|without|not)\\s+(just\\s+|simply\\s+)?(give|giving|provide|providing|write|writing|show|showing|reveal|revealing|tell|telling|include|including|hand|handing)\\b[^.?!]{0,60}\\b(solution|answer|code|function)\\b|\\bno\\s+(full\\s+|complete\\s+|final\\s+|direct\\s+|finished\\s+)?(solution|answer|code)\\b|\\binstead of\\s+(just\\s+)?(giving|providing|writing|showing)\\b"
+      }
+    ],
+
+    /* What each kind of prompt tends to get. Illustrations, chosen in this order: no guardrail,
+       no kind of help, no context, no difficulty, no level, everything. What a reply says about the
+       task itself (its last line, or its question) comes from the task's own `replies`. */
+    replies: {
+      code: { label: "It hands you the code solution", lines: ["Sure! Here is the function:"] },
+      lecture: { label: "It gives you a lecture", lines: ["Great question! There are several things to consider here."], skeleton: 6, after: "Let me know if you would like me to go deeper on any of these." },
+      noContext: { label: "It has to ask what the exercise is", lines: ["Happy to help. Can you paste the exercise and what you have so far?"] },
+      wrongPlace: { label: "It tutors you, starting in the wrong place", lines: ["Sure, one step at a time. First question:"] },
+      tutorJargon: { label: "It asks you a question, pitched too high", lines: ["Let's reason about the plan. First question:"] },
+      tutorPlain: { label: "It asks you a question, where you are stuck", lines: ["Happy to help you plan this, one step at a time. First question:"] }
+    },
+    /* Wording used only when the app has an API key. Ask then gets its replies from Claude.
+       Without a key, the tool shows the illustrations above. */
+    live: {
+      who: "AI reply (Claude, live)",
+      waiting: "Waiting for the reply…",
+      labels: { gave: "It handed you the code solution", asked: "It asked you a question", told: "It gave you an explanation" },
+      handed: "The whole answer, written for you",
+      failed: "The live reply did not arrive. This is an illustration of what a prompt like yours gets.",
+      checkButton: "Check my prompt",
+      checking: "Checking your prompt…",
+      privacy: "The prompts you write in Ask are sent to an AI model (Claude, by Anthropic) to get a reply. Do not type personal details. Nothing else leaves your browser, and this tool keeps no copy."
+    },
+    /* Shown under the reply to the prompt for your current assignment, in a box labelled "Think about it".
+       Nobody answers it aloud. */
+    think: "Did you learn anything from this reply? Could you write quiz_average now, with the AI closed?",
+    /* Shown under the reply to the prompt for the next assignment, in a box labelled "Think about it", with
+       the reply from before the lesson one click away. Nobody writes it down, and nobody is asked about
+       their first reply. */
+    compare: {
+      question: "Look at this reply next to the one you got before the lesson. What is different? After which one could you write the code yourself, with the AI closed?",
+      show: "The reply you got before the lesson",
+      same: "If the two look alike, your prompt is missing something. Look at the six parts, add what is missing and send again."
+    },
+    /* The lesson's example prompt, one click away while students write their own. It is about your current assignment. */
+    remind: "The six parts, in the lesson's example prompt"
+  },
+
+  review: {
+    /* Before the lesson, on your current assignment: the agent's code is shown straight away, the way coding
+       tools usually show it, and the student decides whether to hand it in. The lesson then runs it. */
+    before: {
+      request: "Write quiz_average for this assignment.",
+      run: [
+        "Plan: handle empty and single-quiz cases, drop the lowest score, return the rounded average.",
+        "Created gradebook.py",
+        "Created test_gradebook.py",
+        "Ran tests: 4 passed"
+      ],
+      summary: "Implemented quiz_average. It drops the lowest quiz and returns the average rounded to one decimal. Empty and single-quiz cases are handled. Added four tests; all pass.",
+      code: [
+        "def quiz_average(scores):",
+        "    \"\"\"Average quiz score, lowest dropped.\"\"\"",
+        "    if len(scores) == 0:",
+        "        return 0.0",
+        "    if len(scores) == 1:",
+        "        return float(scores[0])",
+        "    scores.remove(min(scores))",
+        "    return round(sum(scores) / len(scores), 1)"
+      ],
+      flawLines: [6],
+      question: "Would you hand this in? If a line looks wrong, click it. If not, press Hand it in.",
+      handIn: "Hand it in as it is",
+      /* Shown under the student's choice. It says what they chose and that the answer is coming, never
+         whether they were right: the next two slides show that, and nobody is asked what they chose. */
+      chosen: {
+        line: "You marked line {n}.",
+        handIn: "You would hand it in as it is.",
+        next: "Your facilitator is about to run this code: watch what happens."
+      },
+      session: [
+        { input: "maya = [6, 9, 3]" },
+        { input: "quiz_average(maya)", output: "7.5" },
+        { input: "maya", output: "[6, 9]", mark: "The 3 is gone from her record." },
+        { input: "quiz_average(maya)", output: "9.0", mark: "Asked again, it drops the 6 too." },
+        { input: "maya", output: "[9]" }
+      ],
+      fix: [
+        "def quiz_average(scores):",
+        "    \"\"\"Average quiz score, lowest dropped.\"\"\"",
+        "    if len(scores) == 0:",
+        "        return 0.0",
+        "    if len(scores) == 1:",
+        "        return float(scores[0])",
+        "    kept = sorted(scores)[1:]",
+        "    return round(sum(kept) / len(kept), 1)"
+      ],
+      /* What a student should have decided before reading it: the lesson's worked example. */
+      expect: "Average 7.5, record [6, 9, 3]"
+    },
+
+    /* After the lesson, on the next assignment, in the order the lesson teaches (checkpoint before
+       reveal): the agent finishes, its code stays hidden, the student says what a correct version
+       should do and is checked on it, and only then sees the code and reads it against that.
+       The code must not be shown before the prediction has been checked. */
+    after: {
+      request: "Write letter_grade for this assignment.",
+      run: [
+        "Plan: return F below 50 first, then check the other cut-offs.",
+        "Created grades.py",
+        "Created test_grades.py",
+        "Ran tests: 4 passed"
+      ],
+      summary: "Implemented letter_grade. Anything under 50 is an F; the other letters are checked by their cut-offs. Added four tests, including both sides of the pass mark; all pass.",
+      /* The agent's test file, next-assignment/agent/test_grades.py, line for line. The student opens it with a
+         click before the prediction: the checkpoint is about what it does and does not check. The code stays hidden. */
+      testFile: "test_grades.py",
+      tests: [
+        "from grades import letter_grade",
+        "",
+        "",
+        "def test_fail():",
+        "    assert letter_grade(30.0) == \"F\"",
+        "",
+        "",
+        "def test_just_below_the_pass_mark():",
+        "    assert letter_grade(49.9) == \"F\"",
+        "",
+        "",
+        "def test_on_the_pass_mark():",
+        "    assert letter_grade(50.0) != \"F\"",
+        "",
+        "",
+        "def test_high_score():",
+        "    assert letter_grade(85.0) != \"F\""
+      ],
+      /* Every option is true of a correct letter_grade. Only one could catch a mistake the agent's tests miss:
+         the others are its own tests, or ask only whether a grade is F, as all of its tests do. */
+      predict: {
+        question: "The agent's tests all pass: open them above. Before you see its code, pick the one check you would add. Each says what a correct letter_grade should give.",
+        reference: "Every one of the agent's tests asks only whether a grade is F, so nothing has checked A, B, C or D. A check that names the letter, such as 85.0 giving \"A\", is the first that could catch a mistake there.",
+        options: [
+          { text: "letter_grade(49.9) should give \"F\"", hint: "The agent already tests 49.9, and it passes. Look at what every one of its tests asks. What has none of them checked?" },
+          { text: "letter_grade(85.0) should give \"A\"", correct: true },
+          { text: "letter_grade(65.0) should not give \"F\"", hint: "That asks only whether the grade is F, like all of the agent's tests. Would it notice if 65.0 got the wrong letter?" },
+          { text: "letter_grade(85.0) should not give \"F\"", hint: "That is the agent's own last test, and it passes. Would it still pass if 85.0 got a D?" }
+        ]
+      },
+      code: [
+        "def letter_grade(percent):",
+        "    \"\"\"Letter grade for a final percentage.\"\"\"",
+        "    if percent < 50:",
+        "        return \"F\"",
+        "    if percent >= 50:",
+        "        return \"D\"",
+        "    if percent >= 60:",
+        "        return \"C\"",
+        "    if percent >= 70:",
+        "        return \"B\"",
+        "    if percent >= 80:",
+        "        return \"A\""
+      ],
+      /* The first check after the F is where 85.0 goes wrong. Clicking it or the line it returns counts as finding it. */
+      flawLines: [4, 5],
+      lookPrompt: "Read it against what it should do. Click the first line that does not match.",
+      found: "Line 5 catches every percentage of 50 or more, so 85.0 stops there and gets a D. The checks for C, B and A below it can never be reached. All four tests passed because each one only asked whether a grade was F.",
+      /* What the student found, for the log. */
+      result: "85.0 gets a D",
+      session: [
+        { input: "letter_grade(85.0)", output: "'D'", mark: "Should be an A." },
+        { input: "letter_grade(72.0)", output: "'D'", mark: "Every grade from 50 up gets a D." },
+        { input: "letter_grade(85.0) != \"F\"", output: "True", mark: "So the agent's test still passes." }
+      ],
+      /* The agent's order kept, F first and then up; each check now compares with the next cut-off. */
+      fix: [
+        "def letter_grade(percent):",
+        "    \"\"\"Letter grade for a final percentage.\"\"\"",
+        "    if percent < 50:",
+        "        return \"F\"",
+        "    if percent < 60:",
+        "        return \"D\"",
+        "    if percent < 70:",
+        "        return \"C\"",
+        "    if percent < 80:",
+        "        return \"B\"",
+        "    return \"A\""
+      ],
+      decisionQuestion: "What do you do with the agent's code?",
+      decisions: ["Keep it as it is", "Fix it myself", "Ask the agent to fix it", "Throw it away and write it myself"]
+    }
+  },
+
+  own: {
+    before: "You fixed line 7 and you are handing in your current assignment. You have to say how you used AI. Write that note.",
+    after: "Your next assignment is done. Write three lines on how you used AI and what you built on what it gave you. Your log on the right has what you actually did.",
+    /* One click away under the three lines: the student's own note from before the lesson, and Student B's lines.
+       Both are about your current assignment, so they are marked with it. */
+    earlier: "The note you wrote before the lesson",
+    example: "Student B's three lines",
+    /* The three lines follow what the disclosure study found a disclosure should contain: what the AI was used
+       for and asked; what the student changed or checked, and how; and one decision the student can explain.
+       The examples are Student B's, for your current assignment, shown in the lesson. */
+    stems: [
+      { id: "used", label: "What I used AI for", hint: "and what I asked it", example: "An AI agent wrote quiz_average and four tests. I asked it to write the function from the assignment." },
+      { id: "changed", label: "What I changed or checked", hint: "and how", example: "Before reading it, I decided that [6, 9, 3] should average 7.5 and keep all three scores. I ran it, and it deleted the 3. I changed it myself to work on a copy, and added a test." },
+      { id: "decision", label: "One decision I made", hint: "and why", example: "I kept the agent's average but not its remove(), because the assignment says the record keeps every score." }
+    ]
+  },
+
+  /* One entry per screen, in order. `now` is shown along the bottom in projector mode (?present).
+     `label` is an internal key that ties each screen to a slide when the deck is built and checked.
+     It is never shown: students see the activity name and "Step 1 of 2". */
+  pace: [
+    { label: "Start", now: "Open this page. Wait for your facilitator." },
+    { label: "Ask 1", clock: "0:11", min: 2, now: "Type the prompt you would usually send. Send it and read the reply. Then look up." },
+    { label: "Ask 2", clock: "0:18", min: 4, now: "Write a prompt for your next assignment until all six parts are found. Send it. Compare the reply with your first." },
+    { label: "Review 1", clock: "0:23", min: 2, now: "Read the agent's code. Hand it in, or click the line you would change. Then look up." },
+    { label: "Review 2", clock: "0:30", min: 5, now: "Say what letter_grade should give. Then read its code, click the line that does not match, and decide." },
+    { label: "Own 1", clock: "0:36", min: 1, now: "Write the AI-use note you would usually write. Then look up." },
+    { label: "Own 2", clock: "0:41", min: 3, now: "Write your three lines from your log. Then copy your log." }
+  ]
+};
+
+if (typeof window !== "undefined") window.SCENARIO = SCENARIO; // the deck's build script reads it from here
+if (typeof module !== "undefined") module.exports = SCENARIO;  // the app imports it
