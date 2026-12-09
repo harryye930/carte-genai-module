@@ -20,6 +20,15 @@ It is a lecture in an active classroom. The slides carry the teaching; the room 
 
 It uses two settings and keeps them apart. The opening is a job a few years from now, where an agent writes code faster and better than the new graduate does, and a manager asks what the graduate adds. The lecture then moves to this term, and everything students practise is set in their own coursework: an assignment, handing it in, a TA. The ending follows two students from their current assignment to their first job, and the closing question is the manager's again. For each habit, students turn to a laptop twice for a short required task in a practice tool: once before the lesson, on the current assignment, privately, to see how they work now; and once after it, on their next assignment, to use what they were taught on new work. The tool is supplementary: it holds those six tasks and nothing else.
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="../webapp/docs/screenshots/student-ask-before.png" alt="A student's screen in the practice tool: the prompt they would usually send, and the AI's reply handing over the whole function"><br><sub>What students see: Ask, before the lesson. A direct ask gets the whole answer.</sub></td>
+<td width="50%" valign="top"><img src="../webapp/docs/screenshots/dashboard-steps.png" alt="The instructor dashboard: how many students are here, and the six steps, each with a button to open or lock it"><br><sub>What you see, if you use the dashboard: who is where, and a button to open each step when the class reaches it.</sub></td>
+</tr>
+</table>
+
+More of both, and how to set them up: [What students do](../webapp/README.md#what-students-do) and [Instructor dashboard](../webapp/README.md#instructor-dashboard).
+
 ## What you and the students need
 
 | | Needs |
@@ -43,7 +52,8 @@ It uses two settings and keeps them apart. The opening is a job a few years from
 ## Before the session
 
 - [ ] Read the session plan, then go through the deck with the facilitator script beside it.
-- [ ] Get the practice tool running at an address students can reach: [Put it online for a class](../webapp/README.md#put-it-online-for-a-class). Decide whether Ask gets live replies from Claude, which needs an API key, and whether students sign in with their UTORid.
+- [ ] Get the practice tool running at an address students can reach: [Put it online for a class](../webapp/README.md#put-it-online-for-a-class). Decide whether Ask gets live replies from Claude, which needs an API key, whether students sign in with their UTORid, and whether you steer the class from the [instructor dashboard](../webapp/README.md#instructor-dashboard).
+- [ ] With the dashboard: open `/instructor` before the session and start a new class for it. During the session, open each step as the class reaches it: the slide that sends students to the tool is the moment to open its step.
 - [ ] Type the tool's address on slide 10, in place of "Your facilitator will show the address of the practice tool."
 - [ ] Open that address on a laptop other than your own and go through the start page and the first Ask step.
 - [ ] With live replies: check the key's spend limit and rate limit against the size of the class ([Limits and cost](../webapp/README.md#limits-and-cost)).

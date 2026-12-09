@@ -368,8 +368,9 @@ def main() -> int:
     check('title: "1. The prompt I sent", lines: has(a, "sent2")' in log, "the first box of the log is the prompt the student sent on the next assignment")
     check("prompt1" not in log.split("export function logBoxes")[1].split("export function logText")[0] and "note1" not in log.split("export function logBoxes")[1].split("export function logText")[0], "the log keeps only the next assignment: what students did on the current assignment stays on their screen")
     check("REPLY_SYSTEM" in server and not re.search(r"tutor|lesson|lecture|student", server.split("const REPLY_SYSTEM")[1].split("].join")[0], flags=re.I), "the model that replies is told nothing about the lesson, so a direct ask gets a direct answer")
-    check("spend(countedId(request, id))" in tool_source("app/api/reply/route.ts") and "spend(countedId(request, id))" in tool_source("app/api/check/route.ts"), "both calls to Claude count against the per-student and class limits")
-    check("Failure(401, \"signed_out\")" in tool_source("lib/limits.ts") and "!ssoEnabled()" in tool_source("proxy.ts"), "with UTORid sign-in on, both calls to Claude need a sign-in; with it off, nothing changes")
+    check("spend(request, id)" in tool_source("app/api/reply/route.ts") and "spend(request, id)" in tool_source("app/api/check/route.ts"), "both calls to Claude count against the per-student and class limits")
+    check("Failure(401, \"signed_out\")" in tool_source("lib/classroom.ts") and "!ssoEnabled()" in tool_source("proxy.ts"), "with UTORid sign-in on, both calls to Claude need a sign-in; with it off, nothing changes")
+    check("open: [\"start\"]" in tool_source("lib/classroom.ts") and "allow read, write: if false" in tool_source("firestore.rules"), "a new class opens only the Start page, and Firestore gives browsers no access")
 
     print("The tool looks like the deck")
     art = SLIDES / "art"

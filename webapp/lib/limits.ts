@@ -1,56 +1,38 @@
-/* Server only. Caps on how many calls to Claude one student, and the whole class, can make.
-   A student is their UTORid when sign-in is switched on (lib/session.ts), and otherwise their browser.
+/* Server only. Caps on calls to Claude, and the record of each call.
 
-   Counting needs a place to keep the counts:
-   - With UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN set, counts are kept in Upstash Redis.
-     Use this on serverless hosting such as Vercel, where each request may run on a different instance.
-   - Otherwise counts are kept in memory. That holds on one machine (your laptop, one Node server)
-     and resets when the process restarts.
+   Before a call: the class must have live AI on, must be within its token budget, and the student must be
+   under their number of calls. The counts are kept in the store (lib/store.ts), by class: with the
+   instructor dashboard on, the class the instructor started; otherwise the day.
+
+   After a call: its tokens are added to the student. With the dashboard on, the call itself is kept too:
+   what was sent, what came back. The dashboard shows the totals and can change the caps.
 
    Set a spend limit on the API key's workspace in the Anthropic Console as well. That is the hard stop. */
 import { Failure } from "./claude";
-import { limitId, sessionFrom, ssoEnabled } from "./session";
+import { classroomOn, currentClass, studentFrom, tokensUsed } from "./classroom";
+import { store, type CallRecord, type Student, type Usage } from "./store";
 
-const PER_STUDENT = Number(process.env.AI_MAX_CALLS_PER_STUDENT || 12);
-const TOTAL = Number(process.env.AI_MAX_CALLS_TOTAL || 3000);
-const WINDOW_SECONDS = 24 * 60 * 60;
+export type Spent = { classId: string; student: Student };
 
-const memory = { perStudent: new Map<string, number>(), total: 0 };
-
-function useRedis(): boolean {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+/* Checks the caps and counts one call. Throws a Failure when a cap is reached. */
+export async function spend(request: Request, browserId: string): Promise<Spent> {
+  const student = studentFrom(request, browserId);
+  const current = await currentClass();
+  if (!current.ai) throw new Failure(503, "ai_off");
+  if ((await tokensUsed(current.id)) >= current.tokenBudget) throw new Failure(429, "class_limit");
+  await store().takeCall(current.id, student, current.perStudent);
+  return { classId: current.id, student };
 }
 
-/* Who a call is counted against: the signed-in student, or with sign-in off, the id the browser sent.
-   Throws when sign-in is on and the call carries no valid sign-in. */
-export function countedId(request: Request, browserId: string): string {
-  if (!ssoEnabled()) return browserId;
-  const utorid = sessionFrom(request);
-  if (!utorid) throw new Failure(401, "signed_out");
-  return limitId(utorid);
-}
-
-/* Counts one call for this student. Throws a Failure when a cap is reached. */
-export async function spend(id: string): Promise<void> {
-  if (useRedis()) {
-    const { Redis } = await import("@upstash/redis");
-    const redis = Redis.fromEnv();
-    const day = new Date().toISOString().slice(0, 10);
-    const studentKey = "aro:" + day + ":student:" + id;
-    const totalKey = "aro:" + day + ":total";
-    const used = await redis.incr(studentKey);
-    if (used === 1) await redis.expire(studentKey, WINDOW_SECONDS);
-    if (used > PER_STUDENT) throw new Failure(429, "student_limit");
-    const all = await redis.incr(totalKey);
-    if (all === 1) await redis.expire(totalKey, WINDOW_SECONDS);
-    if (all > TOTAL) throw new Failure(429, "class_limit");
-    return;
+/* Adds a finished call's tokens to the student and, with the dashboard on, keeps the call. Never throws:
+   a reply the student already has is not taken back because it could not be recorded. */
+export async function record(spent: Spent, usage: Usage | null, call: Omit<CallRecord, "tokensIn" | "tokensOut">): Promise<void> {
+  const used = usage || { input: 0, output: 0 };
+  try {
+    await store().recordCall(spent.classId, spent.student, used, classroomOn() ? { ...call, tokensIn: used.input, tokensOut: used.output } : null);
+  } catch (error) {
+    console.error("Could not record a call:", error instanceof Error ? error.message : typeof error);
   }
-  const used = memory.perStudent.get(id) || 0;
-  if (used >= PER_STUDENT) throw new Failure(429, "student_limit");
-  if (memory.total >= TOTAL) throw new Failure(429, "class_limit");
-  memory.perStudent.set(id, used + 1);
-  memory.total += 1;
 }
 
 /* Reads and checks the body of a request to /api/reply or /api/check. */

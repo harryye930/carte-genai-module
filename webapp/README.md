@@ -14,6 +14,7 @@ For the layout of the whole repository, see [the repository overview](../README.
 | Try it on your own laptop | [Run it on your laptop](#run-it-on-your-laptop) |
 | Give students real replies from Claude | [Turn on live replies from Claude](#turn-on-live-replies-from-claude) |
 | Put it online for a class | [Put it online for a class](#put-it-online-for-a-class) |
+| Open steps as the class reaches them, and see what students did | [Instructor dashboard](#instructor-dashboard) |
 | Let only U of T students in | [Sign-in with UTORid](#sign-in-with-utorid) |
 | Look up a setting | [All settings](#all-settings) |
 | Know what it costs, and what is sent where | [Limits and cost](#limits-and-cost) and [Privacy](#privacy) |
@@ -37,6 +38,22 @@ A log beside the tasks keeps what the student did on the next assignment: the pr
 - Designed for laptop screens.
 - It is set in the student's own coursework: the current assignment and the next assignment, both allowing AI. The job from the lecture's opening does not appear in it.
 - It contains no survey. The programme's survey is run and collected separately.
+
+### What it looks like
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/student-start.png" alt="The start page: the three activities, each with its task before and after the lesson, and the log on the right"><br><sub>The start page. Each activity has a task before its lesson (blue: the current assignment) and one after (green: the next assignment).</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/student-ask-before.png" alt="Ask before the lesson: the student's direct prompt, and the AI's reply handing over the whole function, marked in red"><br><sub>Ask, before the lesson. A direct ask gets the whole answer, marked in red as written for you.</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/student-review-after.png" alt="Review after the lesson: the student picks the check they would add before seeing the agent's code, and is told why it could catch a mistake"><br><sub>Review, after the lesson. Before the code is shown, the student picks the check they would add. The log on the right fills in as they go.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/student-own-after.png" alt="Own after the lesson: the student writes three lines, with their log of what they did on the right"><br><sub>Own, after the lesson. Three lines on what the AI did and what the student built on it, written from the log beside them.</sub></td>
+</tr>
+</table>
 
 ## Run it on your laptop
 
@@ -82,12 +99,78 @@ The app runs anywhere that runs Next.js. On Vercel:
 
 1. Import the repository and set the project's root directory to `webapp`.
 2. In the project's environment variables, add `ANTHROPIC_API_KEY`.
-3. Add an Upstash Redis store from the Vercel Marketplace, which sets `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. The limits below are then kept in that store. Without it they are counted in memory, which does not hold on serverless hosting where each request may run on a different instance.
-4. Set a monthly spend limit on the key's workspace in the Anthropic Console. That is the hard stop if anything else fails.
-5. Type the site's address on slide 10 of the deck, in place of "Your facilitator will show the address of the practice tool."
-6. Before each class, check the key's rate limit against the size of the class (see [Limits and cost](#limits-and-cost)), and open the address on a laptop other than your own.
+3. Set up Firebase and add `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_DATABASE_ID` (see [Where the data is kept](#where-the-data-is-kept)). The limits, and with the dashboard on everything students do, are then kept in Firestore. Without it they are counted in memory, which does not hold on serverless hosting where each request may run on a different instance.
+4. To steer the class from the [instructor dashboard](#instructor-dashboard), add `INSTRUCTOR_PASSWORD`.
+5. Set a monthly spend limit on the key's workspace in the Anthropic Console. That is the hard stop if anything else fails.
+6. Type the site's address on slide 10 of the deck, in place of "Your facilitator will show the address of the practice tool."
+7. Before each class, check the key's rate limit against the size of the class (see [Limits and cost](#limits-and-cost)), and open the address on a laptop other than your own.
 
 Another instructor can deploy their own copy with their own key in the same way.
+
+## Instructor dashboard
+
+Off unless `INSTRUCTOR_PASSWORD` is set (at least 12 characters). On, the tool runs as a class that the instructor steers from `/instructor`, signed in with that password:
+
+- **Steps open when the class gets to them.** A new class has only the Start page open. Each of the six steps (each habit, before and after its lesson) has a button that opens or locks it for every student. Their screens change within a few seconds, without a reload. A locked step is greyed in the tabs, and a student who tries it is told the facilitator will open it.
+- **Where students are:** how many are here now and how many have joined, and for each step, how many are on it and how many have finished it.
+- **What they answered:** for each step, bar charts of what they chose (handed in the agent's code as it was or changed a line, the check they predicted first, whether they found the mistake, what they decided) and of what the AI did with their prompts and which of the six parts the prompts had; and everything they wrote, with their UTORid when sign-in is on.
+- **Live AI:** turn live replies off or on for the class, see the calls, the tokens and the estimated cost, and change the calls per student and the token budget for the class.
+- **A new class for each delivery.** Start a new class before each session. Everyone starts afresh, the steps lock again and the AI limits start again. The previous class's data is kept.
+- **Download the data:** everything kept for the class, as one JSON file.
+
+![The dashboard: how many students are here and have joined, AI calls and cost, and the six steps, each with how many students are on it, how many have finished, and a button to open or lock it](docs/screenshots/dashboard-steps.png)
+
+<sub>The top of the dashboard in the middle of a session: Ask and Review are open, Own is still locked.</sub>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/dashboard-answers-review.png" alt="Bar charts for Review after the lesson: the check students chose first, whether they found the mistake, and what they decided to do with the code"><br><sub>What students chose in Review, after the lesson. The right answers are marked in words.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/dashboard-answers-ask.png" alt="Bar charts for Ask before the lesson: what the AI did with their prompts and which of the six parts the prompts had, with what each student wrote below"><br><sub>What the AI did with their prompts in Ask, and below, what each student wrote and got back. With sign-in on, each is named by UTORid.</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/student-locked.png" alt="A student's screen on a step that is not open yet: the tab is greyed and a panel says the facilitator will open it"><br><sub>What a student sees on a step that is still locked. It opens by itself when you open it.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/dashboard-ai.png" alt="The Live AI panel: live replies on, tokens used against the class budget, and the calls per student and token budget"><br><sub>Live AI: turn replies off, watch the tokens against the budget, change the caps.</sub></td>
+</tr>
+</table>
+
+The projector view (`?present`) is never locked and never counted. The dashboard refreshes every 4 seconds, and the students' pages ask which steps are open every 5.
+
+One password is shared by everyone who runs the class. A wrong password waits a second before it is refused; a right one lasts 12 hours on that browser; changing the password signs everyone out. With UTORid sign-in on, the dashboard also needs a UTORid sign-in.
+
+### Where the data is kept
+
+In Firestore, Google's Firebase database, used only from the app's own server. Its rules (`firestore.rules`) give browsers no access at all. Without Firebase the data is kept in the server's memory: fine for trying it on a laptop, but lost when the server restarts and not shared between the instances of serverless hosting. The dashboard warns when that is the case.
+
+This module's own copy is set up: Firebase project `carte-genai-practice`, Firestore database `practice`, in Toronto (`northamerica-northeast2`), with the rules deployed. To set up another:
+
+```bash
+firebase projects:create <project-id>
+firebase firestore:databases:create practice --location northamerica-northeast2 --project <project-id>
+```
+
+Then, from `webapp/`, deploy the rules (`firebase.json` names the database `practice`):
+
+```bash
+firebase deploy --only firestore:rules --project <project-id>
+```
+
+Give the app access:
+
+- **On your laptop:** sign in once with `gcloud auth application-default login`, then set `FIREBASE_PROJECT_ID` and `FIREBASE_DATABASE_ID=practice`. If gcloud attached another project of yours for billing, also set `GOOGLE_CLOUD_QUOTA_PROJECT` to this one.
+- **On hosting:** in the Firebase console, Project settings, Service accounts, generate a new private key. Paste the whole JSON file into `FIREBASE_SERVICE_ACCOUNT`, set `FIREBASE_DATABASE_ID=practice`, and keep the file itself out of the repository.
+
+**Before a class, move the project to the Blaze plan** (pay as you go) and set a budget alert. The free plan allows 50,000 reads and 20,000 writes a day. Each student's page writes when their work changes and checks in once a minute, about 100 to 200 writes in a session, so a class of 300 goes past the free limit. On Blaze such a class costs well under a dollar.
+
+### Try it on your laptop
+
+```bash
+INSTRUCTOR_PASSWORD=choose-a-long-password npm run dev:class --prefix webapp
+```
+
+That starts the tool with the dashboard on, canned AI replies and the data in memory, on `http://localhost:8769`. The dashboard is at `http://localhost:8769/instructor`. Add `FIREBASE_PROJECT_ID=carte-genai-practice FIREBASE_DATABASE_ID=practice GOOGLE_CLOUD_QUOTA_PROJECT=carte-genai-practice` in front to keep the data in Firestore.
 
 ## Sign-in with UTORid
 
@@ -156,8 +239,11 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Not set | Turns on live replies from Claude in Ask. Without it, Ask shows illustrated replies. |
 | `AI_MODEL` | `claude-sonnet-5-5` | The model that replies and checks the six parts |
-| `AI_MAX_CALLS_PER_STUDENT`, `AI_MAX_CALLS_TOTAL` | 12 and 3000 | The daily caps on calls to Claude: see [Limits and cost](#limits-and-cost) |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Not set | A store that keeps the caps on serverless hosting. Without it they are counted in memory. |
+| `AI_MAX_CALLS_PER_STUDENT`, `AI_TOKEN_BUDGET` | 12 and 2,000,000 | The caps on calls to Claude for a new class: see [Limits and cost](#limits-and-cost). The dashboard can change them for its class. |
+| `INSTRUCTOR_PASSWORD` | Not set | Turns on the [instructor dashboard](#instructor-dashboard). At least 12 characters. |
+| `FIREBASE_SERVICE_ACCOUNT` | Not set | A service account's JSON key, for hosting: keeps the data in Firestore. See [Where the data is kept](#where-the-data-is-kept). |
+| `FIREBASE_PROJECT_ID` | Not set | On a laptop, instead of the key: the project, reached with `gcloud auth application-default login` |
+| `FIREBASE_DATABASE_ID` | `(default)` | The Firestore database. This module's is `practice`. |
 | `MOCK_AI` | Not set | `1` gives canned replies with no API calls. `npm run dev:mock` sets it. |
 | `SSO_...` | Not set | UTORid sign-in: see the table in [Sign-in with UTORid](#sign-in-with-utorid) |
 
@@ -184,22 +270,25 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 
 | Setting | Default | What it limits |
 |---|---|---|
-| `AI_MAX_CALLS_PER_STUDENT` | 12 | Calls from one student in a day: one browser, or with sign-in on, one UTORid. The two Ask tasks use 3 to 5. |
-| `AI_MAX_CALLS_TOTAL` | 3000 | Calls from everyone in a day. |
+| `AI_MAX_CALLS_PER_STUDENT` | 12 | Calls from one student in a class: one browser, or with sign-in on, one UTORid. The two Ask tasks use 3 to 5. |
+| `AI_TOKEN_BUDGET` | 2,000,000 | Tokens for the whole class. At the budget, live replies stop and students see the illustrations. 2 million tokens is about 2,800 calls, or about 8 US dollars. |
+
+With the dashboard on, a class is the one the instructor started, and the dashboard can change both caps and turn live replies off. With it off, the caps count by day.
 
 Prompts longer than 2,000 characters are refused.
 
-Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens in and 190 to 265 out, and a check used about 800 to 1,030 in and 85 to 100 out. At Claude Sonnet 5.5's list price (2 and 10 US dollars per million tokens) each call costs about 0.3 cents. A student makes 3 to 5 calls (two replies, and one to three checks), so about 1.2 cents per student and about 4 US dollars for a class of 300. The app writes one line per call to its log with the token counts, never the prompt, so the cost of a session can be added up.
+Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens in and 190 to 265 out, and a check used about 800 to 1,030 in and 85 to 100 out. At Claude Sonnet 5.5's list price (2 and 10 US dollars per million tokens) each call costs about 0.3 cents. A student makes 3 to 5 calls (two replies, and one to three checks), so about 1.2 cents per student and about 4 US dollars for a class of 300. The app writes one line per call to its log with the token counts, never the prompt. It also adds each call's tokens to the student's record, and the dashboard shows the total and its cost.
 
 **Check the key's rate limit before a class.** If 200 students press Send in the same minute, that is about 200 requests in that minute. A key on a low usage tier allows far fewer, and the calls over the limit fall back to illustrations. Look up the limit for Claude Sonnet 5.5 on the key's workspace in the Anthropic Console, and ask for a higher one if needed.
 
 ### Privacy
 
 - With a key, the two prompts a student writes in Ask are sent to Anthropic's API to get the reply and the check. Nothing else is sent: not the prediction, the note or the log.
-- The app keeps no copy of any prompt and does not write prompts to its log.
-- Without sign-in, a random identifier is stored in the browser so the per-student limit can be counted. It is not linked to a name or a login.
-- With UTORid sign-in on, Weblogin tells the app the student's UTORid and nothing else the app keeps. It is held in a signed cookie in the student's browser for the length of the sign-in. The limits store holds only a scrambled form of it, with a count, for a day. It is never written to the log and never kept with anything the student writes.
-- Tell students not to type personal details. The start page says so.
+- **With the dashboard off**, the app keeps no copy of anything a student writes. It keeps a count of each student's calls and tokens for the day, under a random identifier stored in their browser, or under their UTORid with sign-in on.
+- **With the dashboard on**, the app keeps, for each class: each student's UTORid (with sign-in on; otherwise the random identifier), the step they are on and when they were last seen, everything they type and choose in all six tasks, the before-lesson tasks included, and every prompt sent to Claude with its reply and token counts. It is kept in Firestore, in Toronto, until someone deletes it: nothing deletes it by itself. Anyone with the instructor password can see it and download it, and so can the members of the Firebase project. To delete a class's data, delete its document under `classes` in the Firebase console.
+- The student's pages say nothing about what is kept. U of T's rules on collecting personal information may require telling students: check with U of T before using the dashboard with sign-in on.
+- With UTORid sign-in on, Weblogin tells the app the student's UTORid and nothing else the app keeps. It is held in a signed cookie in the student's browser for the length of the sign-in.
+- The server's log never holds a prompt or a UTORid: one line per call, with its token counts.
 
 ## How it fits the lecture
 
@@ -209,6 +298,8 @@ Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens i
 - **The order in Review.** The task on the current assignment shows the agent's code at once. The task on the next assignment shows it only after the student's prediction has been checked.
 
 Add `?present` to the address to show the tool itself on the projector: larger type, the address for students to open, and a bar saying what to do on each screen.
+
+![The projector view: larger type, and a dark bar at the foot saying which step this is, what students do now, and for how long](docs/screenshots/projector.png)
 
 ## How it looks
 
@@ -242,7 +333,15 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 | `scenario.js` | All the content: the current assignment and the next assignment, what to ask for instead of the answer, the six parts of the prompt, the agent's code for both, the prediction, the statement stems, and the time of each screen (`pace`). The app reads it, and the check compares it with the slides and the code. |
 | `lib/flow.ts` | The order of the screens |
 | `lib/claude.ts` | Everything that talks to Claude: the model, what it is told, the two calls. Server only. |
-| `lib/limits.ts` | The per-student and class limits. Server only. |
+| `lib/limits.ts` | The caps on calls to Claude, and the record of each call. Server only. |
+| `lib/store.ts` | Where the class's data is kept: Firestore, or memory. What is kept, document by document. Server only. |
+| `lib/classroom.ts` | The current class, which steps are open, and who a request is from. Server only. |
+| `lib/instructor.ts` | The dashboard's password and its cookie. Server only. |
+| `lib/overview.ts` | The dashboard's counts and charts, worked out in the instructor's browser |
+| `app/instructor/page.tsx`, `components/Instructor.tsx` | The dashboard |
+| `app/api/class/route.ts`, `app/api/progress/route.ts` | Which steps are open, and the student's progress, for the students' pages |
+| `app/api/instructor/` | The dashboard's routes: sign-in, its data, changes to the class, and the download |
+| `firebase.json`, `firestore.rules` | The Firestore rules, which give browsers no access, and the database they apply to |
 | `lib/parts.ts` | The keyword check of the six parts, and which illustration goes with which prompt |
 | `lib/log.ts` | The student's log, and when a screen counts as finished |
 | `lib/state.ts` | What is kept in the student's browser |
@@ -259,13 +358,15 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 | `app/api/auth/` | Sign-in (`login`), where Weblogin sends students back (`acs`), sign-out (`logout`), and the app's SAML metadata (`metadata`) |
 | `app/signed-out/page.tsx` | The page after Sign out |
 | `scripts/dev-sso.mjs` | The stand-in for Weblogin, for `npm run dev:sso` |
+| `docs/screenshots/` | The screenshots in this README and in `module/README.md`. `npm run screenshots` (`scripts/screenshots.mjs`) makes them again from a sample class of made-up students, with canned AI replies and nothing sent anywhere: run it after changing a screen. It uses the Chrome installed on the machine. |
 
 ## What has and has not been tested
 
 - Every screen has been run in a browser in both modes: without a key (illustrations) and with canned replies standing in for Claude.
 - **With a real key, on 3 December 2026:** seven typical student prompts were sent twice, and the Ask screens were run end to end in a browser. A direct ask got code in about 2.5 seconds, with the first words in under a second. The six-part example prompt got one guiding question. The check marked the right parts. That run led to four fixes: the label for tutoring replies, Markdown shown properly, code inside sentences hidden, and a stricter test for "What you have".
 - **Not tested: a whole class at once.** One person's calls say nothing about rate limits under load.
-- **The Upstash store for limits has not been run**, because it needs an account. The in-memory limits have.
+- **The instructor dashboard, on 9 December 2026, with the data in memory:** sign-in (a wrong password refused after a second, a forged cookie refused, sign-out); a new class starting with only Start open; opening and locking a step, which reached a student's open page in the browser within 8 seconds without a reload; a locked tab greyed and refused; progress from 27 students, unknown fields dropped and oversized answers refused; each refresh returning only the students who changed; the calls-per-student cap, live replies off, and the token budget, each refusing calls; the tokens recorded on the student; the download holding every prompt and reply; a new class starting empty. The charts and counts were checked against 23 students' sample answers.
+- **The same checks against Firestore, on 9 December 2026** (project `carte-genai-practice`, database `practice`), all passing, and three more: a refresh read only the one student who changed; answers a student cleared were gone from the stored record; and five calls sent at once against a cap of 2 got exactly 2 answers. The test data was deleted afterwards. Not tested: a whole class at once, or hosting with a service account key.
 - **UTORid sign-in, on 9 December 2026, against the stand-in only:** a full sign-in in a browser and with scripts; the same answer posted twice, from another browser, and altered, all refused; a forged or missing cookie refused on the page and on both calls to Claude; the limit reached by UTORid even with new browser ids; Sign out; Weblogin signing the response, the assertion or both, with and without encryption; and sign-in off, unchanged. **Not tested against the real Weblogin**, which needs the app registered first. The first sign-in there may need `SSO_ID_ATTRIBUTE` or the signing settings adjusted to what U of T sends.
 
 ## Not built yet

@@ -1,8 +1,9 @@
 "use client";
 
 /* The practice tool: the header with its three tabs, the current screen, the log beside it, and the
-   Back and Next buttons. Everything a student writes is kept in their own browser. */
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+   Back and Next buttons. Everything a student writes is kept in their own browser. With the instructor
+   dashboard on, a copy goes to the server too, and a step opens only once the instructor opens it. */
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { firstScreenOf, progressText, SCREENS, SECTIONS, type ScreenKey } from "@/lib/flow";
 import { LOG_HINT, LOG_LATER, LOG_TITLE, logBoxes, ready } from "@/lib/log";
 import { EMPTY, type Answers, type State } from "@/lib/state";
@@ -35,7 +36,7 @@ function browserId(): string {
   }
 }
 
-function Start({ live, present, user }: { live: boolean; present: boolean; user: string | null }) {
+function Start({ present }: { present: boolean }) {
   const [address, setAddress] = useState("");
   useEffect(() => { setAddress(window.location.host + window.location.pathname); }, []);
   return (
@@ -71,8 +72,6 @@ function Start({ live, present, user }: { live: boolean; present: boolean; user:
       </div>
       {present ? <p className="lead">Open this page on your laptop:</p> : null}
       {present ? <p className="big">{address}</p> : null}
-      <p className="muted small">{live ? S.ask.live.privacy : "Nothing you type leaves your browser."}</p>
-      {user ? <p className="muted small">You signed in with your UTORid. The tool uses it only to keep you signed in and to count your AI replies. It is never kept with anything you write.</p> : null}
     </>
   );
 }
@@ -86,10 +85,32 @@ const SCREEN_VIEWS: Record<Exclude<ScreenKey, "start">, () => ReactNode> = {
   "own-after": OwnAfter,
 };
 
+/* A step the instructor has not opened yet. */
+function Locked() {
+  return (
+    <div className="not-open">
+      <h2>Not open yet</h2>
+      <p className="lead">Your facilitator will open this step when the class gets to it. It will appear here by itself.</p>
+    </div>
+  );
+}
+
+const WAIT = "Not open yet. Your facilitator will open it when the class gets there.";
+
+/* Sends where the student is, and their answers if given, for the instructor dashboard. */
+function sendProgress(body: { id: string; step: number; answers?: Answers }) {
+  fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => { /* the next change or check-in tries again */ });
+}
+
 /* user: the signed-in UTORid when sign-in is on, otherwise null. Each student's work is kept under their
-   own name in the browser, so two students taking turns on one laptop never see each other's. */
-export default function Practice({ live, present, user }: { live: boolean; present: boolean; user: string | null }) {
-  const storageKey = STORAGE_KEY + (present ? "-present" : "") + (user ? "-" + user : "");
+   own name in the browser, so two students taking turns on one laptop never see each other's.
+   classroom: with the instructor dashboard on, the class and the steps open in it, otherwise null. Work is
+   kept per class, so a new class starts everyone afresh. */
+export default function Practice({ live, present, user, classroom }: { live: boolean; present: boolean; user: string | null; classroom: { id: string; open: ScreenKey[] } | null }) {
+  const [room, setRoom] = useState(classroom);
+  const storageKey = STORAGE_KEY + (present ? "-present" : "") + (user ? "-" + user : "") + (room ? "-" + room.id : "");
+  // The projector view belongs to the facilitator: never locked, never sent.
+  const inClass = Boolean(classroom) && !present;
   /* null until the browser's saved state has been read, so the server and the browser draw the same first page. */
   const [state, setState] = useState<State | null>(null);
   const [id, setId] = useState("");
@@ -109,6 +130,44 @@ export default function Practice({ live, present, user }: { live: boolean; prese
     document.body.classList.toggle("present", present);
   }, [present]);
 
+  /* Which steps are open: asked every five seconds, so a step the instructor opens appears by itself. */
+  useEffect(() => {
+    if (!inClass) return;
+    const poll = () => {
+      fetch("/api/class", { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data: { id?: string; open?: ScreenKey[] } | null) => {
+          if (!data || !data.id || !Array.isArray(data.open)) return;
+          const next = { id: data.id, open: data.open };
+          setRoom((current) => (current && current.id === next.id && current.open.join() === next.open.join() ? current : next));
+        })
+        .catch(() => { /* keep what was open; try again next time */ });
+    };
+    const timer = setInterval(poll, 5000);
+    return () => clearInterval(timer);
+  }, [inClass]);
+
+  /* The student's step and answers go to the server shortly after they change, and the step alone every
+     minute, so the dashboard knows who is still here. */
+  const sentAnswers = useRef("");
+  const stepNow = useRef(0);
+  useEffect(() => {
+    if (!inClass || !state || !id) return;
+    stepNow.current = state.step;
+    const answers = JSON.stringify(state.a);
+    const timer = setTimeout(() => {
+      const changed = answers !== sentAnswers.current;
+      sentAnswers.current = answers;
+      sendProgress({ id, step: state.step, answers: changed ? state.a : undefined });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [inClass, state, id]);
+  useEffect(() => {
+    if (!inClass || !id) return;
+    const timer = setInterval(() => sendProgress({ id, step: stepNow.current }), 60_000);
+    return () => clearInterval(timer);
+  }, [inClass, id]);
+
   const set = useCallback((patch: Partial<Answers>) => {
     setError("");
     setState((current) => (current ? { ...current, a: { ...current.a, ...patch } } : current));
@@ -119,7 +178,11 @@ export default function Practice({ live, present, user }: { live: boolean; prese
   const screen = SCREENS[step];
   const context = useMemo(() => ({ a, set, live, present, id }), [a, set, live, present, id]);
 
+  const isOpen = (index: number) => !inClass || !room || index === 0 || room.open.includes(SCREENS[index].key);
+  const lockedHere = !isOpen(step);
+
   const goTo = (index: number) => {
+    if (!isOpen(index)) { setError(WAIT); return; }
     setError("");
     setState((current) => (current ? { ...current, step: Math.max(0, Math.min(SCREENS.length - 1, index)) } : current));
     window.scrollTo(0, 0);
@@ -148,7 +211,7 @@ export default function Practice({ live, present, user }: { live: boolean; prese
           <ol className="sections" aria-label="Progress">
             {SECTIONS.map((name, i) => (
               <li key={name}>
-                <button type="button" className={"tab" + (i === screen.section ? " on" : "")} aria-current={i === screen.section ? "step" : undefined} onClick={() => goTo(firstScreenOf(i))}>{name}</button>
+                <button type="button" className={"tab" + (i === screen.section ? " on" : "") + (isOpen(firstScreenOf(i)) ? "" : " locked")} aria-current={i === screen.section ? "step" : undefined} aria-disabled={!isOpen(firstScreenOf(i)) || undefined} aria-label={isOpen(firstScreenOf(i)) ? undefined : name + ", not open yet"} title={isOpen(firstScreenOf(i)) ? undefined : "Not open yet"} onClick={() => goTo(firstScreenOf(i))}>{name}</button>
               </li>
             ))}
           </ol>
@@ -162,14 +225,14 @@ export default function Practice({ live, present, user }: { live: boolean; prese
           {state ? (
             <>
               <Now habit={SECTIONS[screen.section]} task={screen.task} />
-              {View ? <View /> : <Start live={live} present={present} user={user} />}
+              {lockedHere ? <Locked /> : View ? <View /> : <Start present={present} />}
               <div>
                 <div className="nav">
                   {step > 0 ? <button type="button" onClick={() => goTo(step - 1)}>Back</button> : <span />}
                   <span className="muted small">{step === 0 ? "" : progressText(step)}</span>
-                  {last ? <span /> : <button type="button" className="primary" onClick={next}>{step === 0 ? "Start" : "Next"}</button>}
+                  {last || lockedHere ? <span /> : <button type="button" className="primary" onClick={next}>{step === 0 ? "Start" : "Next"}</button>}
                 </div>
-                <p className="error" role="alert">{error}</p>
+                <p className={"error" + (error === WAIT ? " wait" : "")} role="alert">{error}</p>
               </div>
             </>
           ) : null}

@@ -173,8 +173,7 @@ const SCENARIO = {
       handed: "The whole answer, written for you",
       failed: "The live reply did not arrive. This is an illustration of what a prompt like yours gets.",
       checkButton: "Check my prompt",
-      checking: "Checking your prompt…",
-      privacy: "The prompts you write in Ask are sent to an AI model (Claude, by Anthropic) to get a reply. Do not type personal details. Nothing else leaves your browser, and this tool keeps no copy."
+      checking: "Checking your prompt…"
     },
     /* Shown under the reply to the prompt for your current assignment, in a box labelled "Think about it".
        Nobody answers it aloud. */

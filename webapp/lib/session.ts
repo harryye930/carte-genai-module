@@ -2,10 +2,9 @@
 
    Sign-in is off unless SSO_IDP_SSO_URL is set. Off, the tool works as it always has: no login, and the
    per-student limit counts by a random id kept in the browser. On, every page and call needs a signed-in
-   student, the limit counts by UTORid, and the SAML exchange with Weblogin is in lib/saml.ts.
+   student, who is known by their UTORid, and the SAML exchange with Weblogin is in lib/saml.ts.
 
-   The cookie holds the UTORid and an expiry, signed with SSO_SESSION_SECRET so it cannot be forged.
-   Nothing else about the student is kept: no name, no email, and nothing on the server. */
+   The cookie holds the UTORid and an expiry, signed with SSO_SESSION_SECRET so it cannot be forged. */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "aro_session";
@@ -29,26 +28,31 @@ export function notSetUp(problems: string[]): Response {
   return new Response("UTORid sign-in is not set up correctly. Tell your instructor.", { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
 
-export function mac(text: string): string {
-  return createHmac("sha256", process.env.SSO_SESSION_SECRET || "").update(text).digest("base64url");
+/* Cookies are signed with SSO_SESSION_SECRET unless another key is given (the instructor's cookie has its own). */
+function ssoKey(): string {
+  return process.env.SSO_SESSION_SECRET || "";
 }
 
-export function macMatches(text: string, given: string): boolean {
-  const expected = Buffer.from(mac(text));
+export function mac(text: string, key = ssoKey()): string {
+  return createHmac("sha256", key).update(text).digest("base64url");
+}
+
+export function macMatches(text: string, given: string, key = ssoKey()): boolean {
+  const expected = Buffer.from(mac(text, key));
   const actual = Buffer.from(given);
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
 /* A signed value: the data, a dot, and its signature. */
-export function seal(data: object): string {
+export function seal(data: object, key = ssoKey()): string {
   const payload = Buffer.from(JSON.stringify(data)).toString("base64url");
-  return payload + "." + mac(payload);
+  return payload + "." + mac(payload, key);
 }
 
-export function unseal<T>(value: string | undefined): T | null {
-  if (!value || !process.env.SSO_SESSION_SECRET) return null;
+export function unseal<T>(value: string | undefined, key = ssoKey()): T | null {
+  if (!value || !key) return null;
   const [payload, signature] = value.split(".");
-  if (!payload || !signature || !macMatches(payload, signature)) return null;
+  if (!payload || !signature || !macMatches(payload, signature, key)) return null;
   try { return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as T; } catch { return null; }
 }
 
@@ -68,11 +72,6 @@ export function sessionFrom(request: Request): string | null {
   const header = request.headers.get("cookie") || "";
   const found = header.split(/;\s*/).find((part) => part.startsWith(SESSION_COOKIE + "="));
   return readSession(found ? decodeURIComponent(found.slice(SESSION_COOKIE.length + 1)) : undefined);
-}
-
-/* What the per-student limit counts by: the UTORid, hashed, so the store of counts never holds it. */
-export function limitId(utorid: string): string {
-  return "u-" + mac("limit:" + utorid).slice(0, 32);
 }
 
 /* Only a path on this site, never another site, so a sign-in link cannot send a student elsewhere. */

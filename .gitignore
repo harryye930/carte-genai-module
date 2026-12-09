@@ -30,3 +30,8 @@ __pycache__/
 .vscode/
 .idea/
 ~$*
+
+# Firebase command-line logs and cache
+firebase-debug.log
+firestore-debug.log
+.firebase/

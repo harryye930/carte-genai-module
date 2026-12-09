@@ -1,7 +1,7 @@
 /* POST /api/check  { prompt, id }
-   Returns which of the six parts the prompt has, and one short tip: { parts, tip }. */
+   Returns which of the six parts the prompt has, and one short tip: { parts, tip }. The call is recorded. */
 import { aiMode, checkPrompt, Failure, MAX_PROMPT_CHARS, toFailure } from "@/lib/claude";
-import { countedId, readRequest, spend } from "@/lib/limits";
+import { readRequest, record, spend } from "@/lib/limits";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,8 +10,15 @@ export async function POST(request: Request) {
   try {
     if (aiMode() === "off") throw new Failure(503, "not_configured");
     const { prompt, id } = await readRequest(request, MAX_PROMPT_CHARS);
-    await spend(countedId(request, id));
-    return Response.json(await checkPrompt(prompt), { headers: { "Cache-Control": "no-store" } });
+    const spent = await spend(request, id);
+    try {
+      const { parts, tip, usage } = await checkPrompt(prompt);
+      await record(spent, usage, { kind: "check", prompt, parts, tip, outcome: "ok" });
+      return Response.json({ parts, tip }, { headers: { "Cache-Control": "no-store" } });
+    } catch (error) {
+      await record(spent, null, { kind: "check", prompt, outcome: toFailure(error).code });
+      throw error;
+    }
   } catch (error) {
     const failure = toFailure(error);
     return Response.json({ error: failure.code }, { status: failure.status });

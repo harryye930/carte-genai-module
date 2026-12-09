@@ -1,4 +1,5 @@
-/* What a student has typed and chosen. It lives in their browser only (localStorage). */
+/* What a student has typed and chosen. It lives in their browser (localStorage), and when the instructor
+   dashboard is on, a copy is saved on the server for the class (lib/store.ts). */
 
 export type PartId = "difficulty" | "context" | "role" | "level" | "protocol" | "guardrail";
 export type Parts = Record<PartId, boolean>;
@@ -34,6 +35,13 @@ export type Answers = {
   own_changed?: string;
   own_decision?: string;
 };
+
+/* Every key of Answers. The server keeps only these when a student's answers are saved. */
+export const ANSWER_KEYS: (keyof Answers)[] = [
+  "prompt1", "prompt2", "sent1", "sent2", "over2", "reply1", "reply2", "check2",
+  "beforePick", "prediction", "firstPrediction", "attempts", "lastChecked", "checked", "shown", "line", "decision",
+  "note1", "own_used", "own_changed", "own_decision",
+];
 
 /* The answers that are plain text typed into a field. */
 export type TextKey = "prompt1" | "prompt2" | "note1" | "own_used" | "own_changed" | "own_decision";

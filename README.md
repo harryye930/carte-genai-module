@@ -10,7 +10,7 @@ Made for the Cognizant–U of T Generative AI Module Design Awards (Carte). Due 
 |---|---|
 | Teach the session | [module/README.md](module/README.md): what you need, the materials in the order to read them, and a checklist for before the session |
 | Present the lecture | The deck, [lecture.pptx](module/part1-lecture/slides/lecture.pptx), with the [facilitator script](module/part1-lecture/facilitator-script.md) and the [answer sheet](module/part1-lecture/answer-sheet.md) |
-| Get the practice tool running for a class | [webapp/README.md](webapp/README.md): run it, put it online, turn on live replies from Claude, UTORid sign-in |
+| Get the practice tool running for a class | [webapp/README.md](webapp/README.md): run it, put it online, turn on live replies from Claude, the instructor dashboard, UTORid sign-in |
 | Change the assignments, the code or the slides | [Changing the materials](module/README.md#changing-the-materials) |
 | Check that everything still agrees | Run the check below |
 

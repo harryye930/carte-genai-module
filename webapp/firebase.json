@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "practice",
+      "rules": "firestore.rules"
+    }
+  ]
+}

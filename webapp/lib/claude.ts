@@ -7,6 +7,7 @@ import { z } from "zod";
 import SCENARIO from "@/scenario";
 import { describeReply, detect, detectNext } from "./parts";
 import type { Parts } from "./state";
+import type { Usage } from "./store";
 
 export const MODEL = process.env.AI_MODEL || "claude-sonnet-5-5";
 export const MAX_PROMPT_CHARS = 2000;
@@ -67,13 +68,16 @@ const CheckSchema = z.object({
 
 /* ---------- the two calls ---------- */
 
-/* The reply to a student's prompt, as pieces of text while it is being written. */
-export async function* streamReply(prompt: string): AsyncGenerator<string> {
+/* The reply to a student's prompt, as pieces of text while it is being written. `onUsage` hears the
+   tokens it used once it is finished, even if the model then declined. */
+export async function* streamReply(prompt: string, onUsage?: (usage: Usage) => void): AsyncGenerator<string> {
   if (aiMode() === "mock") {
-    for (const piece of mockReply(prompt).match(/[\s\S]{1,24}/g) || []) {
+    const reply = mockReply(prompt);
+    for (const piece of reply.match(/[\s\S]{1,24}/g) || []) {
       await new Promise((resolve) => setTimeout(resolve, 25));
       yield piece;
     }
+    onUsage?.(mockUsage(REPLY_SYSTEM + prompt, reply));
     return;
   }
   const stream = client().beta.messages.stream({
@@ -94,13 +98,17 @@ export async function* streamReply(prompt: string): AsyncGenerator<string> {
   }
   const final = await stream.finalMessage();
   logUsage("reply", final.usage);
+  onUsage?.({ input: final.usage.input_tokens, output: final.usage.output_tokens });
   if (final.stop_reason === "refusal") throw new Failure(422, "refused");
   if (!wrote) throw new Failure(502, "empty");
 }
 
-/* Which of the six parts a prompt has, and one short tip. */
-export async function checkPrompt(prompt: string): Promise<{ parts: Parts; tip: string }> {
-  if (aiMode() === "mock") return mockCheck(prompt);
+/* Which of the six parts a prompt has, one short tip, and the tokens the check used. */
+export async function checkPrompt(prompt: string): Promise<{ parts: Parts; tip: string; usage: Usage }> {
+  if (aiMode() === "mock") {
+    const checked = mockCheck(prompt);
+    return { ...checked, usage: mockUsage(CHECK_SYSTEM + prompt, JSON.stringify(checked)) };
+  }
   const response = await client().beta.messages.parse({
     model: MODEL,
     max_tokens: 1500,
@@ -113,7 +121,7 @@ export async function checkPrompt(prompt: string): Promise<{ parts: Parts; tip: 
   logUsage("check", response.usage);
   if (response.stop_reason === "refusal" || !response.parsed_output) throw new Failure(422, "refused");
   const { tip, ...parts } = response.parsed_output;
-  return { parts, tip };
+  return { parts, tip, usage: { input: response.usage.input_tokens, output: response.usage.output_tokens } };
 }
 
 /* One line per call in the server log, so the cost can be added up. Token counts only, never the prompt. */
@@ -136,7 +144,8 @@ export function toFailure(error: unknown): Failure {
     console.error("Claude API error", error.status);
     return new Failure(502, "unavailable");
   }
-  console.error("Unexpected error:", error instanceof Error ? error.name : typeof error);
+  // The app's own errors never carry a prompt, so the start of the message is safe to log.
+  console.error("Unexpected error:", error instanceof Error ? error.name + ": " + error.message.slice(0, 300) : typeof error);
   return new Failure(500, "unavailable");
 }
 
@@ -154,6 +163,12 @@ function mockReply(prompt: string): string {
   return next
     ? "Happy to help you work through it, one step at a time. First question: 85.0 gets past your F check. Which check should stop it next, and what should it compare?"
     : "Happy to help you work through it, one step at a time. First question: if a student has the scores 6, 9 and 3, which one should be left out, and what should the average of the rest be?";
+}
+
+/* Canned calls use no tokens; this guesses what real ones would, about four characters a token, so the
+   dashboard has numbers to show in testing. */
+function mockUsage(sent: string, received: string): Usage {
+  return { input: Math.ceil(sent.length / 4), output: Math.ceil(received.length / 4) };
 }
 
 function mockCheck(prompt: string): { parts: Parts; tip: string } {
