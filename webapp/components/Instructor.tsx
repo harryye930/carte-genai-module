@@ -10,17 +10,20 @@
    - Live AI is one row: its On or Off button beside the calls, the cost and the token budget.
    - New session, at the foot, clears the room for the next delivery. */
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { stepViews, totals, type Chart, type StepView } from "@/lib/overview";
+import { stepViews, totals, type Chart, type StepView, type Totals } from "@/lib/overview";
+import { dollarsFor, dollarsSpent, type Price } from "@/lib/pricing";
 import type { ClassInfo, StudentRecord } from "@/lib/store";
 
 const REFRESH_MS = 4000;
 const HABITS = ["Ask", "Review", "Own"];
 
-type Setup = { store: "firestore" | "memory"; sso: boolean; ai: "live" | "mock" | "off" };
+type Setup = { store: "firestore" | "memory"; sso: boolean; ai: "live" | "mock" | "off"; model: string; price: Price | null };
 type Data = { now: number; class: ClassInfo; students: StudentRecord[]; tokensUsed: number; setup: Setup };
 type Change = (body: Record<string, unknown>) => Promise<boolean>;
 
 const number = (value: number) => Math.round(value).toLocaleString("en-CA");
+/* Dollars: cents under a hundred, whole dollars above. */
+const usd = (value: number) => "$" + (value < 100 ? value.toFixed(2) : Math.round(value).toLocaleString("en-CA"));
 
 /* A pulsing dot beside whatever is live right now: the connection, an open step, live AI. Always beside
    words that say the same, so it never carries meaning by colour alone. */
@@ -168,7 +171,7 @@ function ControlRoom() {
         ))}
       </section>
 
-      <AiRow session={session} tokensUsed={tokensUsed} calls={sums.calls} dollars={sums.dollars} mode={setup.ai} change={change} />
+      <AiRow session={session} tokensUsed={tokensUsed} sums={sums} setup={setup} change={change} />
 
       <footer className="room-foot">
         <p className="muted small">{"This session started " + new Date(session.createdAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) + " Before the next delivery, start a new one."}</p>
@@ -222,12 +225,21 @@ function Tile({ view, joined, open, onOpen }: { view: StepView; joined: number; 
   );
 }
 
-/* Live AI in one row: the button beside what it has used. The two caps fold away under Limits. */
-function AiRow({ session, tokensUsed, calls, dollars, mode, change }: { session: ClassInfo; tokensUsed: number; calls: number; dollars: number; mode: Setup["ai"]; change: Change }) {
+/* Live AI in one row: the button beside what it has used. The token budget is shown in dollars too, at the
+   list price of the model in use (lib/pricing.ts), split between input and output as this session's calls
+   are, or as a typical session's are before there are any. The two caps fold away under Limits. */
+function AiRow({ session, tokensUsed, sums, setup, change }: { session: ClassInfo; tokensUsed: number; sums: Totals; setup: Setup; change: Change }) {
+  const mode = setup.ai;
+  const price = setup.price;
   const [perStudent, setPerStudent] = useState(String(session.perStudent));
   const [budget, setBudget] = useState(String(session.tokenBudget));
   useEffect(() => { setPerStudent(String(session.perStudent)); setBudget(String(session.tokenBudget)); }, [session.id, session.perStudent, session.tokenBudget]);
   const share = session.tokenBudget ? Math.min(100, (100 * tokensUsed) / session.tokenBudget) : 100;
+  const counted = sums.tokensIn + sums.tokensOut;
+  const inputShare = counted > 0 ? sums.tokensIn / counted : undefined;
+  const spent = price ? dollarsSpent(sums.tokensIn, sums.tokensOut, price) : null;
+  const budgetDollars = (tokens: number) => (price ? usd(dollarsFor(tokens, price, inputShare)) : null);
+  const typedBudget = Number(budget);
   const save = (event: FormEvent) => {
     event.preventDefault();
     change({ action: "settings", perStudent: Number(perStudent), tokenBudget: Number(budget) });
@@ -246,11 +258,14 @@ function AiRow({ session, tokensUsed, calls, dollars, mode, change }: { session:
         <h2>Live AI</h2>
         <p className={"tile-state" + (session.ai ? " on" : "")}>{session.ai ? <><LiveDot />On</> : "Off: illustrations"}</p>
         <button type="button" className={session.ai ? "tile-lock" : "primary"} aria-pressed={session.ai} onClick={() => change({ action: "settings", ai: !session.ai })}>{session.ai ? "Turn off" : "Turn on"}</button>
-        <p><span className="room-big">{number(calls)}</span> calls</p>
-        <p><span className="room-big">{"$" + dollars.toFixed(2)}</span> spent</p>
+        <p><span className="room-big">{number(sums.calls)}</span> calls</p>
+        <p><span className="room-big">{spent === null ? "?" : usd(spent)}</span> spent</p>
         <div className="room-budget">
           <div className="room-meter" role="img" aria-label={number(tokensUsed) + " of " + number(session.tokenBudget) + " tokens used"}><span style={{ width: share + "%" }} /></div>
-          <p className="muted small">{number(tokensUsed) + " of " + number(session.tokenBudget) + " tokens"}</p>
+          <p className="muted small">
+            {number(tokensUsed) + " of " + number(session.tokenBudget) + " tokens"}
+            {price ? <>{" ("}<strong className="room-usd">{"about " + budgetDollars(session.tokenBudget)}</strong>{" at " + price.name + "'s prices)"}</> : " (no price known for " + setup.model + ")"}
+          </p>
         </div>
       </div>
       {mode === "mock" ? <p className="muted small dash-mock">Canned replies (MOCK_AI): the tokens are estimates, and nothing is spent.</p> : null}
@@ -258,7 +273,8 @@ function AiRow({ session, tokensUsed, calls, dollars, mode, change }: { session:
         <summary>Limits</summary>
         <form className="dash-caps" onSubmit={save}>
           <label>Calls per student <input type="number" min={0} max={1000} value={perStudent} onChange={(event) => setPerStudent(event.target.value)} /></label>
-          <label>Token budget for the session <input type="number" min={0} step={100000} value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
+          <label>Token budget for the session <input type="number" min={0} step={10000} value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
+          <p className="room-estimate">{price && Number.isFinite(typedBudget) && typedBudget >= 0 ? "About " + budgetDollars(typedBudget) + " at " + price.name + "'s prices" : ""}</p>
           <button type="submit">Save</button>
         </form>
         <p className="muted small">At the budget, live replies stop and students see the illustrations.</p>

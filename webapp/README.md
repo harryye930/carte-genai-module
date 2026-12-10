@@ -114,7 +114,7 @@ Off unless `INSTRUCTOR_PASSWORD` is set to at least 8 characters. A shorter one 
 
 - **A tile for each step,** for each habit before and after its lesson. Its **Open** button sits beside how many students are on it now, how many have finished it, and the one or two numbers that say most about it: "26 of 38 got the whole code handed over", "19 of 26 found the mistake". **Answers**, under the tile, folds out the bar charts and everything students wrote, with their UTORid when sign-in is on.
 - **Steps open when the class gets to them, and stay open.** A session starts with only the Start page open. Opening a step shows it on every student's screen within a few seconds, without a reload. It cannot be locked again, so slower students can still finish it. A locked step is greyed in the students' tabs, and a student who tries it is told the facilitator will open it.
-- **Live AI in one row:** its On or Off button beside the calls, the cost so far and the tokens against the session's budget. **Limits** folds out the calls per student and the token budget.
+- **Live AI in one row:** its On or Off button beside the calls, the cost so far, and the tokens against the session's budget with that budget in US dollars beside it. **Limits** folds out the calls per student and the token budget, and shows a new budget's dollars as you type it. Dollars are worked out at the list price of the model in `AI_MODEL` (see [Limits and cost](#limits-and-cost)).
 - **A live dot** beside everything live: the connection (red, with no dot, if it drops), each open step, and live AI when it is on.
 - **New session**, at the foot, before each delivery: every step locks again, every student starts afresh and the AI limits reset. The previous session's answers stay in the database; **Download the data** first if you want a copy.
 
@@ -163,7 +163,7 @@ Give the app access:
 INSTRUCTOR_PASSWORD=choose-a-long-password npm run dev:class --prefix webapp
 ```
 
-That starts the tool with the dashboard on, canned AI replies and the data in memory, on `http://localhost:8769`. The dashboard is at `http://localhost:8769/instructor`. To keep the data in Firestore instead, add the Firebase settings, as in [Where the data is kept](#where-the-data-is-kept).
+That starts the tool with the dashboard on, canned AI replies and the data in memory, on `http://localhost:8769`. The dashboard is at `http://localhost:8769/instructor`. It always keeps its data in memory, even when `webapp/.env.local` has Firebase settings, so trying things never touches a real database; so does `npm run screenshots`. `npm run dev` uses `.env.local` as it is.
 
 ## Sign-in with UTORid
 
@@ -260,7 +260,7 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Not set | Turns on live replies from Claude in Ask. Without it, Ask shows illustrated replies. |
 | `AI_MODEL` | `claude-sonnet-5-5` | The model that replies and checks the six parts |
-| `AI_MAX_CALLS_PER_STUDENT`, `AI_TOKEN_BUDGET` | 12 and 2,000,000 | The caps on calls to Claude for a new session: see [Limits and cost](#limits-and-cost). The control room can change them for its session. |
+| `AI_MAX_CALLS_PER_STUDENT`, `AI_TOKEN_BUDGET` | 12 and 50,000 | The caps on calls to Claude for a new session: see [Limits and cost](#limits-and-cost). The control room can change them for its session. |
 | `INSTRUCTOR_PASSWORD` | Not set | Turns on the [instructor dashboard](#instructor-dashboard). At least 8 characters. |
 | `FIREBASE_SERVICE_ACCOUNT` | Not set | A service account's JSON key, for hosting: keeps the data in Firestore. See [Where the data is kept](#where-the-data-is-kept). |
 | `FIREBASE_PROJECT_ID` | Not set | On a laptop, instead of the key: the project, reached with `gcloud auth application-default login` |
@@ -292,13 +292,15 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 | Setting | Default | What it limits |
 |---|---|---|
 | `AI_MAX_CALLS_PER_STUDENT` | 12 | Calls from one student in a class: one browser, or with sign-in on, one UTORid. The two Ask tasks use 3 to 5. |
-| `AI_TOKEN_BUDGET` | 2,000,000 | Tokens for the whole class. At the budget, live replies stop and students see the illustrations. 2 million tokens is about 2,800 calls, or about 8 US dollars. |
+| `AI_TOKEN_BUDGET` | 50,000 | Tokens for the whole session. At the budget, live replies stop and students see the illustrations. 50,000 tokens is about 70 calls, or about 19 US cents on Claude Sonnet 5.5: enough for about 17 students making the usual four calls. For a class, raise it under Limits in the control room before students start: 900,000 covers 300 students, for about 3.40 US dollars. |
 
 With the dashboard on, a class is the one the instructor started, and the dashboard can change both caps and turn live replies off. With it off, the caps count by day.
 
 Prompts longer than 2,000 characters are refused.
 
-Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens in and 190 to 265 out, and a check used about 800 to 1,030 in and 85 to 100 out. At Claude Sonnet 5.5's list price (2 and 10 US dollars per million tokens) each call costs about 0.3 cents. A student makes 3 to 5 calls (two replies, and one to three checks), so about 1.2 cents per student and about 4 US dollars for a class of 300. The app writes one line per call to its log with the token counts, never the prompt. It also adds each call's tokens to the student's record, and the dashboard shows the total and its cost.
+Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens in and 190 to 265 out, and a check used about 800 to 1,030 in and 85 to 100 out. At Claude Sonnet 5.5's list price (2 and 10 US dollars per million tokens) each call costs about 0.3 cents. A student makes 3 to 5 calls (two replies, and one to three checks), so about 1.2 cents per student and about 4 US dollars for a class of 300. The app writes one line per call to its log with the token counts, never the prompt. It also adds each call's tokens to the student's record, and the control room shows the total and its cost.
+
+**Dollars in the control room** come from `lib/pricing.ts`: the list price of each current model, in US dollars per million tokens, as Anthropic published it on 3 November 2026. The model is the one in `AI_MODEL`, so changing the model changes the dollars. What has been spent uses the tokens actually counted in and out. The budget counts input and output together, so its dollars assume a split: this session's own once it has calls, and before that about 78% input and 22% output, as measured on 3 December 2026. For a model not in the table, the control room shows tokens only. Check the table against [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) when changing the model.
 
 **Check the key's rate limit before a class.** If 200 students press Send in the same minute, that is about 200 requests in that minute. A key on a low usage tier allows far fewer, and the calls over the limit fall back to illustrations. Look up the limit for Claude Sonnet 5.5 on the key's workspace in the Anthropic Console, and ask for a higher one if needed.
 
@@ -355,6 +357,7 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 | `lib/flow.ts` | The order of the screens |
 | `lib/claude.ts` | Everything that talks to Claude: the model, what it is told, the two calls. Server only. |
 | `lib/limits.ts` | The caps on calls to Claude, and the record of each call. Server only. |
+| `lib/pricing.ts` | The list price of each current Claude model, which the control room uses to show tokens in dollars |
 | `lib/store.ts` | Where the class's data is kept: Firestore, or memory. What is kept, document by document. Server only. |
 | `lib/classroom.ts` | The current class, which steps are open, and who a request is from. Server only. |
 | `lib/instructor.ts` | The dashboard's password and its cookie. Server only. |

@@ -22,8 +22,9 @@ const WIDTH = 1280;
 
 /* ---------- the app ---------- */
 
-const env = { ...process.env, MOCK_AI: "1", INSTRUCTOR_PASSWORD: PASSWORD };
-for (const name of Object.keys(env)) if (name.startsWith("FIREBASE_") || name.startsWith("SSO_")) delete env[name];
+// Memory only, never the live database or sign-in: set to nothing, so Next.js does not fill them in from
+// webapp/.env.local (it fills in only variables that are not set at all).
+const env = { ...process.env, MOCK_AI: "1", INSTRUCTOR_PASSWORD: PASSWORD, FIREBASE_SERVICE_ACCOUNT: "", FIREBASE_PROJECT_ID: "", SSO_IDP_SSO_URL: "" };
 const server = spawn("npx", ["next", "dev", "-p", String(PORT)], { cwd: APP_DIR, env, stdio: "ignore", detached: true });
 const stop = () => { try { process.kill(-server.pid, "SIGTERM"); } catch { /* already stopped */ } };
 process.on("exit", stop);
@@ -93,6 +94,8 @@ function studentAnswers(n, step) {
 
 async function fillClass() {
   await api("/api/instructor/login", { password: PASSWORD });
+  const { setup } = await api("/api/instructor/data?since=0");
+  if (setup.store !== "memory") throw new Error("Stopped: the app is keeping its data in " + setup.store + ", not in memory. The sample class must never reach a real database.");
   await api("/api/instructor/class", { action: "new", name: "CSC111, 1 March" });
   // Mid-session: Ask and Review open, Own not yet. A step once open stays open, so Own is opened last.
   for (const step of ["ask-before", "ask-after", "review-before", "review-after"]) await api("/api/instructor/class", { action: "open", step });

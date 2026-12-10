@@ -378,6 +378,8 @@ body.present .label, body.present .who { font-size: 18px; }
 .room-ai-row { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
 .room-ai-row h2 { font-size: 22px; }
 .room-budget { flex: 1; min-width: 220px; display: grid; gap: 6px; }
+.room-usd { color: var(--ink); }
+.room-estimate { font-size: 16px; color: var(--grey); align-self: center; min-width: 220px; }
 .dash-caps { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
 .dash-caps label { display: grid; gap: 4px; font-size: 16px; color: var(--grey); }
 .dash-caps input { font: inherit; font-size: 18px; width: 200px; padding: 8px 10px; border: 1.5px solid var(--edge); border-radius: 6px; color: var(--ink); }

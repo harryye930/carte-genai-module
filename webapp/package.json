@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start -p 8765",
     "dev:sso": "node scripts/dev-sso.mjs",
-    "dev:class": "MOCK_AI=1 next dev -p 8769",
+    "dev:class": "MOCK_AI=1 FIREBASE_SERVICE_ACCOUNT= FIREBASE_PROJECT_ID= next dev -p 8769",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {

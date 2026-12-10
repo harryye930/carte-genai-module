@@ -27,7 +27,7 @@ export function defaultSettings(): ClassSettings {
     open: ["start"],
     ai: true,
     perStudent: Number(process.env.AI_MAX_CALLS_PER_STUDENT || 12),
-    tokenBudget: Number(process.env.AI_TOKEN_BUDGET || 2_000_000),
+    tokenBudget: Number(process.env.AI_TOKEN_BUDGET || 50_000),
   };
 }
 

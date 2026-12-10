@@ -4,7 +4,8 @@
    refresh reads only what changed. `now` is the time to send as `since` next time. */
 import { firestoreConfigured, store } from "@/lib/store";
 import { currentClass, tokensUsed } from "@/lib/classroom";
-import { aiMode, toFailure } from "@/lib/claude";
+import { aiMode, MODEL, toFailure } from "@/lib/claude";
+import { priceFor } from "@/lib/pricing";
 import { requireInstructor } from "@/lib/instructor";
 import { ssoEnabled } from "@/lib/session";
 
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
       class: current,
       students,
       tokensUsed: await tokensUsed(current.id),
-      setup: { store: firestoreConfigured() ? "firestore" : "memory", sso: ssoEnabled(), ai: aiMode() },
+      setup: { store: firestoreConfigured() ? "firestore" : "memory", sso: ssoEnabled(), ai: aiMode(), model: MODEL, price: priceFor(MODEL) },
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const failure = toFailure(error);

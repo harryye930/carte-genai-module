@@ -10,10 +10,6 @@ import type { StudentRecord } from "./store";
 /* A student counts as here if the page has checked in within this long. It checks in every minute. */
 export const HERE_MS = 2 * 60 * 1000;
 
-/* Claude Sonnet 5.5's list price in US dollars per million tokens, as in webapp/README.md. */
-const PRICE_IN = 2;
-const PRICE_OUT = 10;
-
 export type Bar = { label: string; count: number; right?: boolean };
 export type Chart = { title: string; total: number; bars: Bar[] };
 export type Entry = { who: string; lines: { label: string; text: string }[] };
@@ -31,7 +27,7 @@ export type StepView = {
   charts: Chart[];
   entries: Entry[];
 };
-export type Totals = { joined: number; here: number; calls: number; tokensIn: number; tokensOut: number; dollars: number };
+export type Totals = { joined: number; here: number; calls: number; tokensIn: number; tokensOut: number };
 
 const PARTS = SCENARIO.ask.parts as { id: PartId; name: string }[];
 const BEFORE = SCENARIO.review.before as { code: string[]; flawLines: number[]; handIn: string };
@@ -215,6 +211,5 @@ export function totals(students: StudentRecord[], now: number): Totals {
     calls: sum((record) => record.calls),
     tokensIn,
     tokensOut,
-    dollars: (tokensIn * PRICE_IN + tokensOut * PRICE_OUT) / 1_000_000,
   };
 }
