@@ -1,15 +1,16 @@
 /* Server only. Caps on calls to Claude, and the record of each call.
 
-   Before a call: the class must have live AI on, must be within its token budget, and the student must be
-   under their number of calls. The counts are kept in the store (lib/store.ts), by class: with the
-   instructor dashboard on, the class the instructor started; otherwise the day.
+   Before a call: the session must have live AI on, and the student must be under both of their limits: their
+   number of calls and their tokens. A student at either limit gets the illustrated replies; the rest of the
+   class carries on. The counts are kept in the store (lib/store.ts), by session: with the control room on,
+   the session the instructor started; otherwise the day.
 
    After a call: its tokens are added to the student. With the dashboard on, the call itself is kept too:
    what was sent, what came back. The dashboard shows the totals and can change the caps.
 
    Set a spend limit on the API key's workspace in the Anthropic Console as well. That is the hard stop. */
 import { Failure } from "./claude";
-import { classroomOn, currentClass, studentFrom, tokensUsed } from "./classroom";
+import { classroomOn, currentClass, studentFrom } from "./classroom";
 import { store, type CallRecord, type Student, type Usage } from "./store";
 
 export type Spent = { classId: string; student: Student };
@@ -19,8 +20,7 @@ export async function spend(request: Request, browserId: string): Promise<Spent>
   const student = studentFrom(request, browserId);
   const current = await currentClass();
   if (!current.ai) throw new Failure(503, "ai_off");
-  if ((await tokensUsed(current.id)) >= current.tokenBudget) throw new Failure(429, "class_limit");
-  await store().takeCall(current.id, student, current.perStudent);
+  await store().takeCall(current.id, student, { calls: current.perStudent, tokens: current.tokensPerStudent });
   return { classId: current.id, student };
 }
 

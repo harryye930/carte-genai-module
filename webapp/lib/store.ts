@@ -22,7 +22,7 @@ export type ClassSettings = {
   open: ScreenKey[]; // the steps students may open
   ai: boolean; // live replies from Claude in Ask
   perStudent: number; // calls to Claude one student may make in this class
-  tokenBudget: number; // tokens the whole class may use
+  tokensPerStudent: number; // tokens one student may use in the session, input and output together
 };
 export type ClassInfo = ClassSettings & { id: string; name: string; createdAt: number };
 
@@ -54,15 +54,17 @@ export interface Store {
   kind: "firestore" | "memory";
   activeClass(): Promise<ClassInfo | null>;
   startClass(name: string, settings: ClassSettings): Promise<ClassInfo>;
+  /* The active session, or a new one if there is none, in one step: two servers asking at the same moment
+     get the same session, not one each. */
+  activeOrStart(name: string, settings: ClassSettings): Promise<ClassInfo>;
   updateClass(id: string, patch: Partial<ClassSettings>): Promise<void>;
   saveProgress(classId: string, student: Student, step: number, answers?: Answers): Promise<void>;
   /* The students whose record changed after `since` (milliseconds), or all of them when since is 0. */
   students(classId: string, since: number): Promise<StudentRecord[]>;
-  /* Counts one call against the student, or throws when they have used `cap` calls. */
-  takeCall(classId: string, student: Student, cap: number): Promise<void>;
+  /* Counts one call against the student, or throws when they have used up their calls or their tokens. */
+  takeCall(classId: string, student: Student, caps: { calls: number; tokens: number }): Promise<void>;
   /* Adds a call's tokens to the student, and keeps the call itself when `call` is given. */
   recordCall(classId: string, student: Student, usage: Usage, call: CallRecord | null): Promise<void>;
-  tokensUsed(classId: string): Promise<number>;
   calls(classId: string): Promise<(CallRecord & Student & { at: number })[]>;
 }
 
@@ -84,7 +86,7 @@ function memoryStore(): Store {
   const cls = (id: string): MemoryClass => {
     let found = data.classes.get(id);
     if (!found) {
-      found = { info: { id, name: id, createdAt: Date.now(), open: [], ai: true, perStudent: 0, tokenBudget: 0 }, students: new Map(), calls: [] };
+      found = { info: { id, name: id, createdAt: Date.now(), open: [], ai: true, perStudent: 0, tokensPerStudent: 0 }, students: new Map(), calls: [] };
       data.classes.set(id, found);
     }
     return found;
@@ -103,6 +105,9 @@ function memoryStore(): Store {
       data.active = info.id;
       return { ...info };
     },
+    async activeOrStart(name, settings) {
+      return (await this.activeClass()) || this.startClass(name, settings);
+    },
     async updateClass(id, patch) { Object.assign(cls(id).info, patch); },
     async saveProgress(classId, who, step, answers) {
       const record = student(classId, who);
@@ -111,9 +116,9 @@ function memoryStore(): Store {
     async students(classId, since) {
       return [...cls(classId).students.values()].filter((record) => record.lastSeen > since).map((record) => structuredClone(record));
     },
-    async takeCall(classId, who, cap) {
+    async takeCall(classId, who, caps) {
       const record = student(classId, who);
-      if (record.calls >= cap) throw new Failure(429, "student_limit");
+      if (record.calls >= caps.calls || record.tokensIn + record.tokensOut >= caps.tokens) throw new Failure(429, "student_limit");
       record.calls += 1;
       record.lastSeen = Date.now();
     },
@@ -123,9 +128,6 @@ function memoryStore(): Store {
       record.tokensOut += usage.output;
       record.lastSeen = Date.now();
       if (call) cls(classId).calls.push({ ...call, ...who, at: Date.now() });
-    },
-    async tokensUsed(classId) {
-      return [...cls(classId).students.values()].reduce((sum, record) => sum + record.tokensIn + record.tokensOut, 0);
     },
     async calls(classId) { return structuredClone(cls(classId).calls); },
   };
@@ -172,6 +174,24 @@ function firestoreStore(): Store {
       await batch.commit();
       return info;
     },
+    async activeOrStart(name, settings) {
+      const db = await firestore();
+      const meta = db.collection("meta").doc("active");
+      // A transaction: if another server creates the session first, this one is retried and finds it.
+      return db.runTransaction(async (transaction) => {
+        const active = await transaction.get(meta);
+        const id = active.get("classId");
+        if (typeof id === "string") {
+          const found = await transaction.get(db.collection("classes").doc(id));
+          if (found.exists) return { ...found.data(), id } as ClassInfo;
+        }
+        const info: ClassInfo = { id: newClassId(), name, createdAt: Date.now(), ...settings };
+        const { id: newId, ...fields } = info;
+        transaction.set(db.collection("classes").doc(newId), fields);
+        transaction.set(meta, { classId: newId });
+        return info;
+      });
+    },
     async updateClass(id, patch) {
       await (await classDoc(id)).update(patch);
     },
@@ -186,13 +206,14 @@ function firestoreStore(): Store {
       const snapshot = since > 0 ? await students.where("lastSeen", ">", since).get() : await students.get();
       return snapshot.docs.map((doc) => toRecord(doc.id, doc.data()));
     },
-    async takeCall(classId, who, cap) {
+    async takeCall(classId, who, caps) {
       const db = await firestore();
       const ref = await studentDoc(classId, who.key);
       await db.runTransaction(async (transaction) => {
         const current = await transaction.get(ref);
         const calls = Number(current.get("calls") || 0);
-        if (calls >= cap) throw new Failure(429, "student_limit");
+        const tokens = Number(current.get("tokensIn") || 0) + Number(current.get("tokensOut") || 0);
+        if (calls >= caps.calls || tokens >= caps.tokens) throw new Failure(429, "student_limit");
         transaction.set(ref, { utorid: who.utorid, calls: calls + 1, lastSeen: Date.now() }, { mergeFields: ["utorid", "calls", "lastSeen"] });
       });
     },
@@ -208,13 +229,6 @@ function firestoreStore(): Store {
       }, { mergeFields: ["utorid", "tokensIn", "tokensOut", "lastSeen"] });
       if (call) batch.set((await classDoc(classId)).collection("calls").doc(), { ...call, ...who, at: Date.now() });
       await batch.commit();
-    },
-    async tokensUsed(classId) {
-      // Two sums of one field each: summing two fields in one query would need a composite index.
-      const { AggregateField } = await import("firebase-admin/firestore");
-      const students = (await classDoc(classId)).collection("students");
-      const [input, output] = await Promise.all(["tokensIn", "tokensOut"].map((field) => students.aggregate({ total: AggregateField.sum(field) }).get()));
-      return Number(input.data().total || 0) + Number(output.data().total || 0);
     },
     async calls(classId) {
       const snapshot = await (await classDoc(classId)).collection("calls").orderBy("at").get();

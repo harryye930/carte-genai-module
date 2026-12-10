@@ -27,7 +27,8 @@ export function defaultSettings(): ClassSettings {
     open: ["start"],
     ai: true,
     perStudent: Number(process.env.AI_MAX_CALLS_PER_STUDENT || 12),
-    tokenBudget: Number(process.env.AI_TOKEN_BUDGET || 50_000),
+    // About 3,000 tokens is what a student uses in the two Ask tasks; this allows five times that.
+    tokensPerStudent: Number(process.env.AI_MAX_TOKENS_PER_STUDENT || 15_000),
   };
 }
 
@@ -41,7 +42,9 @@ export async function currentClass(fresh = false): Promise<ClassInfo> {
     return { id: "day-" + day, name: day, createdAt: 0, ...defaultSettings(), open: ALL_STEPS };
   }
   if (!fresh && cached && Date.now() - cached.at < CACHE_MS) return cached.value;
-  const value = (await store().activeClass()) || (await store().startClass(new Date().toISOString().slice(0, 10), defaultSettings()));
+  const stored = (await store().activeClass()) || (await store().activeOrStart(new Date().toISOString().slice(0, 10), defaultSettings()));
+  // A session started before a setting existed gets its default.
+  const value = { ...defaultSettings(), ...stored };
   cached = { at: Date.now(), value };
   return value;
 }
@@ -62,12 +65,3 @@ export function studentFrom(request: Request, browserId: unknown): Student {
   return { key: "b-" + browserId, utorid: null };
 }
 
-let tokenCache: { classId: string; at: number; value: number } | null = null;
-
-/* Tokens the class has used, read at most every 10 seconds per server. */
-export async function tokensUsed(classId: string): Promise<number> {
-  if (tokenCache && tokenCache.classId === classId && Date.now() - tokenCache.at < 10_000) return tokenCache.value;
-  const value = await store().tokensUsed(classId);
-  tokenCache = { classId, at: Date.now(), value };
-  return value;
-}

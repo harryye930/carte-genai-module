@@ -113,8 +113,8 @@ Another instructor can deploy their own copy with their own key in the same way.
 Off unless `INSTRUCTOR_PASSWORD` is set to at least 8 characters. A shorter one leaves it off, every step open, and `/instructor` says why. On, `/instructor` is a control room for the session in front of you, signed in with that password:
 
 - **A tile for each step,** for each habit before and after its lesson. Its **Open** button sits beside how many students are on it now, how many have finished it, and the one or two numbers that say most about it: "26 of 38 got the whole code handed over", "19 of 26 found the mistake". **Answers**, under the tile, folds out the bar charts and everything students wrote, with their UTORid when sign-in is on.
-- **Steps open when the class gets to them, and stay open.** A session starts with only the Start page open. Opening a step shows it on every student's screen within a few seconds, without a reload. It cannot be locked again, so slower students can still finish it. A locked step is greyed in the students' tabs, and a student who tries it is told the facilitator will open it.
-- **Live AI in one row:** its On or Off button beside the calls, the cost so far, and the tokens against the session's budget with that budget in US dollars beside it. **Limits** folds out the calls per student and the token budget, and shows a new budget's dollars as you type it. Dollars are worked out at the list price of the model in `AI_MODEL` (see [Limits and cost](#limits-and-cost)).
+- **Steps open when the class gets to them, and stay open.** A session starts with only the Start page open. Opening a step shows it on every student's screen within a few seconds, without a reload. It cannot be locked again, so slower students can still finish it. On the students' side, a locked step shows a padlock in the tabs; while the step after the one they are on is locked, Next (or Start) is grey with a padlock, with a line under it saying the facilitator will open it. Both change by themselves when you open the step.
+- **Live AI in one row:** its On or Off button beside the tokens the class has used, the dollars spent, and how many students have reached their limit. Under it, each student's limits, the token limit in US dollars too: "Each student: up to 15,000 tokens (about $0.06) and 12 calls". **Limits** folds out both, and as you type a new token limit shows its dollars per student and for everyone who has joined. Dollars are worked out at the list price of the model in `AI_MODEL` (see [Limits and cost](#limits-and-cost)).
 - **A live dot** beside everything live: the connection (red, with no dot, if it drops), each open step, and live AI when it is on.
 - **New session**, at the foot, before each delivery: every step locks again, every student starts afresh and the AI limits reset. The previous session's answers stay in the database; **Download the data** first if you want a copy.
 
@@ -260,7 +260,7 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Not set | Turns on live replies from Claude in Ask. Without it, Ask shows illustrated replies. |
 | `AI_MODEL` | `claude-sonnet-5-5` | The model that replies and checks the six parts |
-| `AI_MAX_CALLS_PER_STUDENT`, `AI_TOKEN_BUDGET` | 12 and 50,000 | The caps on calls to Claude for a new session: see [Limits and cost](#limits-and-cost). The control room can change them for its session. |
+| `AI_MAX_CALLS_PER_STUDENT`, `AI_MAX_TOKENS_PER_STUDENT` | 12 and 15,000 | Each student's limits on calls to Claude in a new session: see [Limits and cost](#limits-and-cost). The control room can change them for its session. |
 | `INSTRUCTOR_PASSWORD` | Not set | Turns on the [instructor dashboard](#instructor-dashboard). At least 8 characters. |
 | `FIREBASE_SERVICE_ACCOUNT` | Not set | A service account's JSON key, for hosting: keeps the data in Firestore. See [Where the data is kept](#where-the-data-is-kept). |
 | `FIREBASE_PROJECT_ID` | Not set | On a laptop, instead of the key: the project, reached with `gcloud auth application-default login` |
@@ -291,16 +291,18 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 
 | Setting | Default | What it limits |
 |---|---|---|
-| `AI_MAX_CALLS_PER_STUDENT` | 12 | Calls from one student in a class: one browser, or with sign-in on, one UTORid. The two Ask tasks use 3 to 5. |
-| `AI_TOKEN_BUDGET` | 50,000 | Tokens for the whole session. At the budget, live replies stop and students see the illustrations. 50,000 tokens is about 70 calls, or about 19 US cents on Claude Sonnet 5.5: enough for about 17 students making the usual four calls. For a class, raise it under Limits in the control room before students start: 900,000 covers 300 students, for about 3.40 US dollars. |
+| `AI_MAX_CALLS_PER_STUDENT` | 12 | Calls from one student in a session: one browser, or with sign-in on, one UTORid. The two Ask tasks use 3 to 5. |
+| `AI_MAX_TOKENS_PER_STUDENT` | 15,000 | Tokens one student may use in a session, input and output together. A student uses about 3,000 in the two Ask tasks, so this is five times that. 15,000 tokens is about 6 US cents on Claude Sonnet 5.5, so a class of 300 costs at most about 17 US dollars, and about 3.40 at the usual use. |
 
-With the dashboard on, a class is the one the instructor started, and the dashboard can change both caps and turn live replies off. With it off, the caps count by day.
+A student who reaches either limit gets the illustrated replies; the rest of the class carries on. There is no limit for the class as a whole beyond each student's: the spend limit on the key's workspace in the Anthropic Console is the hard stop.
+
+With the control room on, a session is the one the instructor started, and the control room can change both limits and turn live replies off. With it off, the limits count by day.
 
 Prompts longer than 2,000 characters are refused.
 
 Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens in and 190 to 265 out, and a check used about 800 to 1,030 in and 85 to 100 out. At Claude Sonnet 5.5's list price (2 and 10 US dollars per million tokens) each call costs about 0.3 cents. A student makes 3 to 5 calls (two replies, and one to three checks), so about 1.2 cents per student and about 4 US dollars for a class of 300. The app writes one line per call to its log with the token counts, never the prompt. It also adds each call's tokens to the student's record, and the control room shows the total and its cost.
 
-**Dollars in the control room** come from `lib/pricing.ts`: the list price of each current model, in US dollars per million tokens, as Anthropic published it on 3 November 2026. The model is the one in `AI_MODEL`, so changing the model changes the dollars. What has been spent uses the tokens actually counted in and out. The budget counts input and output together, so its dollars assume a split: this session's own once it has calls, and before that about 78% input and 22% output, as measured on 3 December 2026. For a model not in the table, the control room shows tokens only. Check the table against [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) when changing the model.
+**Dollars in the control room** come from `lib/pricing.ts`: the list price of each current model, in US dollars per million tokens, as Anthropic published it on 3 November 2026. The model is the one in `AI_MODEL`, so changing the model changes the dollars. What has been spent uses the tokens actually counted in and out. The token limit per student counts input and output together, so its dollars assume a split: this session's own once it has calls, and before that about 78% input and 22% output, as measured on 3 December 2026. For a model not in the table, the control room shows tokens only. Check the table against [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) when changing the model.
 
 **Check the key's rate limit before a class.** If 200 students press Send in the same minute, that is about 200 requests in that minute. A key on a low usage tier allows far fewer, and the calls over the limit fall back to illustrations. Look up the limit for Claude Sonnet 5.5 on the key's workspace in the Anthropic Console, and ask for a higher one if needed.
 

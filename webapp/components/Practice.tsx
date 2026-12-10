@@ -86,16 +86,29 @@ const SCREEN_VIEWS: Record<Exclude<ScreenKey, "start">, () => ReactNode> = {
 };
 
 /* A step the instructor has not opened yet. */
+/* A padlock, beside anything a student cannot open yet. It only repeats what the words say, so screen readers skip it. */
+function LockIcon() {
+  return (
+    <svg className="lock-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <path d="M5 7.5V5a3 3 0 0 1 6 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 function Locked() {
   return (
     <div className="not-open">
-      <h2>Not open yet</h2>
+      <h2><LockIcon />Not open yet</h2>
       <p className="lead">Your facilitator will open this step when the class gets to it. It will appear here by itself.</p>
     </div>
   );
 }
 
 const WAIT = "Not open yet. Your facilitator will open it when the class gets there.";
+/* Under a Next or Start button whose step is not open yet, before anyone presses it. */
+const NEXT_LOCKED = "The next step is not open yet. Your facilitator will open it when the class gets there.";
+const FIRST_LOCKED = "The first activity is not open yet. Your facilitator will open it when the class gets there.";
 
 /* Sends where the student is, and their answers if given, for the instructor dashboard. */
 function sendProgress(body: { id: string; step: number; answers?: Answers }) {
@@ -180,6 +193,7 @@ export default function Practice({ live, present, user, classroom }: { live: boo
 
   const isOpen = (index: number) => !inClass || !room || index === 0 || room.open.includes(SCREENS[index].key);
   const lockedHere = !isOpen(step);
+  const nextLocked = step < SCREENS.length - 1 && !isOpen(step + 1);
 
   const goTo = (index: number) => {
     if (!isOpen(index)) { setError(WAIT); return; }
@@ -211,7 +225,7 @@ export default function Practice({ live, present, user, classroom }: { live: boo
           <ol className="sections" aria-label="Progress">
             {SECTIONS.map((name, i) => (
               <li key={name}>
-                <button type="button" className={"tab" + (i === screen.section ? " on" : "") + (isOpen(firstScreenOf(i)) ? "" : " locked")} aria-current={i === screen.section ? "step" : undefined} aria-disabled={!isOpen(firstScreenOf(i)) || undefined} aria-label={isOpen(firstScreenOf(i)) ? undefined : name + ", not open yet"} title={isOpen(firstScreenOf(i)) ? undefined : "Not open yet"} onClick={() => goTo(firstScreenOf(i))}>{name}</button>
+                <button type="button" className={"tab" + (i === screen.section ? " on" : "") + (isOpen(firstScreenOf(i)) ? "" : " locked")} aria-current={i === screen.section ? "step" : undefined} aria-disabled={!isOpen(firstScreenOf(i)) || undefined} aria-label={isOpen(firstScreenOf(i)) ? undefined : name + ", not open yet"} title={isOpen(firstScreenOf(i)) ? undefined : "Not open yet"} onClick={() => goTo(firstScreenOf(i))}>{isOpen(firstScreenOf(i)) ? null : <LockIcon />}{name}</button>
               </li>
             ))}
           </ol>
@@ -230,8 +244,14 @@ export default function Practice({ live, present, user, classroom }: { live: boo
                 <div className="nav">
                   {step > 0 ? <button type="button" onClick={() => goTo(step - 1)}>Back</button> : <span />}
                   <span className="muted small">{step === 0 ? "" : progressText(step)}</span>
-                  {last || lockedHere ? <span /> : <button type="button" className="primary" onClick={next}>{step === 0 ? "Start" : "Next"}</button>}
+                  {last || lockedHere ? <span /> : nextLocked ? (
+                    // Pressing it still checks this step first, then says the next one is not open.
+                    <button type="button" className="primary waiting" aria-disabled="true" aria-label={(step === 0 ? "Start" : "Next") + ", not open yet"} onClick={next}>
+                      <LockIcon />{step === 0 ? "Start" : "Next"}
+                    </button>
+                  ) : <button type="button" className="primary" onClick={next}>{step === 0 ? "Start" : "Next"}</button>}
                 </div>
+                {nextLocked && !lockedHere && !error ? <p className="wait-note">{step === 0 ? FIRST_LOCKED : NEXT_LOCKED}</p> : null}
                 <p className={"error" + (error === WAIT ? " wait" : "")} role="alert">{error}</p>
               </div>
             </>

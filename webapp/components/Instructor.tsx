@@ -18,7 +18,7 @@ const REFRESH_MS = 4000;
 const HABITS = ["Ask", "Review", "Own"];
 
 type Setup = { store: "firestore" | "memory"; sso: boolean; ai: "live" | "mock" | "off"; model: string; price: Price | null };
-type Data = { now: number; class: ClassInfo; students: StudentRecord[]; tokensUsed: number; setup: Setup };
+type Data = { now: number; class: ClassInfo; students: StudentRecord[]; setup: Setup };
 type Change = (body: Record<string, unknown>) => Promise<boolean>;
 
 const number = (value: number) => Math.round(value).toLocaleString("en-CA");
@@ -65,7 +65,6 @@ function ControlRoom() {
   const [session, setSession] = useState<ClassInfo | null>(null);
   const [records, setRecords] = useState<Map<string, StudentRecord>>(new Map());
   const [now, setNow] = useState(0);
-  const [tokensUsed, setTokensUsed] = useState(0);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [error, setError] = useState("");
   const [heardAt, setHeardAt] = useState(0);
@@ -94,7 +93,6 @@ function ControlRoom() {
     });
     setSession(data.class);
     setNow(data.now);
-    setTokensUsed(data.tokensUsed);
     setSetup(data.setup);
     setHeardAt(Date.now());
     since.current = data.now;
@@ -171,7 +169,7 @@ function ControlRoom() {
         ))}
       </section>
 
-      <AiRow session={session} tokensUsed={tokensUsed} sums={sums} setup={setup} change={change} />
+      <AiRow session={session} students={students} sums={sums} setup={setup} change={change} />
 
       <footer className="room-foot">
         <p className="muted small">{"This session started " + new Date(session.createdAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) + " Before the next delivery, start a new one."}</p>
@@ -225,24 +223,26 @@ function Tile({ view, joined, open, onOpen }: { view: StepView; joined: number; 
   );
 }
 
-/* Live AI in one row: the button beside what it has used. The token budget is shown in dollars too, at the
-   list price of the model in use (lib/pricing.ts), split between input and output as this session's calls
-   are, or as a typical session's are before there are any. The two caps fold away under Limits. */
-function AiRow({ session, tokensUsed, sums, setup, change }: { session: ClassInfo; tokensUsed: number; sums: Totals; setup: Setup; change: Change }) {
+/* Live AI in one row: its button beside what the class has used so far and how many students have reached a
+   limit. Under it, each student's limits, the token limit in dollars too: at the list price of the model in
+   use (lib/pricing.ts), split between input and output as this session's calls are, or as a typical
+   session's are before there are any. A student at either limit gets the illustrated replies; the rest of
+   the class carries on. Limits folds out both, to change them. */
+function AiRow({ session, students, sums, setup, change }: { session: ClassInfo; students: StudentRecord[]; sums: Totals; setup: Setup; change: Change }) {
   const mode = setup.ai;
   const price = setup.price;
   const [perStudent, setPerStudent] = useState(String(session.perStudent));
-  const [budget, setBudget] = useState(String(session.tokenBudget));
-  useEffect(() => { setPerStudent(String(session.perStudent)); setBudget(String(session.tokenBudget)); }, [session.id, session.perStudent, session.tokenBudget]);
-  const share = session.tokenBudget ? Math.min(100, (100 * tokensUsed) / session.tokenBudget) : 100;
-  const counted = sums.tokensIn + sums.tokensOut;
-  const inputShare = counted > 0 ? sums.tokensIn / counted : undefined;
+  const [tokens, setTokens] = useState(String(session.tokensPerStudent));
+  useEffect(() => { setPerStudent(String(session.perStudent)); setTokens(String(session.tokensPerStudent)); }, [session.id, session.perStudent, session.tokensPerStudent]);
+  const used = sums.tokensIn + sums.tokensOut;
+  const inputShare = used > 0 ? sums.tokensIn / used : undefined;
   const spent = price ? dollarsSpent(sums.tokensIn, sums.tokensOut, price) : null;
-  const budgetDollars = (tokens: number) => (price ? usd(dollarsFor(tokens, price, inputShare)) : null);
-  const typedBudget = Number(budget);
+  const dollars = (count: number) => (price ? usd(dollarsFor(count, price, inputShare)) : "");
+  const atLimit = students.filter((record) => record.calls >= session.perStudent || record.tokensIn + record.tokensOut >= session.tokensPerStudent).length;
+  const typed = Number(tokens);
   const save = (event: FormEvent) => {
     event.preventDefault();
-    change({ action: "settings", perStudent: Number(perStudent), tokenBudget: Number(budget) });
+    change({ action: "settings", perStudent: Number(perStudent), tokensPerStudent: Number(tokens) });
   };
   if (mode === "off") {
     return (
@@ -258,26 +258,28 @@ function AiRow({ session, tokensUsed, sums, setup, change }: { session: ClassInf
         <h2>Live AI</h2>
         <p className={"tile-state" + (session.ai ? " on" : "")}>{session.ai ? <><LiveDot />On</> : "Off: illustrations"}</p>
         <button type="button" className={session.ai ? "tile-lock" : "primary"} aria-pressed={session.ai} onClick={() => change({ action: "settings", ai: !session.ai })}>{session.ai ? "Turn off" : "Turn on"}</button>
-        <p><span className="room-big">{number(sums.calls)}</span> calls</p>
+        <p><span className="room-big">{number(used)}</span> tokens used by the class</p>
         <p><span className="room-big">{spent === null ? "?" : usd(spent)}</span> spent</p>
-        <div className="room-budget">
-          <div className="room-meter" role="img" aria-label={number(tokensUsed) + " of " + number(session.tokenBudget) + " tokens used"}><span style={{ width: share + "%" }} /></div>
-          <p className="muted small">
-            {number(tokensUsed) + " of " + number(session.tokenBudget) + " tokens"}
-            {price ? <>{" ("}<strong className="room-usd">{"about " + budgetDollars(session.tokenBudget)}</strong>{" at " + price.name + "'s prices)"}</> : " (no price known for " + setup.model + ")"}
-          </p>
-        </div>
+        <p><span className="room-big">{atLimit}</span> {atLimit === 1 ? "student" : "students"} at their limit</p>
       </div>
+      <p className="room-limit">
+        <strong>{"Each student: up to " + number(session.tokensPerStudent) + " tokens"}</strong>
+        {price ? " (about " + dollars(session.tokensPerStudent) + " at " + price.name + "'s prices)" : " (no price known for " + setup.model + ")"}
+        {" and " + session.perStudent + " calls. A student who reaches either gets the illustrated replies; the rest of the class carries on."}
+      </p>
       {mode === "mock" ? <p className="muted small dash-mock">Canned replies (MOCK_AI): the tokens are estimates, and nothing is spent.</p> : null}
       <details className="tile-more">
         <summary>Limits</summary>
         <form className="dash-caps" onSubmit={save}>
+          <label>Tokens per student <input type="number" min={0} step={1000} value={tokens} onChange={(event) => setTokens(event.target.value)} /></label>
           <label>Calls per student <input type="number" min={0} max={1000} value={perStudent} onChange={(event) => setPerStudent(event.target.value)} /></label>
-          <label>Token budget for the session <input type="number" min={0} step={10000} value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
-          <p className="room-estimate">{price && Number.isFinite(typedBudget) && typedBudget >= 0 ? "About " + budgetDollars(typedBudget) + " at " + price.name + "'s prices" : ""}</p>
+          <p className="room-estimate">
+            {price && Number.isFinite(typed) && typed >= 0
+              ? "About " + dollars(typed) + " a student" + (sums.joined ? ", at most " + dollars(typed * sums.joined) + " for the " + sums.joined + " who have joined" : "")
+              : ""}
+          </p>
           <button type="submit">Save</button>
         </form>
-        <p className="muted small">At the budget, live replies stop and students see the illustrations.</p>
       </details>
     </section>
   );

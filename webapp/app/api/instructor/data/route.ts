@@ -3,7 +3,7 @@
    it is 0). The dashboard keeps the rest from earlier answers and works out the counts itself, so each
    refresh reads only what changed. `now` is the time to send as `since` next time. */
 import { firestoreConfigured, store } from "@/lib/store";
-import { currentClass, tokensUsed } from "@/lib/classroom";
+import { currentClass } from "@/lib/classroom";
 import { aiMode, MODEL, toFailure } from "@/lib/claude";
 import { priceFor } from "@/lib/pricing";
 import { requireInstructor } from "@/lib/instructor";
@@ -25,7 +25,6 @@ export async function GET(request: Request) {
       now,
       class: current,
       students,
-      tokensUsed: await tokensUsed(current.id),
       setup: { store: firestoreConfigured() ? "firestore" : "memory", sso: ssoEnabled(), ai: aiMode(), model: MODEL, price: priceFor(MODEL) },
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

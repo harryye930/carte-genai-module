@@ -325,9 +325,14 @@ body.present .label, body.present .who { font-size: 18px; }
 }
 
 /* ---------- a step the instructor has not opened ---------- */
-.sections button.tab.locked { color: var(--edge); cursor: not-allowed; }
+.sections button.tab.locked { color: var(--quiet); cursor: not-allowed; }
 .not-open { background: var(--grey-tint); border-radius: 16px; padding: 28px 30px; display: grid; gap: 10px; }
 .error.wait { color: var(--grey); }
+/* The padlock, and a Next or Start button whose step is not open yet: grey, with the padlock, and a line under it. */
+.lock-icon { display: inline-block; width: 0.85em; height: 0.85em; margin-right: 0.35em; vertical-align: -0.06em; }
+.not-open h2 .lock-icon { color: var(--grey); }
+button.primary.waiting, button.primary.waiting:hover { background: var(--grey-tint); color: var(--grey); border-color: var(--edge); cursor: not-allowed; }
+.wait-note { color: var(--grey); font-size: 17px; margin-top: 10px; text-align: right; }
 
 /* ---------- the instructor's control room ---------- */
 .dash { max-width: 1240px; margin: 0 auto; padding: 32px 32px 80px; display: grid; gap: 32px; }
@@ -380,6 +385,7 @@ body.present .label, body.present .who { font-size: 18px; }
 .room-budget { flex: 1; min-width: 220px; display: grid; gap: 6px; }
 .room-usd { color: var(--ink); }
 .room-estimate { font-size: 16px; color: var(--grey); align-self: center; min-width: 220px; }
+.room-limit { font-size: 17px; margin-top: 10px; }
 .dash-caps { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
 .dash-caps label { display: grid; gap: 4px; font-size: 16px; color: var(--grey); }
 .dash-caps input { font: inherit; font-size: 18px; width: 200px; padding: 8px 10px; border: 1.5px solid var(--edge); border-radius: 6px; color: var(--ink); }

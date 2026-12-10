@@ -2,7 +2,7 @@
    Changes the class:
      { action: "open", step }                               opens one step for everyone. It stays open: a step is
                                                             never locked again, so slower students can finish it.
-     { action: "settings", ai?, perStudent?, tokenBudget? }  live AI on or off, and its caps
+     { action: "settings", ai?, perStudent?, tokensPerStudent? }  live AI on or off, and each student's limits
      { action: "new", name }                                 starts a new session, with every step but Start locked
    Returns the class as it now is. */
 import { currentClass, defaultSettings, forgetClass } from "@/lib/classroom";
@@ -44,9 +44,9 @@ export async function POST(request: Request) {
         patch.ai = body.ai;
       }
       const perStudent = count(body.perStudent, 1000);
-      const tokenBudget = count(body.tokenBudget, 1_000_000_000);
+      const tokensPerStudent = count(body.tokensPerStudent, 10_000_000);
       if (perStudent !== undefined) patch.perStudent = perStudent;
-      if (tokenBudget !== undefined) patch.tokenBudget = tokenBudget;
+      if (tokensPerStudent !== undefined) patch.tokensPerStudent = tokensPerStudent;
       await store().updateClass(current.id, patch);
     } else if (body.action === "new") {
       const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";
