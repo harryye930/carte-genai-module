@@ -213,9 +213,26 @@ const SCENARIO = {
       labels: { gave: "It handed you the code solution", asked: "It asked you a question", told: "It gave you an explanation" },
       handed: "The whole answer, written for you",
       failed: "The live reply did not arrive. This is an illustration of what a prompt like yours gets.",
-      checkButton: "Check my prompt",
-      checking: "Checking your prompt…"
+      /* The checking phase on the next assignment, as in the prompting tutorial this habit comes from: the
+         student writes, presses Check, and Claude reads the prompt for the six parts. Each part comes back
+         found or not, with a sentence: what in the prompt does the job, or what is missing and a sentence
+         they could add. Send opens once the prompt in the box has been checked, whatever the check found;
+         changing the prompt shuts it again. The wording of the feedback itself is Claude's (lib/claude.ts). */
+      check: {
+        button: "Check my prompt",
+        again: "Check again",
+        checking: "Claude is reading your prompt. It takes about 5 seconds.",
+        intro: "The six parts. Press Check my prompt, and Claude reads yours for them and tells you what to add.",
+        found: "{n} of 6 parts found.",
+        all: "All six parts found. Send it.",
+        some: "Add what is missing and check again, or send it as it is.",
+        stale: "You have changed your prompt since this check. Check it again before you send it.",
+        first: "Check your prompt before you send it.",
+        failed: "The check did not arrive, so these are a guess from keywords."
+      }
     },
+    /* Without live AI, or when a check does not arrive, the six parts are a guess from keywords. */
+    keywords: "{n} of 6 parts found. Click one if we got it wrong.",
     /* Shown under the reply to the prompt for your current assignment, in a box labelled "Think about it".
        Nobody answers it aloud. */
     think: "What do you know now that you did not know before you asked? How far would you get with quiz_average on your own from here?",

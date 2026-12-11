@@ -272,7 +272,7 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 
 | | Without a key | With a key |
 |---|---|---|
-| What students get in Ask | Illustrated replies, chosen by keywords in their prompt | A real reply from Claude to each prompt they write, appearing as it is written, and a real check of the six parts |
+| What students get in Ask | Illustrated replies, chosen by keywords in their prompt | A real reply from Claude to each prompt they write, appearing as it is written, and a checking phase before the second prompt is sent: Claude reads it for the six parts and says, part by part, what is there and what to add |
 | What leaves the browser | Nothing | The two prompts a student writes in Ask |
 | Cost | None | A few cents per student (see below) |
 
@@ -282,7 +282,7 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 - **Code in a reply is always shown.** A block that writes out a whole function is the answer handed over, so once the reply is finished the red pen draws a loop round it and writes "The whole answer, written for you". Shorter code, such as a tutor showing the form of one check, is shown as it is. Only a whole function gets the note "It handed you the code solution".
 - **The reply's Markdown is shown properly** (bold, lists), using `react-markdown`.
 - **The note on a reply** ("It handed you the code solution", "It asked you a question", "It gave you an explanation") is worked out from the reply's text: code first, otherwise whether it contains a question. It is written on the reply by hand, in red pen, with a mark that fits: a loop round each whole function, a line under each question, or a bracket down the side of an explanation. On the next assignment a reply that asked a question gets a tick; before the lesson the pen says what a reply is and never ticks it.
-- **The check of the six parts** is a separate call, made only for the prompt for the next assignment and only when the student presses Check my prompt. It returns which parts are present and one short tip. Students can still correct it by clicking a part. The question mark beside each part is separate from both checks: it shows a fixed reminder from `scenario.js` (`recap`), worded so that it is not a sentence to copy and so that pasting it into the prompt ticks nothing. The prompt for the current assignment is not checked: the parts have not been taught yet.
+- **The check of the six parts is a phase of its own,** as in the prompting tutorial this habit comes from. It is made only for the prompt for the next assignment, and only when the student presses Check my prompt, never on a keystroke. Claude is told the student's situation (the assignment, their code so far, where they are stuck) and judges each part on its own, leniently. Each part comes back found or not, with a sentence: what in the prompt does the job, or what is missing and a sentence the student could add. Send opens once the prompt in the box has been checked, whatever the check found; changing the prompt shuts Send until it is checked again, and the last check stays on screen to work from. The rubric is on the server (`CHECK_SYSTEM` in `lib/claude.ts`) and is never sent by the browser. If a check does not arrive (live AI turned off, a limit reached, an error), the six parts fall back to the guess from keywords, which a student can correct by clicking a part, and Send opens. The question mark beside each part is separate from both checks: it shows a fixed reminder from `scenario.js` (`recap`), worded so that it is not a sentence to copy and so that pasting it into the prompt ticks nothing. The prompt for the current assignment is not checked: the parts have not been taught yet.
 - **There is no fixed question.** Real replies differ, so the task ends by asking each student to compare their own two replies. It is a reflection: nothing is written or sent.
 - **If a call fails or a limit is reached**, the tool says so and shows the illustration instead. The activity never stops.
 - **If the model declines a request**, the API retries it on the model Anthropic recommends (server-side fallback, a beta feature). If that also declines, the student sees the illustration.
@@ -292,8 +292,8 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 
 | Setting | Default | What it limits |
 |---|---|---|
-| `AI_MAX_CALLS_PER_STUDENT` | 12 | Calls from one student in a session: one browser, or with sign-in on, one UTORid. The two Ask tasks use 3 to 5. |
-| `AI_MAX_TOKENS_PER_STUDENT` | 15,000 | Tokens one student may use in a session, input and output together. A student uses about 3,000 in the two Ask tasks, so this is five times that. 15,000 tokens is about 6 US cents on Claude Sonnet 5.5, so a class of 300 costs at most about 17 US dollars, and about 3.40 at the usual use. |
+| `AI_MAX_CALLS_PER_STUDENT` | 12 | Calls from one student in a session: one browser, or with sign-in on, one UTORid. The two Ask tasks use 4 to 7: two or three replies, and a check each time the second prompt is revised. |
+| `AI_MAX_TOKENS_PER_STUDENT` | 15,000 | Tokens one student may use in a session, input and output together. A student uses about 6,500 in the two Ask tasks (two replies and three checks), so this is a little over twice that, or about seven checks. 15,000 tokens is about 6 US cents on Claude Sonnet 5.5, so a class of 300 costs at most about 17 US dollars, and about 8 at the usual use. |
 
 A student who reaches either limit gets the illustrated replies; the rest of the class carries on. There is no limit for the class as a whole beyond each student's: the spend limit on the key's workspace in the Anthropic Console is the hard stop.
 
@@ -301,7 +301,7 @@ With the control room on, a session is the one the instructor started, and the c
 
 Prompts longer than 2,000 characters are refused.
 
-Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens in and 190 to 265 out, and a check used about 800 to 1,030 in and 85 to 100 out. At Claude Sonnet 5.5's list price (2 and 10 US dollars per million tokens) each call costs about 0.3 cents. A student makes 3 to 5 calls (two replies, and one to three checks), so about 1.2 cents per student and about 4 US dollars for a class of 300. The app writes one line per call to its log with the token counts, never the prompt. It also adds each call's tokens to the student's record, and the control room shows the total and its cost.
+Measured on 3 December 2026 over 22 real calls: a reply used 125 to 370 tokens in and 190 to 265 out, and a check used about 800 to 1,030 in and 85 to 100 out. Since 10 December 2026 the check is told the student's situation and writes a sentence for each part, so it uses more: over 6 real calls that day, 1,390 to 1,560 tokens in and 330 to 395 out, in 3 to 5 seconds. At Claude Sonnet 5.5's list price (2 and 10 US dollars per million tokens) a reply costs about 0.3 cents and a check about 0.7. A student makes 4 to 7 calls (two or three replies, and two to four checks), so about 2.6 cents per student and about 8 US dollars for a class of 300. These are estimates from a handful of calls, not from a class. The app writes one line per call to its log with the token counts, never the prompt. It also adds each call's tokens to the student's record, and the control room shows the total and its cost.
 
 **Dollars in the control room** come from `lib/pricing.ts`: the list price of each current model, in US dollars per million tokens, as Anthropic published it on 3 November 2026. The model is the one in `AI_MODEL`, so changing the model changes the dollars. What has been spent uses the tokens actually counted in and out. The token limit per student counts input and output together, so its dollars assume a split: this session's own once it has calls, and before that about 78% input and 22% output, as measured on 3 December 2026. For a model not in the table, the control room shows tokens only. Check the table against [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) when changing the model.
 
@@ -370,7 +370,7 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 | `app/api/class/route.ts`, `app/api/progress/route.ts` | Which steps are open, and the student's progress, for the students' pages |
 | `app/api/instructor/` | The dashboard's routes: sign-in, its data, changes to the class, and the download |
 | `firebase.json`, `firestore.rules` | The Firestore rules, which give browsers no access, and the database they apply to |
-| `lib/parts.ts` | The keyword check of the six parts, and which illustration goes with which prompt |
+| `lib/parts.ts` | The keyword guess at the six parts, used without live AI and when a check does not arrive, and which illustration goes with which prompt |
 | `lib/log.ts` | The student's log, and when a screen counts as finished |
 | `lib/state.ts` | What is kept in the student's browser |
 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css` | The page, its shell and the styles |

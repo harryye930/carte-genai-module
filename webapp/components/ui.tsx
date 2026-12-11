@@ -85,7 +85,7 @@ export function ForComparison({ task, title, example, art, children }: {
   return (
     <details className={"compare " + task}>
       <summary>
-        <span className="compare-label"><Art name={("sheet-" + task) as ArtName} height={26} /><span>{(example ? "An example from the lesson, on " : "For comparison, from ")}<Work task={task} fn={false} lower /></span></span>
+        <span className="compare-label"><Art name={("sheet-" + task) as ArtName} height={26} /><span>{(example ? "An example from the earlier lesson, on " : "For comparison, from ")}<Work task={task} fn={false} lower /></span></span>
         <span className="compare-title">{title}</span>
       </summary>
       <div className="compare-body">

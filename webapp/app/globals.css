@@ -220,7 +220,20 @@ button.choice.on:disabled { color: var(--teal); }
 .chip .mark { font-weight: 700; width: 16px; flex: none; }
 .chip.yes { color: var(--teal); font-weight: 700; }
 .chip.no { color: var(--quiet); }
-.chip:hover span:last-child { text-decoration: underline; }
+button.chip:hover span:last-child { text-decoration: underline; }
+/* Before Claude has checked the prompt, the parts are only named: no mark, plain ink. */
+.chip.unmarked { color: var(--ink); }
+.chip.unmarked .mark { display: none; }
+/* Once it has, one part to a line, with what Claude said about it underneath: grey where the part was
+   found, ink where there is something to add. */
+.chips.checked { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* What is still to add stands out as much as what was found: its name in ink, the found ones in teal. */
+.chips.checked .chip.no { color: var(--ink); font-weight: 700; }
+.chip-note { font-size: 0.9em; line-height: 1.4; margin: 1px 0 0 26px; color: var(--grey); }
+.chip-note.no { color: var(--ink); }
+.parts-status { font-weight: 700; }
+/* After the prompt has changed, the last check stays to read, a little paler: it is about an earlier version. */
+.parts.edited .chips { opacity: 0.72; }
 /* A part, and beside it a question mark that reminds you what the part is for. The reminder is a small
    note that opens under the part, over whatever is below: white, with the thin edge of a field, no shadow. */
 .chip-row { position: relative; display: flex; align-items: baseline; gap: 8px; }

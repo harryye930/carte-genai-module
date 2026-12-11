@@ -27,7 +27,7 @@ export function defaultSettings(): ClassSettings {
     open: ["start"],
     ai: true,
     perStudent: Number(process.env.AI_MAX_CALLS_PER_STUDENT || 12),
-    // About 3,000 tokens is what a student uses in the two Ask tasks; this allows five times that.
+    // About 6,500 tokens is what a student uses in the two Ask tasks (two replies, three checks); this allows a little over twice that.
     tokensPerStudent: Number(process.env.AI_MAX_TOKENS_PER_STUDENT || 15_000),
   };
 }

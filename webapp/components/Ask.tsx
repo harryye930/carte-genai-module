@@ -13,11 +13,12 @@ import Markdown from "react-markdown";
 import { isWholeFunction, partsFor, replyKind, type ReplyKind } from "@/lib/parts";
 import { has, type PartId, type Parts, type StoredCheck, type StoredReply } from "@/lib/state";
 import { PenLoop, PenNote, PenSide, PenUnder } from "./pen";
-import { Art, Card, CodeLines, CopyButton, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice, type ArtName, type Task } from "./ui";
+import { Art, Card, CodeLines, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice, type ArtName, type Task } from "./ui";
 
 type SentKey = "sent1" | "sent2";
 const PARTS = S.ask.parts as { id: PartId; name: string; recap: string; example: string }[];
 const L = S.ask.live;
+const K = L.check;
 const BAR_WIDTHS = [92, 78, 85, 60, 88, 70, 81, 45];
 
 /* ---------- talking to the server ---------- */
@@ -46,7 +47,7 @@ async function fetchReply(prompt: string, id: string, onText: (text: string) => 
   throw new Error("unavailable");
 }
 
-async function fetchCheck(prompt: string, id: string): Promise<{ parts: Parts; tip: string }> {
+async function fetchCheck(prompt: string, id: string): Promise<{ parts: Parts; notes: Partial<Record<PartId, string>> }> {
   const response = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, id }) });
   if (!response.ok) throw new Error("unavailable");
   return response.json();
@@ -76,25 +77,38 @@ function useLiveReply(sentKey: SentKey, storeKey: "reply1" | "reply2") {
   return { state: "writing" as const, text: partial || "" };
 }
 
-/* Claude's check of the six parts in the next assignment's prompt, when the student asks for it. */
+/* The checking phase on the next assignment. With live AI, Claude reads the prompt for the six parts when the
+   student presses Check, never on a keystroke, and says something about each. The latest check is kept even
+   after the prompt changes, so its advice stays on screen while the student acts on it; `current` says
+   whether it is for the text now in the box. If a check does not arrive, the six parts fall back to the
+   guess from keywords (`keywords`), as they are when there is no live AI at all. */
 function useLiveCheck() {
   const { a, set, live, id } = usePractice();
   const prompt = (a.prompt2 || "").trim();
   const stored: StoredCheck | undefined = a.check2;
-  const settled = Boolean(stored && stored.forPrompt === prompt);
+  const forThis = Boolean(stored && stored.forPrompt === prompt);
   const [waitingFor, setWaitingFor] = useState<string | null>(null);
   const started = useRef<string | null>(null);
 
   const run = () => {
-    if (!live || !prompt || settled || started.current === prompt) return;
+    if (!live || !prompt || forThis || started.current === prompt) return;
     started.current = prompt;
     setWaitingFor(prompt);
     fetchCheck(prompt, id)
-      .then((check) => set({ check2: { ...check, forPrompt: prompt } }), () => set({ check2: { forPrompt: prompt, failed: true } }))
+      .then((check) => set({ check2: { ...check, forPrompt: prompt }, over2: {} }), () => set({ check2: { forPrompt: prompt, failed: true } }))
       .finally(() => setWaitingFor(null));
   };
 
-  return { run, waiting: waitingFor === prompt && !settled, checked: settled && stored!.parts ? stored! : null, canAsk: live && Boolean(prompt) && !settled };
+  const keywords = !live || Boolean(stored && stored.failed);
+  return {
+    run,
+    keywords,
+    waiting: waitingFor !== null,
+    last: !keywords && stored && stored.parts ? stored : null,
+    current: !keywords && forThis && Boolean(stored && stored.parts),
+    failed: live && Boolean(stored && stored.failed),
+    canAsk: live && Boolean(prompt) && !forThis && waitingFor === null,
+  };
 }
 
 /* ---------- pieces ---------- */
@@ -267,14 +281,20 @@ function Reply({ sentKey, storeKey, task }: { sentKey: SentKey; storeKey: "reply
   );
 }
 
-/* The six parts of the next assignment's prompt, each marked found or not. A student can click one to correct it.
-   Beside each is a question mark: a reminder of what the part is for and why the AI needs it, for a student
+/* The six parts of the next assignment's prompt.
+   - Once Claude has checked the prompt (`check`): each part is marked found or not, with what Claude said about
+     it underneath: what in the prompt does the job, or what is missing and a sentence to add. A part is
+     not a button here: the check is the judge.
+   - Before the first check (no `check`, not `keywords`): the six names, unmarked.
+   - From keywords (`keywords`: no live AI, or the check did not arrive): each part is marked by a guess,
+     which a student can click to correct.
+   Beside each part is a question mark: a reminder of what the part is for and why the AI needs it, for a student
    who has forgotten since the lesson. It is a control of its own, so pressing it never ticks the part. It
    shows on hover and on keyboard focus, and a click or a tap keeps it open until the next click or tap
    anywhere else; Escape puts it away. What it says is never a sentence to copy (see `recap` in scenario.js). */
-function Chips() {
+function Chips({ check, keywords }: { check: StoredCheck | null; keywords: boolean }) {
   const { a, set } = usePractice();
-  const found = partsFor(a, "prompt2");
+  const guessed = partsFor(a, "prompt2");
   const [open, setOpen] = useState<PartId | null>(null);
   const [hushed, setHushed] = useState<PartId | null>(null);
   useEffect(() => {
@@ -286,31 +306,40 @@ function Chips() {
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
   return (
-    <div className="chips">
-      {PARTS.map((part) => (
-        <div key={part.id} data-recap={part.id} className={"chip-row" + (open === part.id ? " open" : "") + (hushed === part.id ? " hushed" : "")}>
-          <button type="button" className={"chip " + (found[part.id] ? "yes" : "no")} aria-pressed={found[part.id]} title="Click if we got this wrong"
-            onClick={() => set({ over2: { ...(a.over2 || {}), [part.id]: !found[part.id] } })}>
-            <span className="mark">{found[part.id] ? "✓" : "–"}</span><span>{part.name}</span>
-          </button>
-          <button type="button" className="recap-button" aria-label={"What is this part: " + part.name + "?"} aria-expanded={open === part.id} aria-describedby={"recap-" + part.id}
-            onClick={() => { setHushed(null); setOpen(open === part.id ? null : part.id); }}
-            onBlur={() => { setOpen(null); setHushed(null); }}
-            onKeyDown={(event) => { if (event.key === "Escape") { setOpen(null); setHushed(part.id); } }}>?</button>
-          <span id={"recap-" + part.id} role="tooltip" className="recap">{part.recap}</span>
-        </div>
-      ))}
+    <div className={"chips" + (check ? " checked" : "")}>
+      {PARTS.map((part) => {
+        const found = keywords ? guessed[part.id] : check ? Boolean(check.parts && check.parts[part.id]) : null;
+        const name = <><span className="mark">{found === null ? "" : found ? "✓" : "–"}</span><span>{part.name}</span></>;
+        const look = "chip " + (found === null ? "unmarked" : found ? "yes" : "no");
+        const note = check && check.notes ? check.notes[part.id] : null;
+        return (
+          <div key={part.id} className="chip-item">
+            <div data-recap={part.id} className={"chip-row" + (open === part.id ? " open" : "") + (hushed === part.id ? " hushed" : "")}>
+              {keywords ? (
+                <button type="button" className={look} aria-pressed={Boolean(found)} title="Click if we got this wrong"
+                  onClick={() => set({ over2: { ...(a.over2 || {}), [part.id]: !found } })}>{name}</button>
+              ) : <span className={look}>{name}{found === null ? null : <span className="sr-only">{found ? ", found" : ", not found"}</span>}</span>}
+              <button type="button" className="recap-button" aria-label={"What is this part: " + part.name + "?"} aria-expanded={open === part.id} aria-describedby={"recap-" + part.id}
+                onClick={() => { setHushed(null); setOpen(open === part.id ? null : part.id); }}
+                onBlur={() => { setOpen(null); setHushed(null); }}
+                onKeyDown={(event) => { if (event.key === "Escape") { setOpen(null); setHushed(part.id); } }}>?</button>
+              <span id={"recap-" + part.id} role="tooltip" className="recap">{part.recap}</span>
+            </div>
+            {note ? <p className={"chip-note " + (found ? "yes" : "no")}>{note}</p> : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-/* Send, or send again once the prompt has changed. */
-function SendButton({ promptKey, sentKey }: { promptKey: "prompt1" | "prompt2"; sentKey: SentKey }) {
+/* Send, or send again once the prompt has changed. `locked`: the prompt has to be checked first. */
+function SendButton({ promptKey, sentKey, locked }: { promptKey: "prompt1" | "prompt2"; sentKey: SentKey; locked?: boolean }) {
   const { a, set } = usePractice();
   const text = (a[promptKey] || "").trim();
   const sent = a[sentKey];
   return (
-    <button type="button" className="primary" disabled={!text || text === sent} onClick={() => set({ [sentKey]: text })}>
+    <button type="button" className={locked ? undefined : "primary"} disabled={locked || !text || text === sent} onClick={() => set({ [sentKey]: text })}>
       {sent ? (text === sent ? "Sent" : "Send again") : "Send"}
     </button>
   );
@@ -350,8 +379,18 @@ export function AskBefore() {
 export function AskAfter() {
   const { a, set, live } = usePractice();
   const check = useLiveCheck();
-  const found = partsFor(a, "prompt2");
+  /* How many parts are found: by Claude's latest check, or by keywords when that is all there is. */
+  const found = check.last && check.last.parts ? check.last.parts : partsFor(a, "prompt2");
   const count = PARTS.filter((part) => found[part.id]).length;
+  /* With live AI the prompt in the box has to be checked before it is sent, whatever the check finds. */
+  const unchecked = !check.keywords && !check.current;
+  const edited = Boolean(check.last) && !check.current;
+  const status = check.keywords ? S.ask.keywords.replace("{n}", String(count))
+    : check.waiting ? K.checking
+    : !check.last ? K.intro
+    : edited ? K.found.replace("{n}", String(count)) + " " + K.stale
+    : count === PARTS.length ? K.all
+    : K.found.replace("{n}", String(count)) + " " + K.some;
   const tutoring = replyKind(partsFor(a, "sent2")) === "tutorPlain";
   /* The nudge to send again: with live AI, when the reply handed over a whole function; otherwise when
      the illustration is not the tutor's. */
@@ -369,21 +408,22 @@ export function AskAfter() {
       </Mine>
       <Turn>
         <Field name="prompt2" label="Write the prompt you would send. Ask for help that teaches you, and give it what you have." rows={8} placeholder="Start with where you are stuck. Copy in the assignment and your code." onChange={() => set({ over2: {} })} />
-        <Card>
-          <p className="small muted">{count + " of " + PARTS.length + " parts found. Click one if we got it wrong."}</p>
-          <Chips />
-          {check.checked && check.checked.tip ? <p>{check.checked.tip}</p> : null}
-          {check.waiting ? <p className="muted small">{L.checking}</p> : null}
-          {/* Live: Claude reads the prompt when the student asks it to, not on every keystroke. */}
-          {check.canAsk && !check.waiting ? <button type="button" onClick={check.run}>{L.checkButton}</button> : null}
+        <Card className={"parts" + (edited ? " edited" : "")}>
+          {check.failed ? <p className="small muted">{K.failed}</p> : null}
+          <p className={check.last && !check.waiting ? "parts-status" : "small muted"} aria-live="polite">{status}</p>
+          <Chips check={check.last} keywords={check.keywords} />
         </Card>
         {/* The lesson's example is about your current assignment, so it is marked as an example from it, not as the next assignment. */}
         <ForComparison task="current" example title={S.ask.remind}>
           {PARTS.map((part) => <p key={part.id}><strong>{part.name + ": "}</strong>{part.example}</p>)}
         </ForComparison>
+        {/* Check, then Send: the next thing to press is the teal one. */}
         <div className="row">
-          <SendButton promptKey="prompt2" sentKey="sent2" />
-          <CopyButton className="quiet" label="Copy my prompt" text={() => a.prompt2 || ""} />
+          {check.keywords && !check.failed ? null : (
+            <button type="button" className={unchecked ? "primary" : undefined} disabled={!check.canAsk} onClick={check.run}>{check.waiting ? "Checking…" : check.last || check.failed ? K.again : K.button}</button>
+          )}
+          <SendButton promptKey="prompt2" sentKey="sent2" locked={unchecked} />
+          {unchecked && !check.waiting && has(a, "prompt2") && !edited ? <span className="small muted">{K.first}</span> : null}
         </div>
       </Turn>
       {has(a, "sent2") ? (

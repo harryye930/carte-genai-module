@@ -4,7 +4,7 @@ import SCENARIO from "@/scenario";
 import { SCREENS, SECTIONS, type ScreenKey } from "./flow";
 import { ready } from "./log";
 import { detect, partsFor } from "./parts";
-import { has, type PartId, type StoredReply } from "./state";
+import { has, type Answers, type PartId, type StoredReply } from "./state";
 import type { StudentRecord } from "./store";
 
 /* A student counts as here if the page has checked in within this long. It checks in every minute. */
@@ -62,6 +62,14 @@ function replyKind(reply: StoredReply | undefined): string | null {
 }
 const REPLY_KINDS = ["Handed over the whole code", "Asked them a question", "Explained", "No live reply: shown an illustration"];
 
+/* What Claude's check said was missing from the prompt a student sent, if it was that prompt it checked. */
+function checkLine(a: Answers): { label: string; text: string }[] {
+  const check = a.check2;
+  if (!check || !check.parts || check.forPrompt !== (a.sent2 || "").trim()) return [];
+  const missing = PARTS.filter((part) => !check.parts![part.id]);
+  return [{ label: "Check", text: missing.length ? missing.map((part) => part.name + ": " + (check.notes?.[part.id] || "not found")).join("\n") : "All six parts found." }];
+}
+
 /* For each of the six parts, how many prompts have it. */
 function partsChart(title: string, prompts: Record<PartId, boolean>[]): Chart {
   return { title, total: prompts.length, bars: PARTS.map((part) => ({ label: part.name, count: prompts.filter((found) => found[part.id]).length })) };
@@ -93,7 +101,7 @@ function chartsFor(key: ScreenKey, students: StudentRecord[]): { charts: Chart[]
         ],
         entries: sent.map(({ record, a }) => ({
           who: who(record),
-          lines: [{ label: "Prompt", text: a.sent2 || "" }, { label: "Reply", text: a.reply2?.text || "(illustration)" }, ...(a.check2?.tip ? [{ label: "Check", text: a.check2.tip }] : [])],
+          lines: [{ label: "Prompt", text: a.sent2 || "" }, { label: "Reply", text: a.reply2?.text || "(illustration)" }, ...checkLine(a)],
         })),
       };
     }

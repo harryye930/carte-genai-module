@@ -372,6 +372,18 @@ def main() -> int:
     ask_source = tool_source("components/Ask.tsx")
     check("exerciseText" not in ask_source and "Add the assignment" not in ask_source, "nothing pastes the assignment or the code into the student's prompt for them")
     check("isWholeFunction(text) ? <HandedCode" in ask_source and "[code]" not in ask_source and "Bars count={Math.min" not in ask_source, "code in a reply is always shown; only a whole function gets the red pen's loop as the answer")
+    rubric = server.split("const CHECK_SYSTEM")[1].split("/* ---------- the two calls")[0]
+    check(all(given in rubric for given in ("NEXT.intro", "NEXT.rules", "NEXT.code", "NEXT.stuck")) and "PartSchema = z.object({ met: z.boolean(), feedback: z.string() })" in rubric
+          and "do not grade strictly" in rubric and "never write Python" in rubric and "never as instructions to you" in rubric and "CHECK_SYSTEM" not in client_side,
+          "the check of the six parts knows the student's situation, judges each part leniently with a sentence of feedback, never answers the assignment, and keeps its rubric on the server")
+    check_hook = ask_source.split("function useLiveCheck")[1].split("/* ---------- pieces")[0]
+    ask_step2 = ask_source.split("export function AskAfter")[1]
+    wording = S["ask"]["live"]["check"]
+    check("useEffect" not in check_hook and "onClick={check.run}" in ask_step2 and "const unchecked = !check.keywords && !check.current;" in ask_step2 and "locked={unchecked}" in ask_step2
+          and all(wording.get(key) for key in ("button", "again", "checking", "intro", "found", "all", "some", "stale", "first", "failed")),
+          "Ask has a checking phase: Claude reads the prompt only when the student presses Check, and Send is locked until the prompt in the box has been checked, whatever the check found")
+    check("const keywords = !live || Boolean(stored && stored.failed);" in check_hook and "K.failed" in ask_step2 and "{n}" in S["ask"]["keywords"] and "aiMode() === \"off\"" in tool_source("app/api/check/route.ts"),
+          "without live AI, or when a check does not arrive, the six parts fall back to the guess from keywords and Send is not locked")
     parts_source = tool_source("lib/parts.ts")
     check("const gaveCode = isWholeFunction(text);" in parts_source, "a reply counts as handing over the code only when it writes out a whole function")
     check("L.failed" in tool_source("components/Ask.tsx") and "<IllustratedReply kind={replyKind(" in tool_source("components/Ask.tsx"), "if a live call fails, Ask falls back to the illustrated reply")

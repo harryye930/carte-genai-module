@@ -42,7 +42,8 @@ export type CallRecord = {
   prompt: string;
   reply?: string;
   parts?: Parts;
-  tip?: string;
+  notes?: Partial<Record<keyof Parts, string>>; // what the check said about each part
+  tip?: string; // the one-line tip of checks made before each part had its own note
   gaveCode?: boolean;
   asked?: boolean;
   outcome: string; // "ok", or the failure code

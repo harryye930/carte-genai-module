@@ -6,7 +6,8 @@ export type Parts = Record<PartId, boolean>;
 
 /* A live reply from Claude, kept so that Back and Next do not ask again for the same prompt. */
 export type StoredReply = { forPrompt: string; text?: string; gaveCode?: boolean; asked?: boolean; failed?: boolean };
-export type StoredCheck = { forPrompt: string; parts?: Parts; tip?: string; failed?: boolean };
+/* Claude's check of the six parts: which it found, and what it said about each (`notes`). */
+export type StoredCheck = { forPrompt: string; parts?: Parts; notes?: Partial<Record<PartId, string>>; failed?: boolean };
 
 export type Answers = {
   // Ask. prompt1 is for your current assignment, prompt2 for the next assignment. sent1 and sent2 are the
