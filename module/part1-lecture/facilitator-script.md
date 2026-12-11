@@ -25,7 +25,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 - **The three habits are things students already do.** They think critically every day; with a coding agent it is easy to choose not to. Slide 5 says so, and the rest of the lecture is built on it: each habit is a moment that comes up when you use AI, and a question to ask yourself when it does. Do not talk as if students cannot think critically, and do not tell them to "be more critical": name the moment and ask the question. Some slides carry a line headed "Why it is taught this way", with the research behind the slide's design. It is for you, not to read out; the sources are in the answer sheet, and the whole argument is in the session plan under "What the research says, and what the session does".
 - **Two settings, kept apart.** The job (a ticket, an agent, a manager) is the opening, slides 2 to 4, the far end of the timeline on slide 6, and the closing question on slide 40. Slide 5 is about students' own lives outside their courses. Slide 7 changes over, and everything students practise after it is set in their own coursework: an assignment, handing it in, a TA. Do not bring tickets or the manager back in between.
-- **The ending is the long view.** Slides 35 to 40 close the session: the two students from Own, followed from this week to their first job, then the opening question again. They take about 5 minutes (each timeline slide is short) and sit outside the 41: in the 90-minute session they come after the game, and in the 50-minute session straight after slide 34. The timeline is a story that makes an argument, not a finding. Only its midterm row has a study behind it.
+- **The ending is the long view.** Slides 35 to 40 close the session: the two students from Own, followed from this week to their first job, then the opening question again. They take about 5 minutes (each timeline slide is short) and sit outside the 41: in the 90-minute session they come after the tutorial, and in the 50-minute session straight after slide 34. The timeline is a story that makes an argument, not a finding. Only its midterm row has a study behind it.
 - **Each habit has two tasks, one before its lesson and one after.** The task before uses their current assignment (quiz_average): students show how they work now, on work they know. The task after uses their next assignment (letter_grade): new work, where they use what they were just taught, as they will have to when nobody sets the pace. The slides say which piece of work each task uses. In the tool, every screen opens by naming the piece of work it is on, and each has its own colour: blue for the current assignment, green for the next.
 - **The tasks before a lesson are private.** Do not ask for hands or volunteers on what students typed, chose or wrote in them, and do not ask them to show their screens. They meet the problem on their own, without having to look good in front of the room; the slides that follow show them what happened. Hands and volunteers come after the lesson.
 - **The practice tool is supplementary.** It holds only the six required tasks. Slides labelled Activity take 17 of the 41 minutes, including the talk around each one. Questions, discussion and the opening and closing reflections happen in the room, not on the laptop.
@@ -149,7 +149,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 ### Slide 7. Back to this term
 
-**About 20 seconds, inside the minute of the slide before**
+**Brief, inside the minute of the slide before**
 
 - **On the slide:** Where the lecture leaves the job and moves to the students' own coursework.
 - **Clicks:** 1. so that is where you practise. 2. for the rest of today.
@@ -431,7 +431,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 **0:39, 1 min**. On the current assignment (blue)
 
 - **On the slide:** The three lines, each with an example: What the AI did (and what I asked it) / What I changed or checked (and how) / One decision I made (and why)
-- **Clicks:** 1. what I used AI for. 2. what I changed or checked. 3. one decision I made.
+- **Clicks:** 1. what the AI did. 2. what I changed or checked. 3. one decision I made.
 - **Say:** "Three lines are a way to look at what you built on what the AI gave you, while you can still do something about it, and to be able to explain it later. B's would read like this."
 - **Say:** "The first says what the AI did for you and what you asked it. The name of the tool on its own tells a reader almost nothing."
 - **Say:** "The second says what you changed or checked, and how: by hand, by asking the AI again, or by testing. Those count differently, so 'I reviewed it' is not enough."
@@ -485,7 +485,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 ### Slide 35. This week: same mark, and A finishes first
 
-**In the close, about 45 seconds**
+**In the close, under a minute**
 
 - **On the slide:** The two students from Own as drawings, what each does on their current assignment, and a timeline with its first stop filled in.
 - **Clicks:** 1. Student A. 2. Student B. 3. the timeline.
@@ -499,7 +499,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 ### Slide 36. The midterm, on paper
 
-**In the close, about 30 seconds**
+**In the close, under a minute**
 
 - **On the slide:** The two students at the midterm, and the timeline at its second stop: B's line has started to climb.
 - **Clicks:** 1. Student A. 2. Student B. 3. the timeline.
@@ -510,7 +510,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 ### Slide 37. The second-year project
 
-**In the close, about 30 seconds**
+**In the close, under a minute**
 
 - **On the slide:** The two students at the project demo, and the timeline at its third stop.
 - **Clicks:** 1. Student A. 2. Student B. 3. the timeline.
@@ -520,7 +520,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 ### Slide 38. The internship interview
 
-**In the close, about 30 seconds**
+**In the close, under a minute**
 
 - **On the slide:** The two students in an interview, and the timeline at its fourth stop. One stop is left: the first job.
 - **Clicks:** 1. Student A. 2. Student B. 3. the timeline.
@@ -529,7 +529,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 ### Slide 39. What made the difference
 
-**In the close, about 45 seconds**
+**In the close, under a minute**
 
 - **On the slide:** Both used AI. What each asked it for, one click each. Then the whole timeline, as far as the first job.
 - **Clicks:** 1. what A asked it for. 2. what B asked it for. 3. the whole timeline.
@@ -545,7 +545,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 - **On the slide:** The opening question again, from the same manager: the lecture returns to the job. A yellow box with what to write.
 - **Clicks:** 1. what to write.
 - **Students:** Reread the answer they wrote at the start and write a new one underneath. Then write one line for their next assignment: "When …, I will …". On paper, not on the laptop.
-- **Say:** "Back to the job from the start." This slide closes the whole session, straight after the two students. In the 90-minute session that is after the game, at about 1:21.
+- **Say:** "Back to the job from the start." This slide closes the whole session, straight after the two students. In the 90-minute session that is after the tutorial, at about 1:22.
 - **Say:** For the second step: "Start it with one of the three moments: when I ask AI for help, when its code comes back, or when I hand it in. Then say the one thing you will do."
 - **Say:** After it, the programme runs its own survey from its own link (5 minutes).
 - **Ask the room:** Read your first answer. What would you add now?
@@ -582,7 +582,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 ## Before this is shared
 
 1. **The live AI in Ask has been run with a real key by one person, not by a class.** Check the key's rate limit against the size of the class before relying on it. The illustrated replies it falls back to were written by hand and are labelled as illustrations.
-2. **Two spoken evidence lines cite work that is not yet published:** the 431-student prompting study and "a study from our group" on predicting first. The task and code are original and come from neither.
+2. **Three spoken evidence lines come from our group's ongoing research:** on prompting, on predicting before the code is shown, and on what a disclosure should contain. The tasks and code are original and come from none of them.
 3. **No source is printed on a slide for now.** The sources for every figure are in the answer sheet, under "Numbers used".
 4. **Students in the host courses may have done a prompting lab already.** If so, Ask works as a refresher.
 5. **Nothing here has been piloted with students.** The timings are estimates.

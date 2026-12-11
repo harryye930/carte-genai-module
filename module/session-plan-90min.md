@@ -1,19 +1,19 @@
 # Session plan, 90 minutes: If an Agent Can Write Your Code, What Is Left for You to Learn?
 
-Draft 4, 9 December 2026.
+Draft 5, 11 December 2026.
 
-> **Status.** The first half is a slide deck with speaker notes (`part1-lecture/slides/lecture.pptx`) and a matching script (`part1-lecture/facilitator-script.md`). Students do six short required tasks in the practice tool in `../webapp/`, two for each habit; everything else happens in the room. The tasks and code are original; the three studies supply the ideas and the evidence. This file is the overview. The game's wording and numbers in the second half are still placeholders.
+> **Status.** The first half is a slide deck with speaker notes (`part1-lecture/slides/lecture.pptx`) and a matching script (`part1-lecture/facilitator-script.md`). Students do six short required tasks in the practice tool in `../webapp/`, two for each habit; everything else happens in the room. The tasks and code are original; the three studies supply the ideas and the evidence. The second half is a tutorial with its own handout and notes in `part2-tutorial/`. This file is the overview.
 
 ## The session in one paragraph
 
-Students picture their first developer job, where an agent writes the code faster and better than they can, and try to say what they add. The answer is three things they already do every day outside their courses and often choose not to do with a coding agent. The lecture then leaves the job and comes back to this term. The rest of the first half teaches three moves that answer the question, practised on an assignment of the kind students do every week, one for each moment in AI-assisted coursework: when you ask for help, when the code comes back, and when you hand it in. For each move students first try it their usual way on the current assignment, privately, and see what that produced; the move is named; then they use it on their next assignment. In the second half, groups steer a student character through four years of university. Each year puts one of the moves under pressure, and the last year is the job from the opening.
+Students picture their first developer job, where an agent writes the code faster and better than they can, and try to say what they add. The answer is three things they already do every day outside their courses and often choose not to do with a coding agent. The lecture then leaves the job and comes back to this term. The rest of the first half teaches three moves that answer the question, practised on an assignment of the kind students do every week, one for each moment in AI-assisted coursework: when you ask for help, when the code comes back, and when you hand it in. For each move students first try it their usual way on the current assignment, privately, and see what that produced; the move is named; then they use it on their next assignment. In the second half, a tutorial, pairs design something open-ended and build it with AI, with nobody setting the pace. They record at least one of each moment as it comes up, and end with a one-paragraph reflection. The session closes by following two students from this week to their first job, and the opening question again.
 
 ## Two settings, kept apart
 
 | Setting | Where it is used | What it is for |
 |---|---|---|
-| The job: a ticket, an agent, a manager | The opening (slides 2 to 4, and the far end of the timeline on slide 6), the last row of the two-students timeline and the closing question (slide 40), Year 4 of the game | The reality check. The agent already codes faster and better than a new graduate, so what does the graduate add? |
-| This term: an assignment, handing it in, a TA | Slide 7 onwards, the practice tool, Years 1 to 3 of the game | Everything students practise. It is the work they will do again next week. |
+| The job: a ticket, an agent, a manager | The opening (slides 2 to 4, and the far end of the timeline on slide 6), the last row of the two-students timeline and the closing question (slide 40) | The reality check. The agent already codes faster and better than a new graduate, so what does the graduate add? |
+| This term: an assignment, handing it in, a TA | Slide 7 onwards, the practice tool, the tutorial | Everything students practise. It is the work they will do again next week. |
 
 Slide 7, "Back to this term", is where the lecture changes over. Two slides lead into it. Slide 5, "You already do all three", is about neither the job nor the course: it is students' own lives, where they already ask for a hint and not the solution, check before they pay, and read what has their name on it. Slide 6 is the timeline from the ending, bare, with the job from the story at its far end and "You are here" at this week. Nobody starts doing these three on their first day at work; they become habits on the way, every time you use AI on your coursework. Nothing students practise mentions tickets or merging.
 
@@ -23,23 +23,23 @@ Slide 7, "Back to this term", is where the lecture changes over. Two slides lead
 |---|---|---|---|
 | When you ask AI for help | Do I want the answer, or to understand it? | Expect that a direct ask gets the answer, and ask for something else: say where you are stuck, ask for help that builds what you know, tell the AI who it is, who you are, and what it must not give you | Ask |
 | When AI's code comes back | What should this code do? | Before you see the code, say what a correct version should do; then read the code against it and decide what to do with it | Review |
-| When you hand it in | What part of this is mine? | Three lines: what I used AI for, what I changed or checked, one decision I made | Own |
+| When you hand it in | What part of this is mine? | Three lines: what the AI did and what I asked it, what I changed or checked and how, one decision I made and why | Own |
 
 Slide 4 of the deck gives what the job still needs a person for, with these three questions, as the answer to the manager; slide 5 shows students that they already do all three elsewhere; the section slides for Ask, Review and Own give the moments, and slide 34 gives all three moments again. This table is the reference for the whole session.
 
 ## Timing at a glance
 
-| First 45: guided, whole class | min | Second 45: the game, groups of 3 or 4 | min |
+| First 45: guided, whole class | min | Second 45: the tutorial, in pairs, and the close | min |
 |---|---|---|---|
-| Programme survey | 4 | Brief; form groups | 3 |
-| Hook: the job, what you already do, then back to this term | 7 | Year 1 (Ask) | 8 |
-| Ask | 13 | Year 2 (Review) | 9 |
-| Review | 12 | Year 3 (Own) | 6 |
-| Own | 8 | Year 4 (the job) and endings | 5 |
-| Bridge | 1 | Debrief, the hook question again, one commitment | 9 |
+| Programme survey | 4 | Brief; pairs | 3 |
+| Hook: the job, what you already do, then back to this term | 7 | Design the policy, no AI yet | 5 |
+| Ask | 13 | Build with AI, and record one of each moment | 19 |
+| Review | 12 | Reflection, one paragraph | 5 |
+| Own | 8 | Two read out | 2 |
+| Bridge | 1 | The two students, the opening question again, one commitment | 6 |
 | | | Programme survey | 5 |
 
-Survey time is 9 minutes in total (the programme asks for 7 to 10). The survey is run and collected by the programme, separately from everything in this module.
+All times in this plan are rough: if a part runs long, borrow from the next one, and keep the survey time. Survey time is 9 minutes in total (the programme asks for 7 to 10). The survey is run and collected by the programme, separately from everything in this module.
 
 ---
 
@@ -77,30 +77,30 @@ If the session breaks, break at 0:45.
 
 ---
 
-## Second half: the game (0:45 to 1:30)
+## Second half: the tutorial (0:45 to 1:19)
 
-Each group steers one character from first year to the job. The full design is not in this repository yet. What the facilitator needs to know:
+The handout is `part2-tutorial/handout.md`, one per student, and the step-by-step notes are `part2-tutorial/facilitator-notes.md`. In pairs, students design something open-ended and build it with AI. The sample scenario is a late policy for the gradebook from the lecture: `late_score(score, hours_late)` is fixed, and the policy is theirs to decide and write down before they open the AI.
 
-- **Every year has one decision and one skill moment.** The decision is a trade-off with no free option. The skill moment is the group doing one of the three moves for real.
-- **The shortcut pays now and costs later.** A group that skips the move meets it again later at a higher price. No single choice ends the game.
-- **Chapter gates.** Each year ends on a waiting screen. The facilitator shows a word on the projector to open the next year, after a one-minute debrief. Groups that finish early get a question to argue about while they wait.
+- **Nobody sets the pace.** In the lecture each habit was named and practised on cue. Here students have to notice the moments themselves, which is the part a lecture cannot practise.
+- **A record of at least one of each.** As each moment comes up, the pair writes it down on the handout: what they asked and what they wanted back; what they decided the code should give before reading it, what they found and what they did; and the three lines.
+- **A reflection to end on.** One paragraph, alone: which parts of the work they could explain without the AI, where the AI chose something they had not, and which moment was easiest to let go by.
+- **The AI is Microsoft Copilot Chat,** signed in with students' U of T accounts. Without it, pairs work without AI and record where they would have used it.
 
-| Clock | min | Year | The situation | Skill moment | Gate debrief (1 min, inside the time) |
-|---|---|---|---|---|---|
-| 0:45 | 3 | | Brief: one device per group, how gates work | | |
-| 0:48 | 8 | 1 | Assignment due at midnight, stuck; a paper midterm follows | Ask: write the tutoring prompt | "Who took the answer? What did the midterm cost you?" |
-| 0:56 | 9 | 2 | Group project; a teammate's agent-written change, tests green, demo tomorrow | Review: predict, then find it | "Who merged it? What should it have done?" |
-| 1:05 | 6 | 3 | A TA asks about your part of the project | Own: write the statement, swap with the next group | "Could the other group tell what you checked?" |
-| 1:11 | 5 | 4 | The job. The manager asks the opening question | None; the ending reads off the four years | Groups read their ending |
+| Clock | min | What happens |
+|---|---|---|
+| 0:45 | 3 | Brief: pairs, the handout, the task read aloud. Write the policy before opening the AI. |
+| 0:48 | 5 | Design: each pair writes its policy in two or three sentences. No AI. |
+| 0:53 | 19 | Build with AI, and fill in the record. Two reminders to the whole room along the way: Ask, then Review. |
+| 1:12 | 5 | Reflection: one paragraph, alone. |
+| 1:17 | 2 | Two volunteers read their paragraph. |
 
-### 1:16 Debrief and close (9 min)
+### 1:19 The close (6 min)
 
 | min | What happens |
 |---|---|
-| 2 | Hands: whose character ended where? One group says the decision they would change. Point out a group that fell behind and recovered. |
 | 3 | The two students, slides 35 to 39: hand-drawn figures on a timeline that gains one stop per slide. This week they get the same mark and A finishes first. Then the midterm on paper, the second-year project, the internship interview. Before each click the room guesses what happens next. Both used AI every week, and A could do everything B did; what differed is what they asked it for. |
-| 2 | Slide 40: the opening question again. Each student rereads the answer they wrote at 0:05 and writes a new one underneath, on paper. |
-| 2 | Each student writes one line for their next assignment: "When …, I will …", starting from one of the three moments. Two volunteers read theirs. Remind students to keep their log and their prompt. |
+| 1 | Slide 40: the opening question again. Each student rereads the answer they wrote at 0:05 and writes a new one underneath, on paper. |
+| 2 | Each student writes one line for their next assignment: "When …, I will …", starting from one of the three moments. Two volunteers read theirs. Remind students to keep their log and their tutorial sheet. |
 
 ### 1:25 Programme survey (5 min)
 
@@ -111,27 +111,26 @@ The programme's survey again, shown by the facilitator. Protect this time; cut f
 ## If the room is behind
 
 - First half: skip the first Own task (the usual note) and open Own on the two students (saves a minute). Skip slide 6 (the timeline) and say its last sentence on "Back to this term" (saves most of a minute). Do not cut slide 5, and do not cut a task that comes after a lesson.
-- Game: open the next gate on the clock, not when every group is done. A group that has not finished a year carries on from its current state.
-- Game: skip the swap in Year 3 (saves 2).
+- Tutorial: cut the two read-outs at 1:17 (saves 2). Shorten the build, never the reflection: a record with one of each and a paragraph is the point, a finished function is not.
 
-## If a group is ahead
+## If a pair is ahead
 
-The waiting screen at each gate carries a question to argue about, for example: "Was there a choice this year where using the agent was the right call?"
+Ask them to change one rule of their policy and see whether their tests notice.
 
 ## The 50-minute version, in outline
 
-The 50-minute lecture is the first half plus the ending, with the game left out. The ending needs about 5 minutes, so the first half has to give up 4:
+The 50-minute lecture is the first half plus the ending, with the tutorial left out. The ending needs about 5 minutes, so the first half has to give up 4:
 
 | Clock | What | Change from the 90-minute first half |
 |---|---|---|
 | 0:00 | Programme survey | None |
 | 0:04 | Hook, Ask, Review, Own | Four cuts of a minute each: on the opening question, students write and two read out, with no pair talk; skip slide 6 (the timeline) and say its last sentence on "Back to this term"; make the point of "All three came from the agent" in one sentence on the slide before it and skip it; skip the first Own task and open Own on the two students. Own ends at 0:40. |
-| 0:40 | Bridge, slide 34 | One minute, as in the 90-minute session, with no hand-over to a game. |
+| 0:40 | Bridge, slide 34 | One minute, as in the 90-minute session, with no hand-over to the tutorial. |
 | 0:41 | The two students, slides 35 to 39 | Three minutes. Take one guess per stop, not two. |
 | 0:44 | Closing question, slide 40 | One minute: answer it again and write the "When …, I will …" line. No volunteers. |
 | 0:45 | Programme survey | None |
 
-There is no slack, and none of this has been timed with students. If the room is behind, show the first and last of the two-students slides and tell the middle of the story from the timeline. The game becomes a tutorial activity or something students play on their own, without gates. Full notes to follow.
+There is no slack, and none of this has been timed with students. If the room is behind, show the first and last of the two-students slides and tell the middle of the story from the timeline. The tutorial can run in the course's own tutorial or lab section later in the week, from the same handout and notes.
 
 ## Suggested questions for the programme's survey
 
@@ -185,16 +184,15 @@ For the facilitator, not the students. The choices here that rest on research ar
 - **Practise on new work.** The task after each lesson is on the next assignment, not a redo of the current assignment. Redoing the current assignment would be recall: by then everyone knows the answer. New work is where the habit has to be used, and it is where students will meet it next.
 - **Students already have a way of doing all three with AI.** Showing them their own default is more convincing than describing it.
 - **Write, not only select.** In the prompting study, students who wrote their own prompt kept more of the gain six weeks later than those who selected or read.
-- **Support comes off between the halves.** The first half is understanding and applying with the facilitator holding the structure. The game is judging when to use the moves, with nobody prompting.
+- **Support comes off between the halves.** The first half is understanding and applying with the facilitator holding the structure. The tutorial is noticing when to use the moves, on open-ended work, with nobody prompting.
 - **A scare needs a way out.** The hook is followed at once by what students can do about it.
 - **End on the long view.** One assignment shows students the habits; it cannot show why they are worth an extra half hour a week. The ending follows the two students from Own over four years. It starts by admitting that this week the shortcut wins, because students know that already and will not trust an ending that pretends otherwise.
 - **One setting at a time.** The job makes the stakes real; coursework is where students can act. Mixing them (a ticket handed in to a TA) made students hold two stories at once, so the job is the frame and the practice is all coursework.
 
 ## Still open
 
-1. The code change for Year 2 of the game. The first half uses original quiz-average and letter-grade tasks.
-2. The tool is a Next.js app and can give live replies from Claude in Ask (see `../webapp/README.md`). It has been run with a real key by one person; it still needs a place to host it (Vercel is the simplest) and a check of the key's rate limit against the size of the class. Without a key the tool shows illustrated replies.
-3. Two evidence lines cite work that is not yet published. See "Before this is shared" in `part1-lecture/facilitator-script.md`. No task content or code comes from the studies.
-4. Whether the host courses' students already did the CSC108 prompting lab.
-5. A pilot with students, and building the game, before 10 December.
-6. The practice tool's address, to type on slide 11 in place of "Your facilitator will show the address of the practice tool."
+1. The tool is a Next.js app and can give live replies from Claude in Ask (see `../webapp/README.md`). It has been run with a real key by one person; it still needs a place to host it (Vercel is the simplest) and a check of the key's rate limit against the size of the class. Without a key the tool shows illustrated replies.
+2. Three evidence lines come from our group's ongoing research. No task content or code comes from it.
+3. Whether the host courses' students already did the CSC108 prompting lab.
+4. A pilot with students. None of the timings, in either half, has been tried with a class.
+5. The practice tool's address, to type on slide 11 in place of "Your facilitator will show the address of the practice tool."

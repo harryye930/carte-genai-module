@@ -35,5 +35,6 @@ __pycache__/
 firebase-debug.log
 firestore-debug.log
 .firebase/
-.vercel
-.env*
+
+# Vercel's local link to a project
+.vercel/

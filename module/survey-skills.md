@@ -22,9 +22,13 @@ Each is rated on the same five-point scale:
 
 | Question | Habit | Where | What a student does |
 |---|---|---|---|
-| 1. Telling the AI how to help | Ask | Ask, in the lecture; Year 1 of the game | Sends the prompt they would usually send and sees what comes back, then writes one that asks for help that teaches them |
-| 2. Checking its code | Review | Review, in the lecture; Year 2 of the game | Says what the code should do before reading it, then finds the line where it does something else |
-| 3. Saying who did what | Own | Own, in the lecture; Year 3 of the game | Writes three lines: what the AI did, what they checked, what they decided |
+| 1. Telling the AI how to help | Ask | Ask, in the lecture; the tutorial's record | Sends the prompt they would usually send and sees what comes back, then writes one that asks for help that teaches them |
+| 2. Checking its code | Review | Review, in the lecture; the tutorial's record | Says what the code should do before reading it, then finds the line where it does something else |
+| 3. Saying who did what | Own | Own, in the lecture; the tutorial's record | Writes three lines: what the AI did, what they checked, what they decided |
+
+## If the programme takes two skills, rated for confidence
+
+The programme's own template asks for two skills on a confidence scale. We suggest three, rated for importance, for the reason below. If the survey can only take two, keep questions 2 and 3: steering an AI by the prompt is already taught elsewhere in first year (the CSC108 prompting lab), and these two are the ones the session most has to itself.
 
 ## Why they are worded this way
 

@@ -2,7 +2,7 @@
 
 **If an Agent Can Write Your Code, What Is Left for You to Learn?** Start here if you are delivering this session. For the layout of the whole repository, see [the repository overview](../README.md).
 
-A 90-minute guest session for first- and second-year computing students. Students learn three habits for working with AI coding agents: **Ask** (a direct ask gets you the answer and teaches you nothing, so ask for something that builds what you know), **Review** (say what the code should do before you see it, then read it against that) and **Own** (say what the AI did, what you checked and what you stand behind, because that is how your own work gets counted). The first 45 minutes also runs alone as a 50-minute lecture. The second half, a game, is designed but not yet built.
+A 90-minute guest session for first- and second-year computing students. Students learn three habits for working with AI coding agents: **Ask** (a direct ask gets you the answer and teaches you nothing, so ask for something that builds what you know), **Review** (say what the code should do before you see it, then read it against that) and **Own** (say what the AI did, what you checked and changed, and one decision you made, as a way to see what you built on the AI's work and what is yours). The first half is a lecture with a practice tool; the second half is a tutorial in which pairs design something open-ended with AI and record each moment as it comes up. The lecture also runs alone as a 50-minute class.
 
 On this page:
 
@@ -12,6 +12,7 @@ On this page:
 - [Before the session](#before-the-session)
 - [How the pieces line up](#how-the-pieces-line-up): the clock, the slides and the tool, side by side
 - [AI tools and the fallback](#ai-tools-and-the-fallback): what to do if the wifi, the tool or the AI fails
+- [What CARTE asks for](carte-checklist.md): each requirement, and where it is met
 - [Changing the materials](#changing-the-materials)
 
 ## How it is taught
@@ -35,8 +36,8 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 
 | | Needs |
 |---|---|
-| Students | A laptop with a browser, one between two is fine, and something to write on. First-year Python: functions, lists, reading a short test. No AI account and no install. If the practice tool is set up with UTORid sign-in, their UTORid. |
-| Facilitator | A laptop on the projector, with PowerPoint or anything that opens a `.pptx`. Comfortable reading Python and explaining why changing a list inside a function changes it for the caller. No experience with AI tools is assumed. |
+| Students | A laptop with a browser, one between two is fine, and something to write on. First-year Python: functions, lists, reading a short test. No new account and no install: for the tutorial, Microsoft Copilot Chat with their U of T account, and for the practice tool, nothing, or their UTORid if it is set up with sign-in. |
+| Facilitator | A laptop on the projector, with PowerPoint or anything that opens a `.pptx`. Comfortable reading Python and explaining why changing a list inside a function changes it for the caller. Has used Copilot Chat once, on the tutorial's sample task. The full list is in [What CARTE asks for](carte-checklist.md#facilitator-background). |
 | Host instructor | To permit AI use for this class, and to tell students to bring a laptop. |
 
 ## The materials, in the order to read them
@@ -49,7 +50,10 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 | 4 | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | The answers for both pieces of work: the flaws, the fixes, the prediction key, strong and weak notes, and the sources, including the research on teaching critical thinking | Facilitator |
 | 5 | [../webapp/](../webapp/README.md) | The practice tool for the six required tasks, two per habit. Its README says how to run it and put it online. | Students; whoever hosts it |
 | 6 | [part1-lecture/code/](part1-lecture/code/README.md) | The code the slides and the tool show, runnable, with the check script | Facilitator, to verify |
-| 7 | [survey-skills.md](survey-skills.md) | Our three suggested questions for the programme's survey | The programme |
+| 7 | [part2-tutorial/handout.md](part2-tutorial/handout.md) | **The tutorial handout.** The open-ended task (a late policy for the gradebook), the record of one of each moment, and the reflection paragraph | Students, one each |
+| 8 | [part2-tutorial/facilitator-notes.md](part2-tutorial/facilitator-notes.md) | The tutorial step by step: timing, what to ask while walking the room, where students get stuck, other scenarios, and a sample record | Facilitator |
+| 9 | [survey-skills.md](survey-skills.md) | Our three suggested questions for the programme's survey | The programme |
+| 10 | [carte-checklist.md](carte-checklist.md) | What CARTE asks for and where each is met; facilitator background; suggested courses; privacy and research flags | The programme; whoever prepares a delivery |
 
 ## Before the session
 
@@ -59,7 +63,8 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 - [ ] Type the tool's address on slide 11, in place of "Your facilitator will show the address of the practice tool."
 - [ ] Open that address on a laptop other than your own and go through the start page and the first Ask step.
 - [ ] With live replies: check the key's spend limit and rate limit against the size of the class ([Limits and cost](../webapp/README.md#limits-and-cost)).
-- [ ] Ask the host instructor to permit AI use for this class and to tell students to bring a laptop.
+- [ ] Ask the host instructor to permit AI use for this class, to tell students to bring a laptop, and to have them sign in to Microsoft Copilot Chat with their U of T account beforehand.
+- [ ] Print the tutorial handout, one per student, and try its sample task yourself with Copilot Chat.
 - [ ] Get the programme's survey link, for the start and the end.
 - [ ] Have the answer sheet at hand, and know the paper fallback below in case the wifi or the tool fails.
 
@@ -73,20 +78,22 @@ The 90-minute session. Slide numbers are the deck's. In the tool, each activity 
 | 0:04 | Hook | 1–8 | The job story; write and share an answer; the three moves; you already do all three, and why it is easy not to with an agent; where they become habits (the timeline, back from the job to now); back to this term; the two assignments, current and next | | |
 | 0:11 | Ask | 9–18 | What came back, privately; what to ask for instead of the answer; the six-part prompt; the next assignment; comparing the two replies | Ask, 2 steps: the current assignment, then the next assignment | The prompt I sent |
 | 0:24 | Review | 19–26 | The agent's code shown at once, handed in or not, privately; the facilitator runs it; expect, compare, spot, act; then the next assignment, predicting before the code is shown; what students found | Review, 2 steps: the current assignment, then the next assignment | What I expected, and what I found |
-| 0:36 | Own | 27–33 | The usual note, privately; two students, one sentence; using AI, or building on it; the three lines and what they do for the student; a volunteer reads | Own, 2 steps: the current assignment, then the next assignment and copy the log | My three lines |
+| 0:36 | Own | 27–33 | The usual note, privately; two students, one sentence; using AI, or building on it; the three lines and what they do for the student; a volunteer reads | Own, 2 steps: the current assignment, then the next assignment, copy the log and press Finish | My three lines |
 | 0:44 | Bridge | 34 | The three moves, each with its moment, from now on | | |
-| 0:45 | The game | Not built yet | Groups play four years | Not built yet | |
-| 1:16 | Debrief and close | 35–40 | The two students from Own, drawn as figures and followed along a timeline from this week to their first job, with the room guessing each next stop; back to the job: answer the opening question again; "When …, I will …" | | |
+| 0:45 | Tutorial | Handout | In pairs: design a late policy, build it with Copilot Chat, record at least one of each moment; then a one-paragraph reflection, and two read out | | |
+| 1:19 | Close | 35–40 | The two students from Own, drawn as figures and followed along a timeline from this week to their first job, with the room guessing each next stop; back to the job: answer the opening question again; "When …, I will …" | | |
 | 1:25 | Programme survey | | The programme's link | | |
 
 ## AI tools and the fallback
 
-- **Students need no AI account.** The practice tool has no login unless whoever hosts it switches on UTORid sign-in through U of T's Weblogin; students then sign in once with their UTORid. How to set that up is in [Sign-in with UTORid](../webapp/README.md#sign-in-with-utorid). The tool is a Next.js app that someone has to run or host, and it works in one of two ways:
+- **Two AI tools, both without a new account.** The practice tool, below, for the six tasks in the lecture; and Microsoft Copilot Chat, which U of T provides, signed in with students' U of T accounts, for the tutorial.
+- **The practice tool needs no AI account.** It has no login unless whoever hosts it switches on UTORid sign-in through U of T's Weblogin; students then sign in once with their UTORid. How to set that up is in [Sign-in with UTORid](../webapp/README.md#sign-in-with-utorid). The tool is a Next.js app that someone has to run or host, and it works in one of two ways:
   - **Without an API key.** Nothing leaves the browser, and the AI replies in Ask are illustrations chosen by keywords in the student's prompt.
   - **With an Anthropic API key** set on the server. Each student's two Ask prompts go to Claude (Sonnet 5.5) for a real reply and a check of the six parts. Calls are capped per student and for the class, and the tool falls back to the illustrations if a call fails. Setup, hosting, cost and privacy are in [the practice tool's README](../webapp/README.md).
 - **Review and Own never use a live model.** The agent's work is fixed text so that every student reviews the same code.
 - **If the live AI fails or runs out:** the tool says so and shows the illustration. The activity carries on.
 - **If the site is down:** there is no offline copy of the tool.
+- **If Copilot Chat is not available in the tutorial:** pairs share with a pair that has it, or work without AI and record where they would have used it, what they would have asked, and what they decided the code should do. The record works either way.
 - **If the wifi or the tool fails:** the lecture still runs from the slides, which show both pieces of work, the `quiz_average` code and what `letter_grade` should give. Students write their prompts, prediction and three lines on paper; show the `letter_grade` code from the answer sheet once they have predicted.
 
 ## Changing the materials
@@ -100,6 +107,7 @@ The deck, the practice tool, the code and the documents are separate files that 
 | The answers | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | |
 | Timings, the shape of the session, the 50-minute version | [session-plan-90min.md](session-plan-90min.md) | The table above, and `outline.json` if a slide's clock or minutes change |
 | A drawing | `part1-lecture/slides/art/make_art.py`, then run it (needs Python with Pillow). It redraws the PNG files beside it and copies the ones the tool uses into `../webapp/public/art/`. | The picture on the slide: replace it in PowerPoint. |
+| The tutorial's task, record or reflection | [part2-tutorial/handout.md](part2-tutorial/handout.md) | [part2-tutorial/facilitator-notes.md](part2-tutorial/facilitator-notes.md), and the timing in the session plan |
 | The survey | Nothing here: the programme runs it. We only suggest three questions, in [survey-skills.md](survey-skills.md). | |
 
 `part1-lecture/slides/outline.json` lists the slides in order, one entry each: its title and section, whether it is an Activity or Discuss slide, whether it has the yellow box, its clock and minutes, which steps of the tool it sends students to and which assignment it is on, and how many clicks it builds in. The check reads the deck through it, so keep it in step with the deck.

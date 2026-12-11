@@ -240,6 +240,10 @@ def main() -> int:
           and own_h["steps"] == [stem["label"] + ", " + stem["hint"] for stem in S["own"]["stems"]]
           and all(h["move"] in deck for h in done["habits"]),
           "the copied log gives each habit's steps as the lesson does: the six parts, expect, compare, spot and act, and the three lines")
+    handout = (MODULE / "part2-tutorial" / "handout.md").read_text()
+    check(all(h["name"] + ": " + h["when"][0].lower() + h["when"][1:] in handout and h["question"][0].lower() + h["question"][1:] in handout for h in done["habits"])
+          and all(stem["label"] + " (" + stem["hint"] + ")" in handout for stem in S["own"]["stems"]),
+          "the tutorial handout names the three moments, their questions and the three lines as the lecture does")
 
     print("Before the lesson, and after it")
     pace = S["pace"]
@@ -294,7 +298,7 @@ def main() -> int:
         check(f"| {start} | {name} |" in index, f"the module index starts {name} at {start}, as the deck does")
     close = outline["slides"][-1]["slide"]
     ending = [s["slide"] for s in outline["slides"] if s["section"] == "Ending"]
-    check(ending and ending[-1] == close and f"| Debrief and close | {ending[0]}–{close} |" in index, f"the module index gives the ending as slides {ending[0]}–{close}")
+    check(ending and ending[-1] == close and f"| Close | {ending[0]}–{close} |" in index, f"the module index gives the ending as slides {ending[0]}–{close}")
     check(f"slides {ending[0]} to {close - 1}" in plan and f"slide {close}" in plan, "the session plan names the two-students slides and the closing question by the right numbers")
     for section, name in names.items():
         numbers = [s["slide"] for s in outline["slides"] if s["section"] == section and s["slide"] != close]
