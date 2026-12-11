@@ -4,7 +4,7 @@
    After it, on the next assignment: three lines written from the log, and the log to keep. No model is called. */
 import { logText } from "@/lib/log";
 import type { TextKey } from "@/lib/state";
-import { CopyButton, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice } from "./ui";
+import { Art, CopyButton, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice, type ArtName } from "./ui";
 
 const STEMS = S.own.stems as { id: string; label: string; example: string; hint?: string; help: string }[];
 const RECAP = S.own.recap as { ask: string; agent: string; found: string; shown: string; decided: string[] };
@@ -69,4 +69,37 @@ function Recap() {
     typeof a.decision === "number" ? RECAP.decided[a.decision] : null,
   ].filter((line): line is string => Boolean(line));
   return <ul className="story">{lines.map((line) => <li key={line}>{line}</li>)}</ul>;
+}
+
+const DONE = S.done as { title: string; lead: string; habits: { name: string; art: ArtName; when: string; question: string }[]; nextTime: string; keepLog: string; lookUp: string };
+
+/* After Finish: congratulations, the three moments to take away, and the log once more. */
+export function Done() {
+  const { a } = usePractice();
+  return (
+    <>
+      <Head title={DONE.title} art="you-cheer">
+        <p className="lead">{DONE.lead}</p>
+      </Head>
+      <section className="moments" aria-label="From now on">
+        <h2>From now on</h2>
+        {DONE.habits.map((habit) => (
+          <div key={habit.name} className="moment">
+            <Art name={habit.art} height={56} />
+            <div>
+              <p className="moment-when">{habit.when + ", ask yourself:"}</p>
+              <p className="lead">{habit.question}</p>
+            </div>
+          </div>
+        ))}
+        <p className="muted">{DONE.nextTime}</p>
+      </section>
+      <Turn>
+        <h2>Keep your log</h2>
+        <p>{DONE.keepLog}</p>
+        <div className="row"><CopyButton className="primary" label="Copy my log" text={() => logText(a)} /></div>
+      </Turn>
+      <p className="pause">{DONE.lookUp}</p>
+    </>
+  );
 }

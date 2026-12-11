@@ -8,7 +8,7 @@ import { firstScreenOf, progressText, SCREENS, SECTIONS, type ScreenKey } from "
 import { LOG_HINT, LOG_LATER, LOG_TITLE, logBoxes, ready } from "@/lib/log";
 import { EMPTY, type Answers, type State } from "@/lib/state";
 import { AskAfter, AskBefore } from "./Ask";
-import { OwnAfter, OwnBefore } from "./Own";
+import { Done, OwnAfter, OwnBefore } from "./Own";
 import { ReviewAfter, ReviewBefore } from "./Review";
 import { Art, Now, PracticeProvider, S, Work, type ArtName } from "./ui";
 
@@ -212,6 +212,14 @@ export default function Practice({ live, present, user, classroom }: { live: boo
     if (ok !== true) { setError(ok); return; }
     goTo(step + 1);
   };
+  /* On the last screen: check the three lines are written, then show the congratulations in its place. */
+  const finish = () => {
+    const ok = ready(screen.key, a);
+    if (ok !== true) { setError(ok); return; }
+    setError("");
+    set({ finished: true });
+    window.scrollTo(0, 0);
+  };
   const restart = () => {
     if (!window.confirm("Clear everything you have written and start again?")) return;
     setError("");
@@ -220,7 +228,8 @@ export default function Practice({ live, present, user, classroom }: { live: boo
 
   const View = screen.key === "start" ? null : SCREEN_VIEWS[screen.key];
   const last = step === SCREENS.length - 1;
-  const pace = present ? (S.pace as { now: string; min?: number }[])[step] : null;
+  const finished = last && Boolean(a.finished);
+  const pace = present ? (finished ? { now: S.done.pace as string } : (S.pace as { now: string; min?: number }[])[step]) : null;
 
   return (
     <PracticeProvider value={context}>
@@ -244,13 +253,15 @@ export default function Practice({ live, present, user, classroom }: { live: boo
         <main aria-live="polite">
           {state ? (
             <>
-              <Now habit={SECTIONS[screen.section]} task={screen.task} />
-              {lockedHere ? <Locked /> : View ? <View /> : <Start present={present} />}
+              {finished ? null : <Now habit={SECTIONS[screen.section]} task={screen.task} />}
+              {lockedHere ? <Locked /> : finished ? <Done /> : View ? <View /> : <Start present={present} />}
               <div>
                 <div className="nav">
-                  {step > 0 ? <button type="button" onClick={() => goTo(step - 1)}>Back</button> : <span />}
-                  <span className="muted small">{step === 0 ? "" : progressText(step)}</span>
-                  {last || lockedHere ? <span /> : nextLocked ? (
+                  {finished
+                    ? <button type="button" onClick={() => { set({ finished: false }); window.scrollTo(0, 0); }}>Back</button>
+                    : step > 0 ? <button type="button" onClick={() => goTo(step - 1)}>Back</button> : <span />}
+                  <span className="muted small">{step === 0 || finished ? "" : progressText(step)}</span>
+                  {lockedHere || finished ? <span /> : last ? <button type="button" className="primary" onClick={finish}>Finish</button> : nextLocked ? (
                     // Pressing it still checks this step first, then says the next one is not open.
                     <button type="button" className="primary waiting" aria-disabled="true" aria-label={(step === 0 ? "Start" : "Next") + ", not open yet"} onClick={next}>
                       <LockIcon />{step === 0 ? "Start" : "Next"}
@@ -286,7 +297,7 @@ export default function Practice({ live, present, user, classroom }: { live: boo
 
       {pace ? (
         <div className="pace">
-          <span className="pace-step">{step === 0 ? SECTIONS[0] : SECTIONS[screen.section] + ", " + progressText(step).toLowerCase()}</span>
+          <span className="pace-step">{step === 0 ? SECTIONS[0] : finished ? "Finished" : SECTIONS[screen.section] + ", " + progressText(step).toLowerCase()}</span>
           <span className="pace-now">{pace.now}</span>
           {pace.min ? <span className="pace-time">{pace.min + " min"}</span> : null}
         </div>

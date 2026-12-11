@@ -392,6 +392,22 @@ const SCENARIO = {
     }
   },
 
+  /* After Finish on the last screen. The three moments and their questions are the deck's (slide "From now on"
+     and each habit's section slide), so the last thing on the laptop is what the room last saw. */
+  done: {
+    title: "Congratulations, you have done all three",
+    lead: "You asked for help that teaches you, decided what the code should do before you read it, and said what you built on what the AI gave you.",
+    habits: [
+      { name: "Ask", art: "icon-ask", when: "When you ask AI for help", question: "Do I want the answer, or to understand it?" },
+      { name: "Review", art: "icon-review", when: "When AI's code comes back", question: "What should this code do?" },
+      { name: "Own", art: "icon-own", when: "When you hand it in", question: "What part of this is mine?" }
+    ],
+    nextTime: "Next time nobody sets the pace. The three moments are your reminder.",
+    keepLog: "Your log has what you did today. Copy it somewhere you will find it, if you have not yet.",
+    lookUp: "You are done. Look up: your facilitator will close the session.",
+    pace: "Look up."
+  },
+
   own: {
     before: "You fixed line 7 and you are handing in your current assignment. You have to say how you used AI. Write that note.",
     after: "Your next assignment, letter_grade, is done, and you are about to hand it in.",

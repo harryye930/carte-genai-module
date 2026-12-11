@@ -504,3 +504,13 @@ button.primary.waiting, button.primary.waiting:hover { background: var(--grey-ti
 .dash-entries li { display: grid; gap: 4px; font-size: 15px; white-space: pre-wrap; }
 .dash-who { font-weight: 700; }
 .tile-more .dash-chart + .dash-chart { margin-top: 10px; }
+
+/* ---------- after Finish ---------- */
+/* The three moments to take away: the habit's drawing, the moment in grey, and the question to ask. No boxes. */
+.moments { margin-top: 28px; }
+.moments h2 { margin-bottom: 6px; }
+.moment { display: flex; gap: 18px; align-items: center; padding: 12px 0; }
+.moment .art { flex: none; }
+.moment-when { color: var(--grey); margin: 0; }
+.moment .lead { margin: 2px 0 0; font-weight: 700; }
+.moments > .muted { margin-top: 10px; }

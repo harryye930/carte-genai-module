@@ -231,6 +231,9 @@ def main() -> int:
     check(all(stem in deck for stem in stems), "the deck names the three stems as the tool does")
     check(f"{test_count} of {test_count} tests pass" in deck and f"{next_count} of {next_count} tests pass" in deck, f"the deck says {test_count} of {test_count} tests pass for quiz_average and {next_count} of {next_count} for letter_grade")
     check(S["own"]["before"] in deck, "the deck sets up the note for the current assignment as the tool does")
+    done = S["done"]
+    check([h["name"] for h in done["habits"]] == ["Ask", "Review", "Own"] and all(h["when"] in deck and h["question"].lower() in deck.lower() for h in done["habits"]) and done["nextTime"] in deck,
+          "the screen after Finish gives the three moments, their questions and the last line as the deck does")
 
     print("Before the lesson, and after it")
     pace = S["pace"]

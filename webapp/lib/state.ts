@@ -35,13 +35,15 @@ export type Answers = {
   own_used?: string;
   own_changed?: string;
   own_decision?: string;
+  // The student pressed Finish on the last screen, and sees the congratulations in its place.
+  finished?: boolean;
 };
 
 /* Every key of Answers. The server keeps only these when a student's answers are saved. */
 export const ANSWER_KEYS: (keyof Answers)[] = [
   "prompt1", "prompt2", "sent1", "sent2", "over2", "reply1", "reply2", "check2",
   "beforePick", "prediction", "firstPrediction", "attempts", "lastChecked", "checked", "shown", "line", "decision",
-  "note1", "own_used", "own_changed", "own_decision",
+  "note1", "own_used", "own_changed", "own_decision", "finished",
 ];
 
 /* The answers that are plain text typed into a field. */

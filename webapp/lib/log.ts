@@ -53,6 +53,7 @@ export function ready(key: ScreenKey, a: Answers): true | string {
       if (!a.shown || typeof a.line !== "number") return "Show the code and click a line, even if you are not sure.";
       return typeof a.decision === "number" || "Choose what you would do with the agent's code.";
     case "own-before": return has(a, "note1") || "Write the note you would usually write.";
+    case "own-after": return (has(a, "own_used") && has(a, "own_changed") && has(a, "own_decision")) || "Write your three lines, then press Finish.";
     default: return true;
   }
 }

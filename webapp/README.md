@@ -31,7 +31,7 @@ Each habit has two tasks. The one before its lesson uses the current assignment 
 |---|---|---|
 | Ask | Sends the prompt they would usually send and reads the reply, shown as a chat; a function it hands over is shown in full, with a loop round it in red pen | Reads where they are stuck and their code so far (both given, since it is a scenario), writes a prompt with the six parts, copying in the assignment and the code themselves, sends it, then compares the reply with the one from before the lesson, without writing anything |
 | Review | Reads the agent's report and code, then hands it in or clicks the line they would change | Predicts what the code should do, with a hint and one more try; only then sees the code, clicks the line that does not match, decides what to do with the code, and then sees one way to fix it |
-| Own | Writes their usual AI-use note | Writes three lines from their log, then copies the log |
+| Own | Writes their usual AI-use note | Writes three lines from their log, copies the log and presses Finish, which shows a congratulations screen with the three moments to take away |
 
 A log beside the tasks keeps what the student did on the next assignment: the prompt they sent, what they expected and found, and their three lines. What they did on the current assignment stays on their screen and is not logged.
 
