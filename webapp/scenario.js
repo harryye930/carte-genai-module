@@ -398,9 +398,29 @@ const SCENARIO = {
     title: "Congratulations, you have done all three",
     lead: "You asked for help that teaches you, decided what the code should do before you read it, and said what you built on what the AI gave you.",
     habits: [
-      { name: "Ask", art: "icon-ask", when: "When you ask AI for help", question: "Do I want the answer, or to understand it?" },
-      { name: "Review", art: "icon-review", when: "When AI's code comes back", question: "What should this code do?" },
-      { name: "Own", art: "icon-own", when: "When you hand it in", question: "What part of this is mine?" }
+      /* `move` is the habit as the deck's slide "From now on" puts it. `idea` and `steps` are for the copied log
+         (lib/log.ts), so that it still makes sense weeks later, away from the slides. */
+      {
+        name: "Ask", art: "icon-ask", when: "When you ask AI for help", question: "Do I want the answer, or to understand it?",
+        move: "Ask for help that teaches you, not for the answer.",
+        idea: "A direct ask gets you the answer, and leaves you where you were. Decide what you want back before you send it: help that builds what you know, so that next time you do not need to ask.",
+        steps: ["Where you are stuck", "What you have", "Who the AI should be", "Who you are", "The help you want", "What it must not give you"],
+        stepsTitle: "A prompt that gets you a tutor has six parts"
+      },
+      {
+        name: "Review", art: "icon-review", when: "When AI's code comes back", question: "What should this code do?",
+        move: "Decide what the code should do before you read it.",
+        idea: "Passing tests only show what they check, and code that looks right can still be wrong. Say what one example should give before you read the code, so you have something to read it against.",
+        steps: ["Expect: before you see the code, say what a correct version should do.", "Compare: read the code against what you said.", "Spot: find what does not match.", "Act: fix it, ask again, or throw it away. Do not accept it by default."],
+        stepsTitle: "Four steps"
+      },
+      {
+        name: "Own", art: "icon-own", when: "When you hand it in", question: "What part of this is mine?",
+        move: "Say how you used AI, in three lines.",
+        idea: "Using AI well means building on what it gives you, not passing it along. Saying what you did makes you look at what you checked, what you changed and what you decided: that part is yours, and it is where you learn.",
+        steps: ["What the AI did, and what I asked it", "What I changed or checked, and how", "One decision I made, and why"],
+        stepsTitle: "The three lines"
+      }
     ],
     nextTime: "Next time try use the three moments are your reminder, and use your favourite chatbot more effectively!",
     keepLog: "Your log has what you did today. Copy it somewhere you will find it, if you have not yet.",

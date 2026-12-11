@@ -234,6 +234,12 @@ def main() -> int:
     done = S["done"]
     check([h["name"] for h in done["habits"]] == ["Ask", "Review", "Own"] and all(h["when"] in deck and h["question"].lower() in deck.lower() for h in done["habits"]),
           "the screen after Finish gives the three moments and their questions as the deck does")
+    ask_h, review_h, own_h = done["habits"]
+    check(ask_h["steps"] == [part["name"] for part in S["ask"]["parts"]]
+          and all(step.split(": ", 1)[0] in deck and step.split(": ", 1)[1][0].upper() + step.split(": ", 1)[1][1:] in deck for step in review_h["steps"])
+          and own_h["steps"] == [stem["label"] + ", " + stem["hint"] for stem in S["own"]["stems"]]
+          and all(h["move"] in deck for h in done["habits"]),
+          "the copied log gives each habit's steps as the lesson does: the six parts, expect, compare, spot and act, and the three lines")
 
     print("Before the lesson, and after it")
     pace = S["pace"]

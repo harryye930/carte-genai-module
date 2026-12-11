@@ -38,8 +38,42 @@ export function logBoxes(a: Answers): LogBox[] {
   ];
 }
 
-export function logText(a: Answers): string {
-  return SCENARIO.next.title + "\n\n" + logBoxes(a).map((box) => box.title + "\n" + (box.lines.length ? box.lines.join("\n") : "(empty)")).join("\n\n");
+/* The log as the student copies it: a note that still makes sense weeks later, away from the slides and the
+   tool. For each habit, the moment it belongs to, the question to ask, the idea and the steps from the
+   lesson, then what the student did on the next assignment. Like the boxes, it has nothing from the
+   current assignment. */
+type Habit = { name: string; when: string; question: string; move: string; idea: string; steps: string[]; stepsTitle: string };
+const HABITS = SCENARIO.done.habits as Habit[];
+
+export function logText(a: Answers, date = new Date()): string {
+  const boxes = logBoxes(a);
+  const day = date.toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
+  const out = [
+    "Ask, Review, Own: my log",
+    day,
+    "",
+    "Three moments when you use AI on your work, and the question to ask yourself at each. " +
+      "I practised them on " + SCENARIO.next.fn + ". The assignment: " + SCENARIO.next.intro,
+  ];
+  HABITS.forEach((habit, i) => {
+    const box = boxes[i];
+    out.push(
+      "",
+      "",
+      (i + 1) + ". " + habit.name.toUpperCase() + ": " + habit.move,
+      "",
+      habit.when + ", ask yourself: " + habit.question.charAt(0).toLowerCase() + habit.question.slice(1),
+      "",
+      "The idea: " + habit.idea,
+      "",
+      habit.stepsTitle + ":",
+      ...habit.steps.map((step) => "  - " + step),
+      "",
+      box.title.replace(/^\d+\.\s*/, "") + ":",
+      ...(box.lines.length ? box.lines.map((line) => "  " + line.replace(/\n+/g, "\n  ")) : ["  (nothing yet)"]),
+    );
+  });
+  return out.join("\n") + "\n";
 }
 
 /* true if the student may leave this screen, otherwise what to tell them. */
