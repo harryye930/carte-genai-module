@@ -356,6 +356,9 @@ def main() -> int:
     wrong = [o for o in options if not o.get("correct")]
     check(all(o.get("hint") and right[0]["text"] not in o["hint"] for o in wrong), "each wrong prediction has a hint that does not give the answer away")
     check(all(d in answers for d in after["decisions"]), "the answer sheet lists the same decisions about the agent's code as the tool")
+    recap = S["own"]["recap"]["decided"]
+    check(len(recap) == len(after["decisions"]) and all(r == "You decided to " + d[0].lower() + d[1:].replace("myself", "yourself") + "." for r, d in zip(recap, after["decisions"])),
+          "Own tells each decision about the agent's code back to the student, in the same order, as 'you'")
     check("PNAS" not in deck and "preprint" not in deck and "et al" not in deck, "no source is printed on a slide (they are in the answer sheet)")
 
     print("Live AI in the practice tool")

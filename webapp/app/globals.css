@@ -96,6 +96,9 @@ main > * + * { margin-top: 22px; }
 .scene-text { flex: 1; padding-bottom: 22px; }
 .scene-text > * + * { margin-top: 10px; }
 .scene .label { color: var(--you); }
+/* What happened, told back to the student: plain lines, one step each. */
+.story { margin: 0; padding-left: 22px; }
+.story li + li { margin-top: 4px; }
 .scene .art { margin-top: 4px; }
 
 /* The work: the assignment's handout, and nothing about you. A printed sheet of paper: white, in a book

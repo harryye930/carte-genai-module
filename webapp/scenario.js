@@ -394,7 +394,19 @@ const SCENARIO = {
 
   own: {
     before: "You fixed line 7 and you are handing in your current assignment. You have to say how you used AI. Write that note.",
-    after: "Your next assignment is done. Write three lines on how you used AI and what you built on what it gave you. Your log on the right has what you actually did.",
+    after: "Your next assignment, letter_grade, is done. Before you hand it in, look back at how you got here:",
+    /* What happened on the next assignment, told back to the student from their own answers in Ask and
+       Review, so the three lines have something definite to be about. Lines whose step the student has not
+       done are left out. Nothing from the current assignment is told back: those tasks stay private. */
+    recap: {
+      ask: "In Ask, you asked an AI for help with it.",
+      agent: "In Review, an AI agent wrote letter_grade for you. Its four tests passed, but each one only checked whether a grade was an F.",
+      found: "You found the line that was wrong: line 5 gave 85.0 a D.",
+      shown: "Its code was wrong: line 5 gave 85.0 a D.",
+      /* One for each of review.after.decisions, in the same order, said to the student. */
+      decided: ["You decided to keep it as it is.", "You decided to fix it yourself.", "You decided to ask the agent to fix it.", "You decided to throw it away and write it yourself."]
+    },
+    now: "Your handout asks you to say how you used AI. Write it up in three lines. Your log on the right has the details.",
     /* One click away under the three lines: the student's own note from before the lesson, and Student B's lines.
        Both are about your current assignment, so they are marked with it. */
     earlier: "The note you wrote before the lesson",

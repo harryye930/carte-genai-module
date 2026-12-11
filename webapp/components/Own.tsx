@@ -7,6 +7,8 @@ import type { TextKey } from "@/lib/state";
 import { CopyButton, Exercise, Field, ForComparison, Head, Pause, S, Turn, usePractice } from "./ui";
 
 const STEMS = S.own.stems as { id: string; label: string; example: string; hint?: string }[];
+const RECAP = S.own.recap as { ask: string; agent: string; found: string; shown: string; decided: string[] };
+const AFTER = S.review.after as { flawLines: number[] };
 
 export function OwnBefore() {
   return (
@@ -17,7 +19,7 @@ export function OwnBefore() {
       {/* The handout asks for this note in its last line. Students have read it twice by now, so it is folded. */}
       <Exercise task="current" fold />
       <Turn>
-        <Field name="note1" label="Write your AI-use note" rows={3} />
+        <Field name="note1" label="Write your AI-use note as if you just finished writing this homework" rows={3} />
       </Turn>
       <Pause />
     </>
@@ -30,9 +32,11 @@ export function OwnAfter() {
     <>
       <Head title="Hand in your next assignment" art="you-cheer">
         <p className="lead">{S.own.after}</p>
+        <Recap />
       </Head>
       <Exercise task="next" fold />
       <Turn>
+        <p className="lead">{S.own.now}</p>
         {STEMS.map((stem) => <Field key={stem.id} name={("own_" + stem.id) as TextKey} label={stem.label + (stem.hint ? " (" + stem.hint + ")" : "")} rows={2} />)}
         {/* Both are about your current assignment, one click away and marked with it, so they are not mistaken for the next assignment. */}
         <ForComparison task="current" example title={S.own.example} art="b-note">
@@ -47,4 +51,17 @@ export function OwnAfter() {
       </Turn>
     </>
   );
+}
+
+/* How the student got here on the next assignment, from their own answers in Ask and Review. */
+function Recap() {
+  const { a } = usePractice();
+  const picked = typeof a.line === "number";
+  const lines = [
+    a.sent2 ? RECAP.ask : null,
+    RECAP.agent,
+    picked ? (AFTER.flawLines.includes(a.line!) ? RECAP.found : RECAP.shown) : null,
+    typeof a.decision === "number" ? RECAP.decided[a.decision] : null,
+  ].filter((line): line is string => Boolean(line));
+  return <ul className="story">{lines.map((line) => <li key={line}>{line}</li>)}</ul>;
 }

@@ -456,7 +456,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 **0:41, 3 min, Activity**. On the next assignment (green). Practice tool: Own, step 2 of 2
 
 - **On the slide:** Three steps for the laptop, and a reminder about course policy.
-- **Students:** Write the three lines for the next assignment, using the log on the right of their screen. Then copy the log somewhere they will find it.
+- **Students:** Read the recap at the top of the screen: what happened on the next assignment, told back from their own answers (they asked an AI for help in Ask; in Review the agent wrote letter_grade, its tests only checked F, line 5 gave 85.0 a D, and what they decided). Write the three lines about that, using the log on the right of their screen. Then copy the log somewhere they will find it.
 - **Say:** "Three minutes. Your log already has what you did on the next assignment: the prompt you sent, what you expected, what you found and what you decided. This is turning it into three lines."
 - **Say:** "The note you wrote for your current assignment is one click away, under your three lines, marked in blue as your current assignment. So are Student B's lines. Compare for yourself."
 - **Say:** "Your course's own policy decides what you may use. This is how you report it when you do."
