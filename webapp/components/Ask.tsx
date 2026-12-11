@@ -3,16 +3,19 @@
 /* The two Ask screens. Before the lesson, on your current assignment, the student sends the prompt they would
    usually send and sees what it gets. After the lesson, on the next assignment, they write a prompt
    that asks for help that teaches them, send it, and compare the reply with the first one.
+   What a prompt gets is shown as a chat: the student's message, then the AI's reply as it was written,
+   prose and code together. What kind of reply it was is written on it by hand, in red pen (pen.tsx).
    With a key on the server, the replies and the check of the six parts come from Claude.
    Without one, the replies are illustrations chosen by keywords in the student's prompt. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import { isWholeFunction, partsFor, replyKind, type ReplyKind } from "@/lib/parts";
 import { has, type PartId, type Parts, type StoredCheck, type StoredReply } from "@/lib/state";
+import { PenLoop, PenNote, PenSide, PenUnder } from "./pen";
 import { Art, Card, CodeLines, CopyButton, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice, type ArtName, type Task } from "./ui";
 
 type SentKey = "sent1" | "sent2";
-const PARTS = S.ask.parts as { id: PartId; name: string; example: string }[];
+const PARTS = S.ask.parts as { id: PartId; name: string; recap: string; example: string }[];
 const L = S.ask.live;
 const BAR_WIDTHS = [92, 78, 85, 60, 88, 70, 81, 45];
 
@@ -103,33 +106,27 @@ function Bars({ count, label }: { count: number; label: string }) {
   );
 }
 
-/* One of the hand-written illustrations. What it says about the task comes from that task. */
-function IllustratedReply({ kind, task }: { kind: ReplyKind; task: Task }) {
-  const r = S.ask.replies[kind] as { label: string; lines: string[]; skeleton?: number; after?: string };
-  const about = S[task].replies as Record<string, string | string[]>;
-  const shown = kind === "code" && Array.isArray(about.code) ? about.code : null;
-  const question = kind === "wrongPlace" || kind === "tutorJargon" || kind === "tutorPlain" ? about[kind] : null;
-  const after = kind === "code" ? about.done : r.after;
-  const tone = kind === "tutorPlain" ? "good" : kind === "code" || kind === "lecture" ? "bad" : "warn";
-  const agent: ArtName = kind === "code" ? "agent-code" : kind === "lecture" ? "agent" : "agent-ask";
+/* ---------- the chat, and the pen on it ---------- */
+
+/* What the AI says, as its message in the chat: the robot, then a violet bubble that opens with its name. */
+function Bubble({ art, who, children }: { art: ArtName; who: string; children: ReactNode }) {
   return (
     <div className="reply">
-      <Art name={agent} height={130} />
+      <Art name={art} height={130} />
       <div className="reply-body">
-        <p><span className="who">AI reply (illustration): </span><span className={"tag " + tone}>{r.label}</span></p>
-        {r.lines.map((line) => <p key={line}>{line}</p>)}
-        {shown ? <HandedCode text={shown.join("\n")} /> : null}
-        {r.skeleton && !shown ? <Bars count={r.skeleton} label="A long block of explanation" /> : null}
-        {question ? <p className="lead">{question as string}</p> : null}
-        {after ? <p>{after as string}</p> : null}
+        <p className="who">{who}</p>
+        {children}
       </div>
     </div>
   );
 }
 
-/* A real reply from Claude, with its Markdown shown properly. Code in a reply is always shown.
-   A block that is a whole function is the answer handed over, so it is marked in red; anything shorter,
-   such as the form of one check in a tutor's reply, is shown as it is. */
+/* The pen's note on a reply. The tick is for the kind of reply the lesson teaches students to ask for, so
+   it is drawn only on the next assignment: before the lesson, the pen says what a reply is and no more. */
+function Note({ label, mark, good, task }: { label: string; mark?: string; good?: boolean; task: Task }) {
+  return <PenNote label={label} mark={mark} tick={Boolean(good) && task === "next"} spoken={S.ask.chat.note} />;
+}
+
 function plainText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(plainText).join("");
@@ -137,76 +134,168 @@ function plainText(node: ReactNode): string {
   return "";
 }
 
-/* The answer the student was handed, in full, marked in red. */
-function HandedCode({ text }: { text: string }) {
-  return (
-    <div className="handed">
-      <p className="handed-label">{L.handed}</p>
-      <pre>{text.replace(/\s+$/, "")}</pre>
-    </div>
-  );
+/* A line under every sentence that ends in a question mark. A sentence can run through bold or code. */
+function underlineQuestions(children: ReactNode): ReactNode {
+  const out: ReactNode[] = [];
+  let sentence: ReactNode[] = [];
+  const close = (question: boolean) => {
+    if (sentence.length) out.push(question ? <PenUnder key={out.length}>{sentence}</PenUnder> : <Fragment key={out.length}>{sentence}</Fragment>);
+    sentence = [];
+  };
+  Children.toArray(children).forEach((node) => {
+    if (typeof node !== "string") { sentence.push(node); return; }
+    for (const chunk of node.match(/[\s\S]*?[.!?]+["'”)*_]*(?:\s+|$)|[\s\S]+$/g) || []) {
+      const words = chunk.trimEnd();
+      sentence.push(words);
+      if (/[.!?]["'”)*_]*$/.test(words)) {
+        close(/\?["'”)*_]*$/.test(words));
+        if (words.length < chunk.length) out.push(chunk.slice(words.length));
+      } else if (words.length < chunk.length) sentence.push(chunk.slice(words.length));
+    }
+  });
+  close(false);
+  return out;
+}
+
+/* A ring round each of these words where they come in a sentence. */
+function ringWords(text: string, words: string[]): ReactNode {
+  if (!words.length) return text;
+  const pattern = new RegExp("(" + words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
+  return text.split(pattern).map((piece, i) => (i % 2 ? <PenLoop key={i} inline>{piece}</PenLoop> : piece));
+}
+
+/* Code in a reply is always shown, as the AI wrote it. A block that is a whole function is the answer
+   handed over: once the reply is finished, the pen goes round it, and the note is written under the first one. */
+function HandedCode({ text, marked, note }: { text: string; marked: boolean; note?: ReactNode }) {
+  const code = <pre className="snippet">{text.replace(/\s+$/, "")}</pre>;
+  return marked ? <><PenLoop>{code}</PenLoop>{note}</> : code;
+}
+
+/* What the pen does to a finished live reply. Shared through a context, so that the pieces Markdown is
+   drawn with stay the same from one keystroke to the next and the marks are not drawn again. */
+const Marking = createContext<{ firstFunction: string | null; note: ReactNode } | null>(null);
+
+function firstWholeFunction(text: string): string | null {
+  for (const block of text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) if (isWholeFunction(block[1])) return block[1].trim();
+  return null;
 }
 
 function CodeBlock({ children }: { children?: ReactNode }) {
+  const marking = useContext(Marking);
   const text = plainText(children);
-  return isWholeFunction(text) ? <HandedCode text={text} /> : <pre className="snippet">{text.replace(/\s+$/, "")}</pre>;
+  return isWholeFunction(text) ? <HandedCode text={text} marked={Boolean(marking)} note={marking && marking.firstFunction === text.trim() ? marking.note : null} /> : <pre className="snippet">{text.replace(/\s+$/, "")}</pre>;
 }
+function QuestionParagraph({ children }: { children?: ReactNode }) { return <p>{underlineQuestions(children)}</p>; }
+function QuestionItem({ children }: { children?: ReactNode }) { return <li>{underlineQuestions(children)}</li>; }
+const AS_WRITTEN = { pre: CodeBlock };
+const QUESTIONS_UNDERLINED = { pre: CodeBlock, p: QuestionParagraph, li: QuestionItem };
 
-function LiveReplyText({ text }: { text: string }) {
+/* A real reply from Claude, with its Markdown shown properly. While it is being written it is shown as it
+   comes. Once it is finished the pen marks it, by what kind of reply it turned out to be:
+   - it handed over a whole function: a loop round the function, with the note under it;
+   - it asked a question: a line under each question, and the note at the end;
+   - it explained: a bracket down the side of all of it, and the note at the end. */
+function LiveReplyText({ text, kind, note }: { text: string; kind?: "gave" | "asked" | "told"; note?: ReactNode }) {
+  const body = <div className="md"><Markdown components={kind === "asked" ? QUESTIONS_UNDERLINED : AS_WRITTEN}>{text}</Markdown></div>;
+  if (!kind) return body;
+  const firstFunction = kind === "gave" ? firstWholeFunction(text) : null;
   return (
-    <div className="md">
-      <Markdown components={{ pre: CodeBlock }}>{text}</Markdown>
-    </div>
+    <Marking.Provider value={{ firstFunction, note }}>
+      {kind === "told" ? <PenSide>{body}</PenSide> : body}
+      {firstFunction ? null : note}
+    </Marking.Provider>
   );
 }
 
-/* The reply to a prompt the student sent: live if it can be, otherwise the illustration. */
+/* One of the hand-written illustrations, marked by the pen in the same way. What it says about the task
+   comes from that task. */
+function IllustratedReply({ kind, task }: { kind: ReplyKind; task: Task }) {
+  const r = S.ask.replies[kind] as { label: string; mark?: string; lines: string[]; skeleton?: number; after?: string };
+  const about = S[task].replies as Record<string, string | string[]>;
+  const shown = kind === "code" && Array.isArray(about.code) ? about.code : null;
+  const question = kind === "wrongPlace" || kind === "tutorJargon" || kind === "tutorPlain" ? (about[kind] as string) : null;
+  const after = kind === "code" ? (about.done as string) : r.after;
+  const agent: ArtName = kind === "code" ? "agent-code" : kind === "lecture" ? "agent" : "agent-ask";
+  const note = <Note label={r.label} mark={r.mark} good={kind === "tutorPlain"} task={task} />;
+  const body = (
+    <>
+      {r.lines.map((line) => <p key={line}>{kind === "noContext" ? underlineQuestions(line) : line}</p>)}
+      {shown ? <HandedCode text={shown.join("\n")} marked note={note} /> : null}
+      {r.skeleton && !shown ? <Bars count={r.skeleton} label="A long block of explanation" /> : null}
+      {question ? <p className="lead">{kind === "tutorJargon" ? ringWords(question, (about.jargon as string[]) || []) : <PenUnder>{question}</PenUnder>}</p> : null}
+      {after ? <p>{after}</p> : null}
+    </>
+  );
+  return (
+    <Bubble art={agent} who={S.ask.chat.ai}>
+      {kind === "lecture" ? <PenSide><div className="md">{body}</div></PenSide> : body}
+      {shown ? null : note}
+    </Bubble>
+  );
+}
+
+/* The exchange as a chat: the student's own prompt as their message, then the AI's reply, live if it can
+   be and otherwise the illustration, with the pen's marks on it. */
 function Reply({ sentKey, storeKey, task }: { sentKey: SentKey; storeKey: "reply1" | "reply2"; task: Task }) {
   const { a } = usePractice();
   const result = useLiveReply(sentKey, storeKey);
+  let reply: ReactNode;
   if (result.state === "writing") {
-    return (
-      <div className="reply">
-        <Art name="agent" height={130} />
-        <div className="reply-body">
-          <p><span className="who">{L.who}</span></p>
-          {result.text ? <LiveReplyText text={result.text} /> : <p className="muted">{L.waiting}</p>}
-        </div>
-      </div>
-    );
-  }
-  if (result.state === "done") {
+    reply = <Bubble art="agent" who={L.who}>{result.text ? <LiveReplyText text={result.text} /> : <p className="muted">{L.waiting}</p>}</Bubble>;
+  } else if (result.state === "done") {
     const kind = result.reply.gaveCode ? "gave" : result.reply.asked ? "asked" : "told";
-    const tone = kind === "asked" ? "good" : kind === "gave" ? "bad" : "warn";
-    return (
-      <div className="reply">
-        <Art name={kind === "gave" ? "agent-code" : kind === "asked" ? "agent-ask" : "agent"} height={130} />
-        <div className="reply-body">
-          <p><span className="who">{L.who + ": "}</span><span className={"tag " + tone}>{L.labels[kind]}</span></p>
-          <LiveReplyText text={result.reply.text || ""} />
-        </div>
-      </div>
+    reply = (
+      <Bubble art={kind === "gave" ? "agent-code" : kind === "asked" ? "agent-ask" : "agent"} who={L.who}>
+        <LiveReplyText text={result.reply.text || ""} kind={kind} note={<Note label={L.labels[kind]} mark={kind === "gave" ? L.handed : undefined} good={kind === "asked"} task={task} />} />
+      </Bubble>
     );
+  } else {
+    reply = <IllustratedReply kind={replyKind(partsFor(a, sentKey))} task={task} />;
   }
   return (
-    <div className="stack">
+    <div className="chat">
+      <div className="said">
+        <p className="label">{S.ask.chat.you}</p>
+        <p className="quote-text">{(a[sentKey] || "").trim()}</p>
+      </div>
       {result.state === "failed" ? <p className="muted small">{L.failed}</p> : null}
-      <IllustratedReply kind={replyKind(partsFor(a, sentKey))} task={task} />
+      {reply}
     </div>
   );
 }
 
-/* The six parts of the next assignment's prompt, each marked found or not. A student can click one to correct it. */
+/* The six parts of the next assignment's prompt, each marked found or not. A student can click one to correct it.
+   Beside each is a question mark: a reminder of what the part is for and why the AI needs it, for a student
+   who has forgotten since the lesson. It is a control of its own, so pressing it never ticks the part. It
+   shows on hover and on keyboard focus, and a click or a tap keeps it open until the next click or tap
+   anywhere else; Escape puts it away. What it says is never a sentence to copy (see `recap` in scenario.js). */
 function Chips() {
   const { a, set } = usePractice();
   const found = partsFor(a, "prompt2");
+  const [open, setOpen] = useState<PartId | null>(null);
+  const [hushed, setHushed] = useState<PartId | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-recap='" + open + "']")) setOpen(null);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
   return (
     <div className="chips">
       {PARTS.map((part) => (
-        <button key={part.id} type="button" className={"chip " + (found[part.id] ? "yes" : "no")} aria-pressed={found[part.id]} title="Click if we got this wrong"
-          onClick={() => set({ over2: { ...(a.over2 || {}), [part.id]: !found[part.id] } })}>
-          <span className="mark">{found[part.id] ? "✓" : "–"}</span><span>{part.name}</span>
-        </button>
+        <div key={part.id} data-recap={part.id} className={"chip-row" + (open === part.id ? " open" : "") + (hushed === part.id ? " hushed" : "")}>
+          <button type="button" className={"chip " + (found[part.id] ? "yes" : "no")} aria-pressed={found[part.id]} title="Click if we got this wrong"
+            onClick={() => set({ over2: { ...(a.over2 || {}), [part.id]: !found[part.id] } })}>
+            <span className="mark">{found[part.id] ? "✓" : "–"}</span><span>{part.name}</span>
+          </button>
+          <button type="button" className="recap-button" aria-label={"What is this part: " + part.name + "?"} aria-expanded={open === part.id} aria-describedby={"recap-" + part.id}
+            onClick={() => { setHushed(null); setOpen(open === part.id ? null : part.id); }}
+            onBlur={() => { setOpen(null); setHushed(null); }}
+            onKeyDown={(event) => { if (event.key === "Escape") { setOpen(null); setHushed(part.id); } }}>?</button>
+          <span id={"recap-" + part.id} role="tooltip" className="recap">{part.recap}</span>
+        </div>
       ))}
     </div>
   );
@@ -231,7 +320,9 @@ export function AskBefore() {
   const { a, live } = usePractice();
   return (
     <>
-      <Head title="It is due tonight, and you have an AI." art="you-laptop" />
+      <Head title="It is due tonight, and you have an AI." art="you-laptop">
+        <p className="lead">{S.current.about}</p>
+      </Head>
       <Exercise task="current" />
       <Turn>
         <Field name="prompt1" label="Type exactly what you would send the AI" rows={4} placeholder="Whatever you would type the night it is due" />
@@ -239,7 +330,7 @@ export function AskBefore() {
       </Turn>
       {has(a, "sent1") ? (
         <>
-          <h2>{live ? "What your prompt got" : "What a prompt like yours usually gets"}</h2>
+          <h2>{live ? L.heading : S.ask.chat.heading}</h2>
           <Reply sentKey="sent1" storeKey="reply1" task="current" />
           <Turn think><p className="lead">{S.ask.think}</p></Turn>
           <Pause />
@@ -294,7 +385,7 @@ export function AskAfter() {
       </Turn>
       {has(a, "sent2") ? (
         <>
-          <h2>{live ? "What your prompt got" : tutoring ? "It tutors you, where you are stuck" : "Closer. Here is what yours would get"}</h2>
+          <h2>{live ? L.heading : S.ask.chat.heading}</h2>
           <Reply sentKey="sent2" storeKey="reply2" task="next" />
           <Turn think>
             <p className="lead">{C.question}</p>

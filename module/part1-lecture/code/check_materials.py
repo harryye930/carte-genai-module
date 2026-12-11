@@ -198,6 +198,8 @@ def main() -> int:
     cur, nxt = S["current"], S["next"]
     check(all(rule in deck for rule in cur["rules"]) and cur["policy"] in deck and cur["intro"] in deck, "the deck shows the current assignment as the tool shows it")
     check(all(rule in deck for rule in nxt["rules"]) and nxt["policy"] in deck and nxt["intro"] in deck, "the deck shows the next assignment as the tool shows it")
+    check((cur.get("about", "") + " " + cur["handout"]["task"]).strip() == cur["intro"] and (nxt.get("about", "") + " " + nxt["handout"]["task"]).strip() == nxt["intro"],
+          "what a slide says about an assignment in one paragraph, the tool splits into the situation and the handout, word for word")
     check(all(line.strip() in deck for line in code), "the deck shows the agent's quiz_average as the tool does")
     check(all(line.strip() in deck for line, old in zip(fix, code) if line != old), "the deck shows the quiz_average fix as the tool does")
     check(all(entry["input"] in deck and entry.get("output", "") in deck for entry in before["session"]), "the deck's Python session for quiz_average is the tool's")
@@ -208,6 +210,14 @@ def main() -> int:
     examples = [part["example"] for part in S["ask"]["parts"]] + [stem["example"] for stem in S["own"]["stems"]]
     check(all(example in deck for example in examples), "the deck's example sentences (six parts of the prompt, three lines) are the tool's")
     check(len(S["ask"]["parts"]) == 6, "the tool checks a prompt for six parts")
+    recaps = [part.get("recap", "") for part in S["ask"]["parts"]]
+    check(all(recaps) and not any(part["example"] in recap or recap in part["example"] for part in S["ask"]["parts"] for recap in recaps)
+          and not any(re.search(part["pattern"], recap, flags=re.I) for part in S["ask"]["parts"] for recap in recaps),
+          "each of the six parts has a reminder for its question mark that says what the part is for and is not a sentence to copy: it is never the example, and pasting it into a prompt ticks no part")
+    ask_chips = tool_source("components/Ask.tsx").split("function Chips")[1].split("\nfunction ")[0]
+    check("{part.recap}" in ask_chips and "part.example" not in ask_chips and ask_chips.count("<button") == 2 and 'role="tooltip"' in ask_chips and "aria-describedby" in ask_chips and '"Escape"' in ask_chips and "pointerdown" in ask_chips
+          and ".recap-button:focus-visible + .recap" in tool_source("app/globals.css"),
+          "the question mark is a control of its own beside each part: pressing it never ticks the part, and it works on hover, by keyboard and on touch")
     check(all(row["where"] in deck and row["help"] in deck for row in S["ask"]["stuck"]), "the deck pairs each place to be stuck with the same help as the tool's content file")
     stems = [stem["label"] for stem in S["own"]["stems"]]
     check([stem["id"] for stem in S["own"]["stems"]] == ["used", "changed", "decision"] and all(stem.get("hint") for stem in S["own"]["stems"]),
@@ -321,6 +331,7 @@ def main() -> int:
     check(all(ref in answers for ref in cited), "the answer sheet cites the evidence at the right slide numbers")
     parts = S["ask"]["parts"]
     check(all(part["name"] in answers and part["example"] in answers for part in parts), "the answer sheet lists the six parts of the prompt as the tool does")
+    check(all(part["recap"] in answers for part in parts), "the answer sheet gives the reminder behind each part's question mark as the tool shows it")
     replies = [r["label"] for r in S["ask"]["replies"].values()]
     check(len(replies) == 6 and all(label in answers for label in replies), "the answer sheet lists every kind of reply the tool can show")
 
@@ -360,7 +371,7 @@ def main() -> int:
     check("fetch(" not in tool_source("components/Review.tsx", "components/Own.tsx"), "Review and Own do not call the model: the agent's code is fixed")
     ask_source = tool_source("components/Ask.tsx")
     check("exerciseText" not in ask_source and "Add the assignment" not in ask_source, "nothing pastes the assignment or the code into the student's prompt for them")
-    check("isWholeFunction(text) ? <HandedCode" in ask_source and "[code]" not in ask_source and "Bars count={Math.min" not in ask_source, "code in a reply is always shown; only a whole function is marked in red as the answer")
+    check("isWholeFunction(text) ? <HandedCode" in ask_source and "[code]" not in ask_source and "Bars count={Math.min" not in ask_source, "code in a reply is always shown; only a whole function gets the red pen's loop as the answer")
     parts_source = tool_source("lib/parts.ts")
     check("const gaveCode = isWholeFunction(text);" in parts_source, "a reply counts as handing over the code only when it writes out a whole function")
     check("L.failed" in tool_source("components/Ask.tsx") and "<IllustratedReply kind={replyKind(" in tool_source("components/Ask.tsx"), "if a live call fails, Ask falls back to the illustrated reply")
@@ -399,6 +410,22 @@ def main() -> int:
     check(all(f"<Turn think>" in views[v] for v in ("AskBefore", "AskAfter")), "the questions after each Ask reply are marked \"Think about it\", not as something to write")
     check(all(f"{c} {{" in styles or f"{c}{{" in styles for c in (".scene", ".sheet", ".reply-body", ".turn", ".mine", ".agent-code")) and "sign-laptop" in tool_source("components/ui.tsx"),
           "the situation, the work, what the AI says, the student's turn and their own work each have their own look; a turn carries the slides' laptop sign")
+    exercise = tool_source("components/ui.tsx").split("export function Exercise")[1].split("\nexport function")[0]
+    check("t.handout.heading" in exercise and "t.handout.task" in exercise and "t.rules" in exercise and "t.policy" in exercise and not re.search(r"t\.(intro|about|title|stuck)\b", exercise) and "var(--serif)" in styles.split(".sheet {")[1].split("}")[0],
+          "the assignment is its handout and nothing about the student: a printed sheet with its own heading, what to write, the rules and the line about AI")
+    check("S.current.about" in views["AskBefore"].split("<Exercise")[0] and all('<Exercise task="current"' in views[v] for v in ("AskBefore", "ReviewBefore", "OwnBefore"))
+          and all('<Exercise task="next"' in body for body in (views["AskAfter"], after_review, views["OwnAfter"])),
+          "every screen shows the handout of the assignment it is on, apart from the situation, which is said beside \"you\"")
+    pen = tool_source("components/pen.tsx")
+    check("<PenNote" in screens["Ask"] and "<PenLoop>" in screens["Ask"] and "<PenUnder>" in screens["Ask"] and "<PenSide>" in screens["Ask"] and all(rule in styles for rule in ("--pen:", ".pen-note {", ".pen-under {")) and "var(--handwriting)" in styles
+          and "handed-label" not in screens["Ask"] + styles and '"tag "' not in screens["Ask"],
+          "what kind of reply the AI gave is written on the reply by hand, in red pen (a loop round a whole function, a line under a question, a bracket beside an explanation), not as a heading above it")
+    check("S.ask.chat.you" in screens["Ask"] and screens["Ask"].index("S.ask.chat.you") < screens["Ask"].index("{reply}\n    </div>"), "Ask shows the exchange as a chat: the student's own prompt as their message, then the AI's reply")
+    check('tick={Boolean(good) && task === "next"}' in screens["Ask"] and "aria-hidden" in pen and "sr-only" in pen,
+          "before the lesson the pen says what a reply is and never ticks it; its drawings are skipped by screen readers, and its note is read out as a note")
+    marks = [r.get("mark", "") for r in S["ask"]["replies"].values()]
+    check(sum(1 for m in marks if m) == 5 and not re.search(r"\b(you should|your prompt|wrong|bad|good|right)\b", " ".join(marks), flags=re.I) and all(word in cur["replies"]["tutorJargon"] for word in cur["replies"]["jargon"]) and all(word in nxt["replies"]["tutorJargon"] for word in nxt["replies"]["jargon"]),
+          "the pen's second line says what it marked on the reply, never whether the student's prompt was right; the words it rings are in the question")
     shell = tool_source("components/Practice.tsx")
     ui = tool_source("components/ui.tsx")
     check(all(rule in styles for rule in ("--current:", "--next:", ".work.current", ".work.next")) and "<Now habit=" in shell and '"sheet-" + task' in ui

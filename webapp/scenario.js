@@ -28,6 +28,12 @@ const SCENARIO = {
     when: "before the lesson",
     title: "Your current assignment: quiz average",
     intro: "Your current assignment is a small gradebook program. The course drops each student's lowest quiz. Write quiz_average(scores).",
+    /* The tool keeps two things apart that `intro` says in one breath on the slide. `about` is the situation:
+       it is said beside "you", in the blue-grey panel. `handout` is the assignment itself, as the course
+       would give it out: it is printed on the sheet of paper, with the rules and the line about AI below.
+       Together they are `intro`, word for word, and the check holds them to that. */
+    about: "Your current assignment is a small gradebook program.",
+    handout: { heading: "Quiz average", task: "The course drops each student's lowest quiz. Write quiz_average(scores)." },
     rules: [
       "Return the average of the quiz scores with the lowest one left out, rounded to one decimal.",
       "A student with one quiz gets that score. A student with none gets 0.0.",
@@ -50,6 +56,8 @@ const SCENARIO = {
       done: "Done. It drops the lowest quiz and returns the average.",
       wrongPlace: "What does it mean to take the average of a list of numbers?",
       tutorJargon: "Should quiz_average be pure with respect to its argument, or is in-place mutation of the sequence acceptable here?",
+      /* The words in that question that a second course has not taught yet. The pen rings them. */
+      jargon: ["pure", "in-place mutation"],
       tutorPlain: "After the average has been worked out, should the list of scores it was given look any different from before? Why?"
     }
   },
@@ -59,6 +67,8 @@ const SCENARIO = {
     when: "after the lesson",
     title: "Your next assignment: letter grades",
     intro: "The gradebook now turns each student's final percentage into a letter. Write letter_grade(percent).",
+    /* All of `intro` is the assignment, so all of it is on the handout. */
+    handout: { heading: "Letter grades", task: "The gradebook now turns each student's final percentage into a letter. Write letter_grade(percent)." },
     rules: [
       "80 or more is an A, 70 or more a B, 60 or more a C, 50 or more a D. Anything lower is an F.",
       "The percentage is a number from 0 to 100, with one decimal.",
@@ -91,6 +101,7 @@ const SCENARIO = {
       done: "Done. It turns the percentage into a letter.",
       wrongPlace: "What is a percentage, and how is one worked out?",
       tutorJargon: "Should each branch test a closed or a half-open interval at its boundary?",
+      jargon: ["closed", "half-open interval"],
       tutorPlain: "Before you write the other checks: 85.0 gets past your F check. Which check should stop it next, and what should it compare?"
     }
   },
@@ -113,41 +124,51 @@ const SCENARIO = {
     stuckHere: 1,
 
     /* The examples are one student's prompt for your current assignment, shown in the lesson. Students then
-       write their own, for the next assignment. */
+       write their own, for the next assignment.
+       `recap` is what the question mark beside a part shows while they write: what the part is for and why
+       the AI needs it, for a student who has forgotten. It must not be a sentence to copy. It is never the
+       example, and it is worded so that no part's `pattern` finds anything in it: pasting a recap into the
+       prompt ticks nothing. The check holds it to that. */
     parts: [
       {
         id: "difficulty",
         name: "Where you are stuck",
+        recap: "The exact point where your own work stops. Without it, the AI starts from the beginning, or from the wrong place.",
         example: "I understand what quiz_average should return, but I cannot plan how to leave the lowest quiz out.",
         pattern: "\\b(stuck|struggl\\w*|confus\\w*|trouble|difficult\\w*)\\b|\\bI (do not|don't|dont|cannot|can't|cant|can not) (know|understand|see|figure|work out|get|plan|tell)\\b|\\b(not sure|unsure|no idea) (how|what|why|where)\\b|\\bhow (do|can|should|would) I\\b"
       },
       {
         id: "context",
         name: "What you have",
+        recap: "The task as it was set, and what you have written for it so far. The AI cannot help with work it has not seen.",
         example: "Here is the assignment, and my code so far.",
         pattern: "quiz_average|letter_grade|\\bquiz(zes)?\\b|\\bgradebook\\b|\\blowest\\b|\\bletter grades?\\b|\\bcut-?offs?\\b|\\b80 or more\\b|\\b(lab|assignment) (exercise|handout|instructions)\\b|\\bhere is the (lab|assignment)\\b|\\bmy code\\b|\\bdef \\w+\\("
       },
       {
         id: "role",
         name: "Who the AI should be",
+        recap: "The part you want the AI to play. Left to itself it is an assistant, and an assistant finishes the job for you.",
         example: "Be my tutor for a first-year programming course.",
         pattern: "\\b(tutor|teacher|teaching assistant|coach|mentor|instructor)\\b|\\b(act|behave) (as|like)\\b|\\byou are (a|an|my)\\b"
       },
       {
         id: "level",
         name: "Who you are",
+        recap: "How much you already know. It sets how hard the AI's words and its Python will be.",
         example: "This is my second programming course, so use plain words and only basic Python.",
         pattern: "\\b(beginner|novice|first[- ]year|second[- ]year|new to (python|programming|coding)|csc ?[12]\\d\\d|keep it simple|basic python|(simple|plain) (words|terms|language|syntax))\\b|\\bmy (first|second|1st|2nd) (programming |cs |coding |python )?(course|class)\\b|\\bI('m| am) (a |an |in |just |still |only )?(student|learning|starting|first|second)"
       },
       {
         id: "protocol",
         name: "The help you want",
+        recap: "The form the help should take, fitted to the point where your work stops. It is what keeps the reasoning yours.",
         example: "Break it into three or four steps and ask me one guiding question at a time.",
         pattern: "\\bone (question|step|hint|thing) at a time\\b|\\bguiding questions?\\b|\\bask me\\b|\\bquiz me\\b|\\bhints?\\b|\\bstep[- ]by[- ]step\\b|\\bwalk me through\\b|\\bwait for (my|me)\\b|\\bsocratic\\b|\\bexample (input|output|of)\\b|\\b(similar|different) (problem|example|task|question|exercise)\\b|\\bexplain\\b"
       },
       {
         id: "guardrail",
         name: "What it must not give you",
+        recap: "What the AI should hold back. It is the part people most often leave out, and then the finished work is handed over.",
         example: "Do not write the function for me or show me finished code.",
         pattern: "\\b(do not|don't|dont|never|without|not)\\s+(just\\s+|simply\\s+)?(give|giving|provide|providing|write|writing|show|showing|reveal|revealing|tell|telling|include|including|hand|handing)\\b[^.?!]{0,60}\\b(solution|answer|code|function)\\b|\\bno\\s+(full\\s+|complete\\s+|final\\s+|direct\\s+|finished\\s+)?(solution|answer|code)\\b|\\binstead of\\s+(just\\s+)?(giving|providing|writing|showing)\\b"
       }
@@ -155,20 +176,35 @@ const SCENARIO = {
 
     /* What each kind of prompt tends to get. Illustrations, chosen in this order: no guardrail,
        no kind of help, no context, no difficulty, no level, everything. What a reply says about the
-       task itself (its last line, or its question) comes from the task's own `replies`. */
+       task itself (its last line, or its question) comes from the task's own `replies`.
+       The reply is shown as the AI's message in a chat. What kind of reply it was is not a heading above
+       it: it is written on the reply by hand, in red pen, the way a TA marks a page. `label` is that
+       note. `mark` is a second, smaller line under it, saying what the pen has marked: the function it
+       circled, the question it underlined, the words it ringed. Both say what the reply is, never
+       whether the student's prompt was right. */
     replies: {
-      code: { label: "It hands you the code solution", lines: ["Sure! Here is the function:"] },
-      lecture: { label: "It gives you a lecture", lines: ["Great question! There are several things to consider here."], skeleton: 6, after: "Let me know if you would like me to go deeper on any of these." },
-      noContext: { label: "It has to ask what the exercise is", lines: ["Happy to help. Can you paste the exercise and what you have so far?"] },
-      wrongPlace: { label: "It tutors you, starting in the wrong place", lines: ["Sure, one step at a time. First question:"] },
-      tutorJargon: { label: "It asks you a question, pitched too high", lines: ["Let's reason about the plan. First question:"] },
+      code: { label: "It hands you the code solution", mark: "The whole answer, written for you", lines: ["Sure! Here is the function:"] },
+      lecture: { label: "It gives you a lecture", mark: "A lot to read, and nothing for you to work out", lines: ["Great question! There are several things to consider here."], skeleton: 6, after: "Let me know if you would like me to go deeper on any of these." },
+      noContext: { label: "It has to ask what the exercise is", mark: "It cannot see your assignment or your code", lines: ["Happy to help. Can you paste the exercise and what you have so far?"] },
+      wrongPlace: { label: "It tutors you, starting in the wrong place", mark: "It had to guess where to start", lines: ["Sure, one step at a time. First question:"] },
+      tutorJargon: { label: "It asks you a question, pitched too high", mark: "Would you know these words?", lines: ["Let's reason about the plan. First question:"] },
       tutorPlain: { label: "It asks you a question, where you are stuck", lines: ["Happy to help you plan this, one step at a time. First question:"] }
+    },
+    /* The chat: the student's message, then the AI's. */
+    chat: {
+      you: "You asked the AI",
+      ai: "The AI (an illustration)",
+      heading: "What a prompt like yours usually gets",
+      /* Read out by a screen reader before the pen's note, which sighted students know by its handwriting. */
+      note: "A note on this reply, in red pen: "
     },
     /* Wording used only when the app has an API key. Ask then gets its replies from Claude.
        Without a key, the tool shows the illustrations above. */
     live: {
-      who: "AI reply (Claude, live)",
+      who: "Claude",
+      heading: "What your prompt got",
       waiting: "Waiting for the reply…",
+      /* The pen's note on a live reply, and the smaller line under it (only a whole function has one). */
       labels: { gave: "It handed you the code solution", asked: "It asked you a question", told: "It gave you an explanation" },
       handed: "The whole answer, written for you",
       failed: "The live reply did not arrive. This is an illustration of what a prompt like yours gets.",

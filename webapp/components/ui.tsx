@@ -44,8 +44,9 @@ export function Art({ name, height }: { name: ArtName; height: number }) {
    - which piece of work it is on (Now, Work): the current assignment in blue, the next in green, each with its
      hand-drawn sheet from the slides (no bars and no badges);
    - the situation (Head): what is happening to you, on a blue-grey panel with you drawn beside it;
-   - the work (Exercise): the current or the next assignment as you would get it, on a sheet of paper, titled in its colour;
+   - the work (Exercise): the assignment itself, and nothing about you: its handout, printed on a sheet of paper;
    - what the AI or the agent says (the reply bubbles in Ask and Review): violet, next to the robot;
+   - what kind of reply the AI gave (pen.tsx): written on the reply by hand, in red pen;
    - your turn (Turn): yellow with the laptop sign, as on the slides; "think about it" has a thinking sign;
    - for comparison (ForComparison): earlier work or an example from the lesson, only to look at. It is shut
      until opened, dashed, and says which piece of work it comes from.
@@ -165,17 +166,30 @@ export function Field({ name, label, rows = 4, single, placeholder, onChange }: 
 
 export type Task = "current" | "next";
 
-/* The current or the next assignment, as the student reads it: a sheet of paper, titled in its colour beside its sheet. */
-export function Exercise({ task }: { task: Task }) {
+/* The current or the next assignment, as the course hands it out: a printed sheet of paper with a folded
+   corner, in a book typeface, with its own heading, what to write, the rules, and the line about AI at
+   its foot. Nothing on it is about the student: who they are and what they are doing is the situation
+   (Head), in the panel above. Its heading is in the assignment's colour, beside its hand-drawn sheet.
+   With `fold` it is shut until opened, for screens where the student has already read it twice. */
+const HANDOUT = "Assignment handout";
+export function Exercise({ task, fold }: { task: Task; fold?: boolean }) {
   const t = S[task];
-  return (
-    <div className={"card sheet " + task}>
-      <h3 className="sheet-title"><Art name={("sheet-" + task) as ArtName} height={34} />{t.title}</h3>
-      <p>{t.intro}</p>
+  const top = (
+    <>
+      <span className="sheet-kicker">{HANDOUT}</span>
+      <span className="sheet-title"><Art name={("sheet-" + task) as ArtName} height={38} />{t.handout.heading}</span>
+    </>
+  );
+  /* A call such as quiz_average(scores) is set as code, as a handout would. */
+  const body = (
+    <div className="sheet-body">
+      <p>{(t.handout.task as string).split(/(\w+\([\w, ]*\))/).map((piece, i) => (i % 2 ? <code key={i}>{piece}</code> : piece))}</p>
       <ul>{t.rules.map((rule: string) => <li key={rule}>{rule}</li>)}</ul>
-      <p className="muted small">{t.policy}</p>
+      <p className="sheet-policy">{t.policy}</p>
     </div>
   );
+  if (fold) return <details className={"sheet " + task}><summary>{top}<span className="sheet-open">Open the handout</span></summary>{body}</details>;
+  return <section className={"sheet " + task} aria-label={HANDOUT}><h3>{top}</h3>{body}</section>;
 }
 
 /* Numbered lines of code. With onPick, each line is a button. `flaws` are drawn in red, `changed` in teal

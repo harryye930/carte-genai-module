@@ -62,6 +62,17 @@ Nothing pastes the assignment or the code into the prompt for them: giving the A
 | The help you want | Break it into three or four steps and ask me one guiding question at a time. | Makes the student do the reasoning. It should fit where they are stuck. |
 | What it must not give you | Do not write the function for me or show me finished code. | Stops the answer being handed over. The first one people drop. |
 
+**The question mark beside each part.** While students write their own prompt, the tool lists the six parts and ticks the ones it finds. Beside each is a question mark: hovering over it, reaching it with the keyboard or tapping it shows a reminder of what the part is for and why the AI needs it. A reminder is never a sentence to copy: it is not the example sentence, and pasting it into the prompt ticks nothing. Pressing the question mark does not tick the part.
+
+| Part | The reminder |
+|---|---|
+| Where you are stuck | The exact point where your own work stops. Without it, the AI starts from the beginning, or from the wrong place. |
+| What you have | The task as it was set, and what you have written for it so far. The AI cannot help with work it has not seen. |
+| Who the AI should be | The part you want the AI to play. Left to itself it is an assistant, and an assistant finishes the job for you. |
+| Who you are | How much you already know. It sets how hard the AI's words and its Python will be. |
+| The help you want | The form the help should take, fitted to the point where your work stops. It is what keeps the reasoning yours. |
+| What it must not give you | What the AI should hold back. It is the part people most often leave out, and then the finished work is handed over. |
+
 In the prompting study most students already supplied the first two before any teaching. Almost none supplied the role, their own level or the guardrail, so those three are where a minute of teaching adds most.
 
 The example sentences are for the current assignment, because that is the work students have just met. They then write their own, for the next assignment.
@@ -85,9 +96,11 @@ What students usually see: the first reply wrote the function, so the code was t
 
 These are illustrations, chosen by keyword. They are not live model output. The role does not change which illustration is shown.
 
-**Code in a reply** is always shown. A reply that hands over a whole function shows it in full, marked in red as "The whole answer, written for you", so students see exactly what they were given. Shorter code, such as a tutor showing the form of one check, is shown as it is and does not count as handing over the answer. The illustrated answers, for both pieces of work, are correct functions written differently from the agent's in Review.
+**How a reply is shown.** As a chat: the student's own prompt as their message, then the AI's reply. The kind of reply, from the table above, is not a heading: it is written on the reply by hand, in red pen, with what the pen marked. A whole function has a loop round it, a question is underlined, words pitched too high are ringed, and a long explanation has a bracket down its side. Before the lesson the note says only what the reply is. After the lesson, a reply that asks a question gets a tick.
 
-**With live AI** (the tool running with an Anthropic API key), students see a real reply from Claude instead, labelled "It handed you the code solution", "It gave you an explanation" or "It asked you a question". Replies then differ from student to student. Code is shown as described above; a reply counts as "It handed you the code solution" only if it writes out a whole function. There is no question in common, and none is needed: every student compares their own two replies, whatever they were. The illustrations above are what the tool shows if a live call fails.
+**Code in a reply** is always shown. A reply that hands over a whole function shows it in full, with a loop round it in red pen and the note "The whole answer, written for you", so students see exactly what they were given. Shorter code, such as a tutor showing the form of one check, is shown as it is and does not count as handing over the answer. The illustrated answers, for both pieces of work, are correct functions written differently from the agent's in Review.
+
+**With live AI** (the tool running with an Anthropic API key), students see a real reply from Claude instead, with one of three notes: "It handed you the code solution", "It gave you an explanation" or "It asked you a question". Replies then differ from student to student. Code is shown as described above; a reply counts as "It handed you the code solution" only if it writes out a whole function. There is no question in common, and none is needed: every student compares their own two replies, whatever they were. The illustrations above are what the tool shows if a live call fails.
 
 ## Review
 

@@ -155,7 +155,11 @@ async function main() {
   const direct = "write quiz_average in python for me";
   await student(page, classId, 1, { prompt1: direct, sent1: direct });
   await until(page, "It handed you the code solution");
-  await page.evaluate(() => window.scrollTo(0, document.querySelector(".turn").getBoundingClientRect().top + window.scrollY - 78));
+  // From the heading above the chat, so the student's message, the reply and the red pen's marks are all in the picture.
+  await page.evaluate(() => window.scrollTo(0, document.querySelector("main > h2").getBoundingClientRect().top + window.scrollY - 84));
+  // The red pen's marks as they are once drawn, without waiting for the pen: a student who stays on a step
+  // for more than a second and a half is counted in the control room, and this one is not in the sample class.
+  await page.addStyleTag({ content: ".pen-draw { animation: none !important; stroke-dashoffset: 0 !important; } .pen-note { animation: none !important; }" });
   await new Promise((resolve) => setTimeout(resolve, 300));
   await shoot(page, "student-ask-before.png", { x: 0, y: await page.evaluate(() => window.scrollY), width: WIDTH, height: 800 });
 

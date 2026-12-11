@@ -4,7 +4,7 @@
    After it, on the next assignment: three lines written from the log, and the log to keep. No model is called. */
 import { logText } from "@/lib/log";
 import type { TextKey } from "@/lib/state";
-import { CopyButton, Field, ForComparison, Head, Pause, S, Turn, usePractice } from "./ui";
+import { CopyButton, Exercise, Field, ForComparison, Head, Pause, S, Turn, usePractice } from "./ui";
 
 const STEMS = S.own.stems as { id: string; label: string; example: string; hint?: string }[];
 
@@ -14,6 +14,8 @@ export function OwnBefore() {
       <Head title="Hand in your current assignment" art="you-note">
         <p className="lead">{S.own.before}</p>
       </Head>
+      {/* The handout asks for this note in its last line. Students have read it twice by now, so it is folded. */}
+      <Exercise task="current" fold />
       <Turn>
         <Field name="note1" label="Write your AI-use note" rows={3} />
       </Turn>
@@ -29,6 +31,7 @@ export function OwnAfter() {
       <Head title="Hand in your next assignment" art="you-cheer">
         <p className="lead">{S.own.after}</p>
       </Head>
+      <Exercise task="next" fold />
       <Turn>
         {STEMS.map((stem) => <Field key={stem.id} name={("own_" + stem.id) as TextKey} label={stem.label + (stem.hint ? " (" + stem.hint + ")" : "")} rows={2} />)}
         {/* Both are about your current assignment, one click away and marked with it, so they are not mistaken for the next assignment. */}

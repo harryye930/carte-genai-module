@@ -29,7 +29,7 @@ Each habit has two tasks. The one before its lesson uses the current assignment 
 
 | Habit | Before the lesson: the current assignment | After the lesson: the next assignment |
 |---|---|---|
-| Ask | Sends the prompt they would usually send and reads the reply; a function it hands over is shown in full, in red | Reads where they are stuck and their code so far (both given, since it is a scenario), writes a prompt with the six parts, copying in the assignment and the code themselves, sends it, then compares the reply with the one from before the lesson, without writing anything |
+| Ask | Sends the prompt they would usually send and reads the reply, shown as a chat; a function it hands over is shown in full, with a loop round it in red pen | Reads where they are stuck and their code so far (both given, since it is a scenario), writes a prompt with the six parts, copying in the assignment and the code themselves, sends it, then compares the reply with the one from before the lesson, without writing anything |
 | Review | Reads the agent's report and code, then hands it in or clicks the line they would change | Predicts what the code should do, with a hint and one more try; only then sees the code, clicks the line that does not match, sees the fix and decides what to do with the code |
 | Own | Writes their usual AI-use note | Writes three lines from their log, then copies the log |
 
@@ -45,7 +45,7 @@ A log beside the tasks keeps what the student did on the next assignment: the pr
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/student-start.png" alt="The start page: the three activities, each with its task before and after the lesson, and the log on the right"><br><sub>The start page. Each activity has a task before its lesson (blue: the current assignment) and one after (green: the next assignment).</sub></td>
-<td width="50%" valign="top"><img src="docs/screenshots/student-ask-before.png" alt="Ask before the lesson: the student's direct prompt, and the AI's reply handing over the whole function, marked in red"><br><sub>Ask, before the lesson. A direct ask gets the whole answer, marked in red as written for you.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/student-ask-before.png" alt="Ask before the lesson: the student's direct prompt as a chat message, and the AI's reply handing over the whole function, which has a loop round it in red pen and a handwritten note: It handed you the code solution"><br><sub>Ask, before the lesson. A direct ask gets the whole answer; the red pen circles it and says so.</sub></td>
 </tr>
 </table>
 
@@ -278,10 +278,11 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 
 - **The model is Claude Sonnet 5.5** (`claude-sonnet-5-5`), at low effort. Change it with `AI_MODEL`.
 - **The reply is honest.** The model is told only that it is a general assistant in a chat window, and it sees only what the student typed. It is not told about the lesson, so a direct ask gets a direct answer. A student who leaves out the exercise gets a reply that has to ask for it.
-- **Code in a reply is always shown.** A block that writes out a whole function is the answer handed over, so it is marked in red as "The whole answer, written for you". Shorter code, such as a tutor showing the form of one check, is shown as it is. Only a whole function makes the label "It handed you the code solution".
+- **The exchange is shown as a chat:** the student's prompt as their message, then Claude's reply as Claude wrote it, prose and code together. While the reply is being written it is shown as it comes.
+- **Code in a reply is always shown.** A block that writes out a whole function is the answer handed over, so once the reply is finished the red pen draws a loop round it and writes "The whole answer, written for you". Shorter code, such as a tutor showing the form of one check, is shown as it is. Only a whole function gets the note "It handed you the code solution".
 - **The reply's Markdown is shown properly** (bold, lists), using `react-markdown`.
-- **The label on a reply** ("It handed you the code solution", "It asked you a question", "It gave you an explanation") is worked out from the reply's text: code first, otherwise whether it contains a question.
-- **The check of the six parts** is a separate call, made only for the prompt for the next assignment and only when the student presses Check my prompt. It returns which parts are present and one short tip. Students can still correct it by clicking a part. The prompt for the current assignment is not checked: the parts have not been taught yet.
+- **The note on a reply** ("It handed you the code solution", "It asked you a question", "It gave you an explanation") is worked out from the reply's text: code first, otherwise whether it contains a question. It is written on the reply by hand, in red pen, with a mark that fits: a loop round each whole function, a line under each question, or a bracket down the side of an explanation. On the next assignment a reply that asked a question gets a tick; before the lesson the pen says what a reply is and never ticks it.
+- **The check of the six parts** is a separate call, made only for the prompt for the next assignment and only when the student presses Check my prompt. It returns which parts are present and one short tip. Students can still correct it by clicking a part. The question mark beside each part is separate from both checks: it shows a fixed reminder from `scenario.js` (`recap`), worded so that it is not a sentence to copy and so that pasting it into the prompt ticks nothing. The prompt for the current assignment is not checked: the parts have not been taught yet.
 - **There is no fixed question.** Real replies differ, so the task ends by asking each student to compare their own two replies. It is a reflection: nothing is written or sent.
 - **If a call fails or a limit is reached**, the tool says so and shows the illustration instead. The activity never stops.
 - **If the model declines a request**, the API retries it on the model Anthropic recommends (server-side fallback, a beta feature). If that also declines, the student sees the illustration.
@@ -335,13 +336,14 @@ The tool is styled to match the slide deck, so students see one thing, not two.
 - **Each piece of work has a colour:** the current assignment is blue and the next assignment green. Each also has a hand-drawn sheet of paper in its colour, the same drawing as on the slides. Every screen opens with that sheet beside a line naming the habit, when it is (before or after the lesson) and the piece of work it is on, in its colour; the assignment's own sheet, the comparison boxes and the log carry the same drawing. No bars and no badges. The log is about the next assignment only, so on a screen about the current assignment it is folded away. The slide deck uses the same two colours: a slide about one of the assignments names it at the top right, with its sheet, and slide 7 introduces both.
 - **Each kind of thing has its own look and label,** so a screen never runs together. The start page has a key.
   - *The situation* (what is happening to you): a blue-grey panel, with "you" drawn beside it.
-  - *The work* (the current or the next assignment): a white sheet of paper.
-  - *What the AI or the agent says*: a violet speech bubble beside the robot. The agent's code has a violet label.
+  - *The work* (the current or the next assignment): its handout, and nothing about the student. A printed sheet of paper with a folded corner, set in a book typeface where everything round it is sans-serif, headed "Assignment handout" with the assignment's own title in its colour; then what to write, the rules, and the line about AI at its foot. It is open on the Ask and Review screens, and folded on the Own screens, where students have read it twice.
+  - *What the AI or the agent says*: a violet speech bubble beside the robot. The agent's code has a violet label. In Ask the exchange is a chat: the student's prompt in a blue-grey bubble on the right, then the AI's reply.
+  - *What kind of reply the AI gave*, in Ask: written on the reply by hand, in red pen, the way a TA marks a page, not as a heading above it. A loop goes round a whole function that was handed over, a line under a question, a ring round words pitched too high, a bracket down the side of a long explanation; a short note in handwriting says what kind of reply it was. The handwriting is Kalam, a Google font that Next.js fetches when the app is built and serves from the app itself.
   - *Your own earlier work on the same piece of work* (your code so far): a soft blue-grey panel, the colour of "you".
   - *Your turn*: a pale yellow box with the slides' laptop sign. Everything the student types, chooses or presses is in one.
   - *Think about it*: the same yellow with a thinking sign, for a question to think about and not write down.
   - *For comparison* or *An example from the lesson*: anything on a screen that is not the work the screen is on, and not for the student to act on. It is shut until opened, with a dashed edge in the colour of the work it comes from, and its label names that work. On the next assignment these are the reply and the note from before the lesson, the lesson's example prompt and Student B's three lines (with Student B drawn beside them), all from the current assignment.
-- **No bars, pills, badges or soft shadows.** Nothing is marked by a coloured rule down its side. A block that needs setting apart gets a soft tint of its own colour instead: blue-grey for your own work, violet for the agent's code, teal for what it should do and for a right answer, orange for a hint, red for the answer you were handed; the fix has a thin teal outline. A kind of reply is said in coloured words, and the six parts are a plain checklist.
+- **No bars, pills, badges or soft shadows.** Nothing is marked by a coloured rule down its side. A block that needs setting apart gets a soft tint of its own colour instead: blue-grey for your own work, violet for the agent's code, teal for what it should do and for a right answer, orange for a hint; the fix has a thin teal outline. A kind of reply is said by the red pen, and the six parts are a plain checklist, each with a small question mark that opens a one-line reminder of what the part is for.
 - **The yellow bar** that says stop is solid marker yellow, so it stands out from the pale yellow of a turn.
 - There is no dark mode: the slides are white, and so is the tool.
 
@@ -355,7 +357,7 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 
 | File | What it holds |
 |---|---|
-| `scenario.js` | All the content: the current assignment and the next assignment, what to ask for instead of the answer, the six parts of the prompt, the agent's code for both, the prediction, the statement stems, and the time of each screen (`pace`). The app reads it, and the check compares it with the slides and the code. |
+| `scenario.js` | All the content: the current assignment and the next assignment (each with its `handout`), what to ask for instead of the answer, the six parts of the prompt, each kind of reply and the red pen's note on it, the agent's code for both, the prediction, the statement stems, and the time of each screen (`pace`). The app reads it, and the check compares it with the slides and the code. |
 | `lib/flow.ts` | The order of the screens |
 | `lib/claude.ts` | Everything that talks to Claude: the model, what it is told, the two calls. Server only. |
 | `lib/limits.ts` | The caps on calls to Claude, and the record of each call. Server only. |
@@ -376,7 +378,8 @@ To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-
 | `app/api/reply/route.ts`, `app/api/check/route.ts` | The two routes the browser calls for a live reply and a live check |
 | `components/Practice.tsx` | The frame: tabs, the current screen, the log, Back and Next |
 | `components/Ask.tsx`, `Review.tsx`, `Own.tsx` | The screens of each activity |
-| `components/ui.tsx` | Small shared pieces |
+| `components/ui.tsx` | Small shared pieces, among them the situation panel and the assignment handout |
+| `components/pen.tsx` | The red pen on an AI reply in Ask: the loop, the underline, the ring, the bracket and the handwritten note, each drawn to fit what it marks |
 | `.env.example` | A template for `.env.local`, which holds the API key and is never shared |
 | `proxy.ts` | With sign-in on, sends anyone not signed in to Weblogin, before any page or call |
 | `lib/session.ts` | Whether sign-in is on, and the signed cookie that says who is signed in. Server only. |

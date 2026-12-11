@@ -64,7 +64,10 @@ function Start({ present }: { present: boolean }) {
         <div className="sheet next"><p className="sheet-title"><Art name="sheet-next" height={34} /><Work task="next" /></p><p>After each lesson. Practise what you just learned, on new work. Your log is about this one.</p></div>
         <p className="key-head">Who</p>
         <div className="scene"><div><p className="label">You</p><p>What is happening to you, and what you wrote.</p></div></div>
-        <div className="reply-body"><p className="who">The AI</p><p>What the AI or the agent says to you.</p></div>
+        <div className="reply-body"><p className="who">The AI</p><p>What the AI or the agent says to you.</p>
+          {/* Written on the AI's reply, as it is on the Ask screens. */}
+          <p className="pen-note"><span className="pen-words"><span className="pen-label">In red pen</span><span className="pen-mark">Our note on what kind of reply it was</span></span></p>
+        </div>
         <p className="key-head">What to do</p>
         <div className="turn"><Art name="sign-laptop" height={36} /><div><p className="label">Your turn</p><p>Something for you to do.</p></div></div>
         <div className="turn"><Art name="sign-think" height={36} /><div><p className="label">Think about it</p><p>Nothing to write. Just think.</p></div></div>

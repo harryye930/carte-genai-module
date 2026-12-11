@@ -2,8 +2,8 @@
    teal for what matters, and the same hand-drawn characters. Unlike the slides, each screen holds
    several kinds of thing at once, so each kind has its own look and a label, in the drawings' colours:
    the situation (the blue-grey of "you"), the work (a sheet of paper), what the AI says (the robot's
-   violet), and your turn (the yellow of the slides' task box, with the same sign). No pills, badges
-   or shadows. */
+   violet), and your turn (the yellow of the slides' task box, with the same sign). What the tool says
+   about an AI reply is written on the reply in red pen, by hand. No pills, badges or shadows. */
 
 :root {
   color-scheme: light;
@@ -30,7 +30,10 @@
   --next-tint: #eef6e8;
   --orange-tint: #fdf1e6;
   --grey-tint: #f4f5f7;
+  --pen: #c8322b;      /* the red pen that marks an AI reply: the red of the drawings, a little brighter than the text red */
   --font: Calibri, Carlito, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", Times, serif;  /* print: the assignment handout */
+  --handwriting: var(--hand), "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;  /* --hand is set in app/layout.tsx */
   --mono: "Courier New", Courier, monospace;
 }
 
@@ -93,14 +96,35 @@ main > * + * { margin-top: 22px; }
 .scene .label { color: var(--you); }
 .scene .art { margin-top: 4px; }
 
-/* The work: the current or the next assignment, as a white sheet of paper, with the edge of a second sheet
-   behind it (two hard lines, not a soft shadow). */
-.sheet { background: #fff; border: 1.5px solid var(--paper-line); border-radius: 3px; padding: 18px 24px 20px; margin-right: 6px;
-  box-shadow: 5px 5px 0 -1.5px #fff, 5px 5px 0 0 var(--paper-line); }
-.sheet h3 { font-size: 19px; }
-.sheet.current h3 { color: var(--current); }
-.sheet.next h3 { color: var(--next); }
-.sheet .label { color: var(--grey); }
+/* The work: the assignment's handout, and nothing about you. A printed sheet of paper: white, in a book
+   typeface where everything round it is plain sans-serif, with its top corner folded over and the edge
+   of a second sheet behind it (hard lines, not a soft shadow). Its heading is in the assignment's colour. */
+.sheet { position: relative; display: block; background: #fff; border: 1.5px solid var(--paper-line); border-radius: 2px; padding: 20px 34px 22px 30px; margin-right: 6px;
+  font-family: var(--serif); font-size: 0.97em; box-shadow: 5px 5px 0 -1.5px #fff, 5px 5px 0 0 var(--paper-line); }
+/* The folded corner: the page's white where the corner was, a crease, and the underside of the paper. */
+.sheet::before { content: ""; position: absolute; top: -1.5px; right: -1.5px; width: 30px; height: 30px;
+  background: linear-gradient(to bottom left, #fff calc(50% - 1px), var(--paper-line) calc(50% - 1px), var(--paper-line) calc(50% + 0.5px), var(--grey-tint) calc(50% + 0.5px));
+  border-left: 1.5px solid var(--paper-line); border-bottom: 1.5px solid var(--paper-line); }
+.sheet h3, .sheet summary { font: inherit; color: var(--ink); list-style: none; cursor: default; }
+.sheet summary::-webkit-details-marker { display: none; }
+/* What kind of paper this is, in small spaced capitals, as at the head of a printed handout. */
+.sheet-kicker { display: block; font-family: var(--font); font-size: 0.72em; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--grey); }
+.sheet .sheet-title { font-size: 1.5em; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+.sheet.current .sheet-title { color: var(--current); }
+.sheet.next .sheet-title { color: var(--next); }
+.sheet-body { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.sheet-body > * + * { margin-top: 8px; }
+.sheet-body ul { margin: 8px 0 0; padding-left: 24px; }
+.sheet-body li + li { margin-top: 5px; }
+.sheet-body code { font-family: var(--mono); font-size: 0.92em; font-weight: 700; }
+/* The line about AI: the foot of the handout, under a short rule. */
+.sheet-policy { font-style: italic; color: var(--grey); font-size: 0.92em; padding-top: 10px; margin-top: 14px !important; background: linear-gradient(var(--line), var(--line)) no-repeat 0 0 / 72px 1px; }
+/* Folded, on a screen where the student has read it before: its heading, and a line to open it. */
+details.sheet summary { cursor: pointer; }
+.sheet-open { display: block; font-family: var(--font); font-size: 0.9em; font-weight: 700; color: var(--teal); margin-top: 6px; }
+.sheet-open::before { content: "\25B8"; display: inline-block; width: 20px; }
+details.sheet[open] .sheet-open { display: none; }
+details.sheet > .sheet-body { margin-top: 12px; }
 
 /* Your own earlier work: your code so far, the note you wrote. A soft panel in the blue-grey of "you": no bars. */
 .mine { background: var(--you-tint); border-radius: 12px; padding: 12px 18px 14px; }
@@ -193,6 +217,14 @@ button.choice.on:disabled { color: var(--teal); }
 .chip.yes { color: var(--teal); font-weight: 700; }
 .chip.no { color: var(--quiet); }
 .chip:hover span:last-child { text-decoration: underline; }
+/* A part, and beside it a question mark that reminds you what the part is for. The reminder is a small
+   note that opens under the part, over whatever is below: white, with the thin edge of a field, no shadow. */
+.chip-row { position: relative; display: flex; align-items: baseline; gap: 8px; }
+.recap-button { flex: none; width: 1.4em; height: 1.4em; padding: 0; border: 1.5px solid var(--edge); border-radius: 50%; background: #fff; color: var(--grey); font-size: 0.8em; font-weight: 700; line-height: 1; }
+.recap-button:hover, .chip-row.open .recap-button { border-color: var(--teal); color: var(--teal); }
+.recap { display: none; position: absolute; z-index: 1; top: calc(100% + 2px); left: 26px; right: 0; background: #fff; border: 1.5px solid var(--edge); border-radius: 8px; padding: 8px 12px 9px; font-size: 0.86em; line-height: 1.4; font-weight: 400; color: var(--ink); }
+.recap-button:hover + .recap, .recap-button:focus-visible + .recap, .chip-row.open .recap { display: block; }
+.chip-row.hushed .recap { display: none; }
 
 /* What the AI or the agent says: the robot from the slides on the left, a violet speech bubble on the right. */
 .reply { display: flex; gap: 14px; align-items: flex-start; }
@@ -211,7 +243,7 @@ button.choice.on:disabled { color: var(--teal); }
 .agent-code > .label { color: var(--violet); padding-left: 12px; margin-bottom: 4px; }
 /* The agent's test file, opened with a click inside its bubble. */
 details.tests summary { color: var(--violet); }
-/* What kind of reply it was. Coloured words, not a badge. */
+/* A verdict on the student's own answer, in Review. Coloured words, not a badge. */
 .tag { font-weight: 700; }
 .tag.good { color: var(--teal); }
 .tag.bad { color: var(--red); }
@@ -227,11 +259,42 @@ details.tests summary { color: var(--violet); }
 .md li + li { margin-top: 3px; }
 .md h1, .md h2, .md h3, .md h4 { font-size: 19px; line-height: 1.4; font-weight: 700; }
 .md code { font-family: var(--mono); font-size: 0.9em; }
-/* The answer the student was handed on the current assignment, shown in full and marked in red. */
-.handed { background: var(--red-tint); border-radius: 10px; padding: 10px 16px 12px; }
-.handed-label { font-size: 15px; font-weight: 700; color: var(--red); font-family: var(--font); }
-.handed pre { margin: 6px 0 0; font-family: var(--mono); font-size: 16px; line-height: 1.55; white-space: pre; overflow-x: auto; color: var(--ink); }
-.md pre.snippet { margin: 0; font-family: var(--mono); font-size: 16px; line-height: 1.55; white-space: pre; overflow-x: auto; background: var(--grey-tint); border-radius: 8px; padding: 8px 14px; }
+/* Code in a reply, as a chat shows it: a white block inside the violet bubble, whoever wrote it and
+   however much of the answer it is. The pen, not the block, says when it is the whole answer. */
+pre.snippet { margin: 0; font-family: var(--mono); font-size: 0.86em; line-height: 1.55; white-space: pre; overflow-x: auto; background: #fff; border-radius: 8px; padding: 10px 16px; color: var(--ink); }
+
+/* ---------- the red pen on an AI reply (components/pen.tsx) ---------- */
+
+/* The drawn marks lie over what they mark and never get in the way of selecting or scrolling it. */
+.pen-svg { position: absolute; overflow: visible; pointer-events: none; }
+.pen-svg path { fill: none; stroke: var(--pen); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* A loop round a whole function, or round a word or two in a sentence. */
+.pen-loop { position: relative; margin: 22px 2px 14px; }
+.pen-loop.inline { display: inline-block; white-space: nowrap; margin: 0 3px; }
+.pen-loop.inline .pen-svg path { stroke-width: 2.2; }
+/* A bracket down the side of a long explanation. */
+.pen-side { position: relative; padding-right: 34px; }
+/* A line under a question: a slightly uneven stroke that follows the words on to the next line. */
+.pen-under { padding-bottom: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='8' viewBox='0 0 160 8'%3E%3Cpath d='M0 4.2 C22 2.2 44 6.2 80 4 S138 2.4 160 4.2' fill='none' stroke='%23c8322b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 100% / 160px 8px; }
+/* The note, in handwriting, set to the right like a comment squeezed in beside the text, and not quite level. */
+.pen-note { display: flex; justify-content: flex-end; align-items: flex-start; gap: 6px; margin: 6px 4px 2px 0 !important; color: var(--pen); font-family: var(--handwriting); line-height: 1.2; transform: rotate(-1.6deg); transform-origin: 100% 50%; }
+.pen-note .pen-sign { position: static; flex: none; margin-top: -8px; }
+.pen-words { display: block; }
+.pen-label { display: block; font-size: 1.4em; font-weight: 700; }
+.pen-mark { display: block; font-size: 1.14em; }
+/* The pen draws its line, then writes. */
+.pen-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pen-draw 0.9s ease-out 0.2s forwards; }
+.pen-loop.inline .pen-draw { animation-duration: 0.45s; }
+.reply .pen-note { animation: pen-write 0.4s ease-out 0.9s both; }
+@keyframes pen-draw { to { stroke-dashoffset: 0; } }
+@keyframes pen-write { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pen-draw { animation: none; stroke-dashoffset: 0; }
+  .reply .pen-note { animation: none; }
+}
+/* Read by a screen reader, not shown. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Review ---------- */
 
@@ -271,7 +334,6 @@ details > * + * { margin-top: 8px; }
 .key { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; }
 .key .key-head { grid-column: 1 / -1; font-size: 15px; font-weight: 700; color: var(--grey); margin-top: 8px; }
 .key .key-head:first-child { margin-top: 0; }
-.key .sheet { margin-right: 6px; }
 .key .compare { border: 2px dashed var(--current); border-radius: 10px; }
 .key > div { padding: 10px 14px; font-size: 17px; }
 .key > div > * + * { margin-top: 2px; }
@@ -280,6 +342,9 @@ details > * + * { margin-top: 8px; }
 .key .mine { padding: 6px 0 6px 18px; }
 .key .reply-body { margin-top: 0; }
 .key .reply-body::before { display: none; }
+.key .sheet { padding: 12px 34px 14px 18px; font-family: var(--font); font-size: 17px; }
+.key .sheet .sheet-title { font-size: 1em; margin-top: 0; }
+.key .pen-note { margin-top: 6px !important; }
 summary { cursor: pointer; font-weight: 700; color: var(--teal); }
 
 /* ---------- the log, beside the activities ---------- */
@@ -322,6 +387,7 @@ body.present .label, body.present .who { font-size: 18px; }
   .moves, .two { grid-template-columns: minmax(0, 1fr); }
   .head .art, .scene > .art { display: none; }
   .key { grid-template-columns: minmax(0, 1fr); }
+  .chips { grid-template-columns: minmax(0, 1fr); }  /* one part to a line, so a reminder has the whole width */
 }
 
 /* ---------- a step the instructor has not opened ---------- */
