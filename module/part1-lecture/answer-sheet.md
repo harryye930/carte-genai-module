@@ -27,7 +27,7 @@ AI tools are allowed on both. Students have to say how they used them.
 
 **The point.** Asking directly gets you the answer, and you learn nothing. Students can expect that before they send the prompt. So they ask for something else: something that builds what they know.
 
-**Before the lesson, on the current assignment.** Students have the assignment and an AI, and nothing more. Nobody tells them where they are stuck. Their prompt usually asks for the function and gets it. Under the reply the tool asks them to think, privately, about whether they learned anything from it, and whether they could now write `quiz_average` with the AI closed. The question to the room that follows, "Was anyone surprised?", is what makes the point: they knew what a direct ask would get.
+**Before the lesson, on the current assignment.** Students have the assignment and an AI, and nothing more. Nobody tells them where they are stuck. Their prompt usually asks for the function and gets it. Under the reply the tool asks them to think, privately, about what they know now that they did not know before they asked, and how far they would get with `quiz_average` on their own from here. The question to the room that follows, "Was anyone surprised?", is what makes the point: they knew what a direct ask would get.
 
 **After the lesson, on the next assignment.** This is a scenario: nobody in the room has tried `letter_grade` yet, so the tool says where they are stuck and shows the code they have so far: "You have read the assignment and started the function: the F works. But you cannot work out how to write the other four checks: which comes first, and what each one compares."
 

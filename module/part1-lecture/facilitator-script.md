@@ -197,7 +197,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 **0:12, 2 min, Activity**. On the current assignment (blue). Practice tool: Ask, step 1 of 2
 
 - **On the slide:** Three steps for the laptop, and a line saying that nobody will see what they type.
-- **Students:** Open the practice tool and press Start. Type exactly the prompt they would send for this assignment, press Send and read the reply. The reply comes back as a chat, their message and then the AI's. If it hands them code, the whole function is on their screen with a loop round it in red pen. The tool then asks them to think, privately, about whether they learned anything from the reply, and whether they could now write quiz_average with the AI closed. Stop at the yellow bar.
+- **Students:** Open the practice tool and press Start. Type exactly the prompt they would send for this assignment, press Send and read the reply. The reply comes back as a chat, their message and then the AI's. If it hands them code, the whole function is on their screen with a loop round it in red pen. The tool then asks them to think, privately, about what they know now that they did not know before they asked, and how far they would get with quiz_average on their own from here. Stop at the yellow bar.
 - **Say:** "You have this assignment, it is due tonight, and you have an AI. Type what you would really type. Nobody will see it and nobody will ask you to read it out."
 - **Say:** Mean that. The tasks before each lesson are private, so that students show their real habit rather than the one that looks good in front of the room. Do not ask anyone to share their prompt.
 - **Say:** Do not tell them where they are stuck or what to ask for.

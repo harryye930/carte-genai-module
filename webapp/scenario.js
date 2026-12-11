@@ -218,7 +218,7 @@ const SCENARIO = {
     },
     /* Shown under the reply to the prompt for your current assignment, in a box labelled "Think about it".
        Nobody answers it aloud. */
-    think: "Did you learn anything from this reply? Could you write quiz_average now, with the AI closed?",
+    think: "What do you know now that you did not know before you asked? How far would you get with quiz_average on your own from here?",
     /* Shown under the reply to the prompt for the next assignment, in a box labelled "Think about it", with
        the reply from before the lesson one click away. Nobody writes it down, and nobody is asked about
        their first reply. */
