@@ -22,7 +22,7 @@ Made for the Cognizant–U of T Generative AI Module Design Awards (Carte). Due 
 module/                          Everything for teaching the session
 ├── README.md                    Start here to teach
 ├── session-plan-90min.md        The whole session, minute by minute, and the 50-minute version
-├── survey-skills.md             Three questions we suggest for the programme's own survey
+├── survey-template.md           Three questions we suggest for the programme's own survey
 ├── carte-checklist.md           What CARTE asks for, and where each is met
 ├── part1-lecture/               The first half: the lecture
     ├── slides/
@@ -48,7 +48,7 @@ webapp/                          The practice tool students open on their laptop
 - **The practice tool:** run end to end with a real API key by one person, not yet by a whole class at once. UTORid sign-in has been tried against a stand-in for Weblogin only.
 - **Second half, the tutorial:** written: a handout and facilitator notes, with a sample scenario and a sample record. Not yet tried with students.
 - **50-minute version:** the lecture plus a short close, with the tutorial left out, in the session plan.
-- **Survey:** the programme's own. Our three suggested questions are in [module/survey-skills.md](module/survey-skills.md).
+- **Survey:** the programme's own. Our three suggested questions are in [module/survey-template.md](module/survey-template.md).
 
 ## Keeping the pieces in step
 

@@ -77,24 +77,25 @@ If the session breaks, break at 0:45.
 
 ---
 
-## Second half: the tutorial (0:45 to 1:19)
+## Second half: the tutorial (about 35 minutes)
 
 The handout is `part2-tutorial/handout.md`, one per student, and the step-by-step notes are `part2-tutorial/facilitator-notes.md`. In pairs, students design something open-ended and build it with AI. The sample scenario is a late policy for the gradebook from the lecture: `late_score(score, hours_late)` is fixed, and the policy is theirs to decide and write down before they open the AI.
 
 - **Nobody sets the pace.** In the lecture each habit was named and practised on cue. Here students have to notice the moments themselves, which is the part a lecture cannot practise.
 - **A record of at least one of each.** As each moment comes up, the pair writes it down on the handout: what they asked and what they wanted back; what they decided the code should give before reading it, what they found and what they did; and the three lines.
 - **A reflection to end on.** One paragraph, alone: which parts of the work they could explain without the AI, where the AI chose something they had not, and which moment was easiest to let go by.
+- **The task fits the class.** The late policy is a sample for a first-year programming course. For another course, swap in a task from its own material with the same shape: an ML algorithm for an intro to machine learning class, a front-end page for intro to web programming. The facilitator notes give examples.
 - **The AI is Microsoft Copilot Chat,** signed in with students' U of T accounts. Without it, pairs work without AI and record where they would have used it.
 
-| Clock | min | What happens |
-|---|---|---|
-| 0:45 | 3 | Brief: pairs, the handout, the task read aloud. Write the policy before opening the AI. |
-| 0:48 | 5 | Design: each pair writes its policy in two or three sentences. No AI. |
-| 0:53 | 19 | Build with AI, and fill in the record. Two reminders to the whole room along the way: Ask, then Review. |
-| 1:12 | 5 | Reflection: one paragraph, alone. |
-| 1:17 | 2 | Two volunteers read their paragraph. |
+| About | What happens |
+|---|---|
+| 3 min | Brief: pairs, the handout, the task read aloud. Write the policy before opening the AI. |
+| 5 min | Design: each pair writes its policy in two or three sentences. No AI. |
+| 20 min | Build with AI, and fill in the record. Two reminders to the whole room along the way: Ask, then Review. |
+| 5 min | Reflection: one paragraph, alone. |
+| 2 min | Two volunteers read their paragraph. |
 
-### 1:19 The close (6 min)
+### The close (about 6 min)
 
 | min | What happens |
 |---|---|
@@ -111,7 +112,7 @@ The programme's survey again, shown by the facilitator. Protect this time; cut f
 ## If the room is behind
 
 - First half: skip the first Own task (the usual note) and open Own on the two students (saves a minute). Skip slide 6 (the timeline) and say its last sentence on "Back to this term" (saves most of a minute). Do not cut slide 5, and do not cut a task that comes after a lesson.
-- Tutorial: cut the two read-outs at 1:17 (saves 2). Shorten the build, never the reflection: a record with one of each and a paragraph is the point, a finished function is not.
+- Tutorial: cut the read-outs to one, or none. Shorten the build, never the reflection: a record with one of each and a paragraph is the point, a finished function is not.
 
 ## If a pair is ahead
 
@@ -134,7 +135,7 @@ There is no slack, and none of this has been timed with students. If the room is
 
 ## Suggested questions for the programme's survey
 
-The survey is the programme's. We only suggest three questions, one for each habit, asked before and after. Students rate how important each one is to them when they use AI to write code, from 1 (not at all important) to 5 (extremely important). The reasoning is in `survey-skills.md`.
+The survey is the programme's. We only suggest three questions, one for each habit, asked before and after. Students rate how important each one is to them when they use AI to write code, from 1 (not at all important) to 5 (extremely important). The template is `survey-template.md`.
 
 1. Telling the AI how I want it to help me, not just taking what it gives me.
 2. Checking the AI's code for myself before I use it, even when it looks right.

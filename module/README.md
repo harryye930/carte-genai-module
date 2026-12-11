@@ -52,7 +52,7 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 | 6 | [part1-lecture/code/](part1-lecture/code/README.md) | The code the slides and the tool show, runnable, with the check script | Facilitator, to verify |
 | 7 | [part2-tutorial/handout.md](part2-tutorial/handout.md) | **The tutorial handout.** The open-ended task (a late policy for the gradebook), the record of one of each moment, and the reflection paragraph | Students, one each |
 | 8 | [part2-tutorial/facilitator-notes.md](part2-tutorial/facilitator-notes.md) | The tutorial step by step: timing, what to ask while walking the room, where students get stuck, other scenarios, and a sample record | Facilitator |
-| 9 | [survey-skills.md](survey-skills.md) | Our three suggested questions for the programme's survey | The programme |
+| 9 | [survey-template.md](survey-template.md) | Our three suggested questions for the programme's survey | The programme |
 | 10 | [carte-checklist.md](carte-checklist.md) | What CARTE asks for and where each is met; facilitator background; suggested courses; privacy and research flags | The programme; whoever prepares a delivery |
 
 ## Before the session
@@ -108,7 +108,7 @@ The deck, the practice tool, the code and the documents are separate files that 
 | Timings, the shape of the session, the 50-minute version | [session-plan-90min.md](session-plan-90min.md) | The table above, and `outline.json` if a slide's clock or minutes change |
 | A drawing | `part1-lecture/slides/art/make_art.py`, then run it (needs Python with Pillow). It redraws the PNG files beside it and copies the ones the tool uses into `../webapp/public/art/`. | The picture on the slide: replace it in PowerPoint. |
 | The tutorial's task, record or reflection | [part2-tutorial/handout.md](part2-tutorial/handout.md) | [part2-tutorial/facilitator-notes.md](part2-tutorial/facilitator-notes.md), and the timing in the session plan |
-| The survey | Nothing here: the programme runs it. We only suggest three questions, in [survey-skills.md](survey-skills.md). | |
+| The survey | Nothing here: the programme runs it. We only suggest three questions, in [survey-template.md](survey-template.md). | |
 
 `part1-lecture/slides/outline.json` lists the slides in order, one entry each: its title and section, whether it is an Activity or Discuss slide, whether it has the yellow box, its clock and minutes, which steps of the tool it sends students to and which assignment it is on, and how many clicks it builds in. The check reads the deck through it, so keep it in step with the deck.
 

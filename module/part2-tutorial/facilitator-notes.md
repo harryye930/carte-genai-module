@@ -1,6 +1,6 @@
 # Part 2, the tutorial: facilitator notes
 
-The second half of the 90-minute session, from 0:45 to 1:19, followed by the ending slides and the survey. The 50-minute version leaves it out. Students need [the handout](handout.md), one per student.
+The second half of the 90-minute session, about 35 minutes, followed by the ending slides and the survey. The 50-minute version leaves it out. Students need [the handout](handout.md), one per student.
 
 ## What it is for
 
@@ -21,25 +21,33 @@ Any open-ended task with the same shape works: a design decision that is the stu
 - **A TA office-hours queue.** Who goes next: first come, first served, or someone waiting for a second question goes behind someone with a first?
 - **A study planner.** Split the hours a student has across assignments before their due dates: earliest due first, or the most work first?
 
+**Change the task to fit the class.** The late policy suits a first-year programming course. For another course, pick a task from that course's own material with the same shape, and adjust the handout's task section to match. For example:
+
+- **Intro to machine learning:** design and build a simple classifier or a train-and-test split for a small dataset. Open: which features, how to split, what counts as good enough.
+- **Intro to web programming:** design and build a small page or form, such as a course sign-up form. Open: what to ask for, what to check before submitting, what the user sees when something is wrong.
+- **Data structures, or software design:** design a small class with its methods and tests, such as a waitlist for a full course section. Open: the rules for who gets the next seat.
+
+Whatever the task, keep three things: the design decision is the students' and is written down before the AI is opened; the work is small enough for the time; and the record and the reflection stay the same.
+
 ## Before the session
 
 - [ ] Print the handout, one per student, or put it where students can open it.
 - [ ] Ask the host instructor to have students sign in to Microsoft Copilot Chat with their U of T account before the session. Sign-in on the day takes minutes the tutorial does not have.
 - [ ] Try the sample task yourself with Copilot Chat, so you know what it tends to write.
-- [ ] Have the handout on the projector at 0:45, at "The task".
+- [ ] Have the handout on the projector when the tutorial starts, at "The task".
 
 ## Timing
 
 Rough times: pairs will run at different speeds, and that is fine. Keep the reflection and the survey whole; shorten the build if you need to.
 
-| Clock | min | What happens | What you do |
-|---|---|---|---|
-| 0:45 | 3 | Brief | Pairs. Handout out. Read "The task" aloud, then the line that matters most: write your policy before you open the AI. Say that the record needs one of each moment, and that nobody will say when. |
-| 0:48 | 5 | Design | Pairs write their policy in two or three sentences. No AI yet. Walk the room: if a policy is one word ("strict"), ask what a submission 2 hours late gets. |
-| 0:53 | 19 | Build with AI, and record | Pairs use the AI to build `late_score` and its tests, and fill in the record as moments come up. Walk the room. Two reminders to the whole room along the way, below. |
-| 1:12 | 5 | Reflection | Everyone, alone, writes the paragraph. Quiet. Walk the room only to answer questions. |
-| 1:17 | 2 | Two read out | Two volunteers read their paragraph. Listen for a choice the AI made that they had not, or a part they could not explain. |
-| 1:19 | | The ending | Slides 35 to 40, then the survey at 1:25. See the facilitator script. |
+| About | What happens | What you do |
+|---|---|---|
+| 3 min | Brief | Pairs. Handout out. Read "The task" aloud, then the line that matters most: write your policy before you open the AI. Say that the record needs one of each moment, and that nobody will say when. |
+| 5 min | Design | Pairs write their policy in two or three sentences. No AI yet. Walk the room: if a policy is one word ("strict"), ask what a submission 2 hours late gets. |
+| 20 min | Build with AI, and record | Pairs use the AI to build `late_score` and its tests, and fill in the record as moments come up. Walk the room. Two reminders to the whole room along the way, below. |
+| 5 min | Reflection | Everyone, alone, writes the paragraph. Quiet. Walk the room only to answer questions. |
+| 2 min | Two read out | Two volunteers read their paragraph. Listen for a choice the AI made that they had not, or a part they could not explain. |
+| | The ending | Slides 35 to 40, then the survey. See the facilitator script. |
 
 **About a third of the way in:** "Look at your record. Which moments have you written down? If Ask is empty, the next time you open the AI is your Ask: before you send, decide what you want back."
 
@@ -69,9 +77,9 @@ Ask questions; do not give instructions. The questions are the three from the le
 
 ## If you are behind
 
-- Cut the two read-outs at 1:17 (saves 2 minutes), and take one at most.
+- Cut the read-outs to one, or none.
 - Shorten the build, not the reflection. A record with one of each and a paragraph is the point; a finished function is not.
-- Never cut the survey at 1:25.
+- Never cut the survey.
 
 ## A sample record, for you
 
