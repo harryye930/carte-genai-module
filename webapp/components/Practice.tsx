@@ -67,6 +67,7 @@ function Start({ present }: { present: boolean }) {
         <div className="reply-body"><p className="who">The AI</p><p>What the AI or the agent says to you.</p>
           {/* Written on the AI's reply, as it is on the Ask screens. */}
           <p className="pen-note"><span className="pen-words"><span className="pen-label">In red pen</span><span className="pen-mark">Our note on what kind of reply it was</span></span></p>
+          <p className="pen-note green"><span className="pen-words"><span className="pen-label">In green pen</span><span className="pen-mark">The same note, when it asks you a question</span></span></p>
         </div>
         <p className="key-head">What to do</p>
         <div className="turn"><Art name="sign-laptop" height={36} /><div><p className="label">Your turn</p><p>Something for you to do.</p></div></div>
@@ -192,11 +193,13 @@ export default function Practice({ live, present, user, classroom }: { live: boo
   const step = state ? state.step : 0;
   const a = useMemo(() => (state ? state.a : {}), [state]);
   const screen = SCREENS[step];
-  const context = useMemo(() => ({ a, set, live, present, id }), [a, set, live, present, id]);
 
   const isOpen = (index: number) => !inClass || !room || index === 0 || room.open.includes(SCREENS[index].key);
   const lockedHere = !isOpen(step);
   const nextLocked = step < SCREENS.length - 1 && !isOpen(step + 1);
+  /* For the stop-and-look-up box: only the dashboard knows when the facilitator opens the next step. */
+  const nextStep = inClass && room && step < SCREENS.length - 1 ? (nextLocked ? "locked" as const : "open" as const) : null;
+  const context = useMemo(() => ({ a, set, live, present, id, nextStep }), [a, set, live, present, id, nextStep]);
 
   const goTo = (index: number) => {
     if (!isOpen(index)) { setError(WAIT); return; }

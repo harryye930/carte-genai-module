@@ -1,6 +1,6 @@
 "use client";
 
-/* The red pen. What the tool has to say about an AI's reply is not a heading above it: it is written on
+/* The red pen (green on a reply that asks the student a question: Ask.tsx sets it). What the tool has to say about an AI's reply is not a heading above it: it is written on
    the reply by hand, the way a TA marks a page. A loop goes round a whole function that was handed over,
    a line goes under a question, a ring goes round a word that is pitched too high, a bracket runs down
    the side of a long explanation, and a short note in handwriting says what kind of reply it was.

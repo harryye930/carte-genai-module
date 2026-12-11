@@ -4,7 +4,8 @@
    usually send and sees what it gets. After the lesson, on the next assignment, they write a prompt
    that asks for help that teaches them, send it, and compare the reply with the first one.
    What a prompt gets is shown as a chat: the student's message, then the AI's reply as it was written,
-   prose and code together. What kind of reply it was is written on it by hand, in red pen (pen.tsx).
+   prose and code together. What kind of reply it was is written on it by hand, in red pen, or in green
+   pen when it asks the student a question (pen.tsx).
    With a key on the server, the replies and the check of the six parts come from Claude.
    Without one, the replies are illustrations chosen by keywords in the student's prompt. */
 import { Children, createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -108,10 +109,11 @@ function Bars({ count, label }: { count: number; label: string }) {
 
 /* ---------- the chat, and the pen on it ---------- */
 
-/* What the AI says, as its message in the chat: the robot, then a violet bubble that opens with its name. */
-function Bubble({ art, who, children }: { art: ArtName; who: string; children: ReactNode }) {
+/* What the AI says, as its message in the chat: the robot, then a violet bubble that opens with its name.
+   `asks`: the reply asks the student a question, so the pen on it is green, not red. */
+function Bubble({ art, who, asks, children }: { art: ArtName; who: string; asks?: boolean; children: ReactNode }) {
   return (
-    <div className="reply">
+    <div className={"reply" + (asks ? " asks" : "")}>
       <Art name={art} height={130} />
       <div className="reply-body">
         <p className="who">{who}</p>
@@ -123,8 +125,8 @@ function Bubble({ art, who, children }: { art: ArtName; who: string; children: R
 
 /* The pen's note on a reply. The tick is for the kind of reply the lesson teaches students to ask for, so
    it is drawn only on the next assignment: before the lesson, the pen says what a reply is and no more. */
-function Note({ label, mark, good, task }: { label: string; mark?: string; good?: boolean; task: Task }) {
-  return <PenNote label={label} mark={mark} tick={Boolean(good) && task === "next"} spoken={S.ask.chat.note} />;
+function Note({ label, mark, good, asks, task }: { label: string; mark?: string; good?: boolean; asks?: boolean; task: Task }) {
+  return <PenNote label={label} mark={mark} tick={Boolean(good) && task === "next"} spoken={asks ? S.ask.chat.noteGreen : S.ask.chat.note} />;
 }
 
 function plainText(node: ReactNode): string {
@@ -216,7 +218,8 @@ function IllustratedReply({ kind, task }: { kind: ReplyKind; task: Task }) {
   const question = kind === "wrongPlace" || kind === "tutorJargon" || kind === "tutorPlain" ? (about[kind] as string) : null;
   const after = kind === "code" ? (about.done as string) : r.after;
   const agent: ArtName = kind === "code" ? "agent-code" : kind === "lecture" ? "agent" : "agent-ask";
-  const note = <Note label={r.label} mark={r.mark} good={kind === "tutorPlain"} task={task} />;
+  const asks = kind !== "code" && kind !== "lecture"; // every other illustration asks the student a question
+  const note = <Note label={r.label} mark={r.mark} good={kind === "tutorPlain"} asks={asks} task={task} />;
   const body = (
     <>
       {r.lines.map((line) => <p key={line}>{kind === "noContext" ? underlineQuestions(line) : line}</p>)}
@@ -227,7 +230,7 @@ function IllustratedReply({ kind, task }: { kind: ReplyKind; task: Task }) {
     </>
   );
   return (
-    <Bubble art={agent} who={S.ask.chat.ai}>
+    <Bubble art={agent} who={S.ask.chat.ai} asks={asks}>
       {kind === "lecture" ? <PenSide><div className="md">{body}</div></PenSide> : body}
       {shown ? null : note}
     </Bubble>
@@ -245,8 +248,8 @@ function Reply({ sentKey, storeKey, task }: { sentKey: SentKey; storeKey: "reply
   } else if (result.state === "done") {
     const kind = result.reply.gaveCode ? "gave" : result.reply.asked ? "asked" : "told";
     reply = (
-      <Bubble art={kind === "gave" ? "agent-code" : kind === "asked" ? "agent-ask" : "agent"} who={L.who}>
-        <LiveReplyText text={result.reply.text || ""} kind={kind} note={<Note label={L.labels[kind]} mark={kind === "gave" ? L.handed : undefined} good={kind === "asked"} task={task} />} />
+      <Bubble art={kind === "gave" ? "agent-code" : kind === "asked" ? "agent-ask" : "agent"} who={L.who} asks={kind === "asked"}>
+        <LiveReplyText text={result.reply.text || ""} kind={kind} note={<Note label={L.labels[kind]} mark={kind === "gave" ? L.handed : undefined} good={kind === "asked"} asks={kind === "asked"} task={task} />} />
       </Bubble>
     );
   } else {

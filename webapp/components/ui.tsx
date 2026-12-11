@@ -14,6 +14,9 @@ export type PracticeContext = {
   live: boolean; // Ask gets real replies from Claude
   present: boolean; // shown on the projector
   id: string; // a random id for this browser, used only to count calls
+  /* With the instructor dashboard on, whether the facilitator has opened the step after this one yet;
+     null without the dashboard, or on the last step, when the tool cannot know. */
+  nextStep: "locked" | "open" | null;
 };
 
 const Context = createContext<PracticeContext | null>(null);
@@ -46,7 +49,7 @@ export function Art({ name, height }: { name: ArtName; height: number }) {
    - the situation (Head): what is happening to you, on a blue-grey panel with you drawn beside it;
    - the work (Exercise): the assignment itself, and nothing about you: its handout, printed on a sheet of paper;
    - what the AI or the agent says (the reply bubbles in Ask and Review): violet, next to the robot;
-   - what kind of reply the AI gave (pen.tsx): written on the reply by hand, in red pen;
+   - what kind of reply the AI gave (pen.tsx): written on the reply by hand, in red pen, or green when it asks a question;
    - your turn (Turn): yellow with the laptop sign, as on the slides; "think about it" has a thinking sign;
    - for comparison (ForComparison): earlier work or an example from the lesson, only to look at. It is shut
      until opened, dashed, and says which piece of work it comes from.
@@ -140,8 +143,13 @@ export function AgentCode({ label, children }: { label: string; children: ReactN
   );
 }
 
-export function Pause({ text }: { text?: string }) {
-  return <p className="pause">{text || S.pause}</p>;
+/* Where the room stops and looks up. With the dashboard on it follows the facilitator: yellow while the next
+   step is still locked, then green, saying to go on, once they open it. Without the dashboard, the tool
+   cannot tell, so it stays yellow and says the facilitator will tell them. */
+export function Pause() {
+  const { nextStep } = usePractice();
+  const text = nextStep === "locked" ? S.pauseLocked : nextStep === "open" ? S.pauseOpen : S.pause;
+  return <p className={"pause" + (nextStep === "open" ? " go" : "")}>{text}</p>;
 }
 
 /* A text box bound to one of the student's answers. */

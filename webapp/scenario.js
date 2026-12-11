@@ -106,7 +106,11 @@ const SCENARIO = {
     }
   },
 
+  /* The box where the room stops and looks up. Without the instructor dashboard, `pause`. With it, `pauseLocked`
+     in yellow while the next step is locked, then `pauseOpen` in green once the facilitator opens it. */
   pause: "Stop here and look up. Your facilitator will tell you when to go on.",
+  pauseLocked: "Stop here and look up. The next step is locked until your facilitator opens it.",
+  pauseOpen: "Your facilitator has opened the next step. Press Next to go on.",
 
   /* Ask: a direct ask gets the answer, and the student learns nothing. Students can expect that, so they
      ask for something else, something that builds what they know. What to ask for follows the
@@ -178,7 +182,7 @@ const SCENARIO = {
        no kind of help, no context, no difficulty, no level, everything. What a reply says about the
        task itself (its last line, or its question) comes from the task's own `replies`.
        The reply is shown as the AI's message in a chat. What kind of reply it was is not a heading above
-       it: it is written on the reply by hand, in red pen, the way a TA marks a page. `label` is that
+       it: it is written on the reply by hand, in red pen (green when the reply asks you a question), the way a TA marks a page. `label` is that
        note. `mark` is a second, smaller line under it, saying what the pen has marked: the function it
        circled, the question it underlined, the words it ringed. Both say what the reply is, never
        whether the student's prompt was right. */
@@ -196,7 +200,8 @@ const SCENARIO = {
       ai: "The AI (an illustration)",
       heading: "What a prompt like yours usually gets",
       /* Read out by a screen reader before the pen's note, which sighted students know by its handwriting. */
-      note: "A note on this reply, in red pen: "
+      note: "A note on this reply, in red pen: ",
+      noteGreen: "A note on this reply, in green pen: "
     },
     /* Wording used only when the app has an API key. Ask then gets its replies from Claude.
        Without a key, the tool shows the illustrations above. */
