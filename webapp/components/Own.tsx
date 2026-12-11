@@ -6,7 +6,7 @@ import { logText } from "@/lib/log";
 import type { TextKey } from "@/lib/state";
 import { CopyButton, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice } from "./ui";
 
-const STEMS = S.own.stems as { id: string; label: string; example: string; hint?: string }[];
+const STEMS = S.own.stems as { id: string; label: string; example: string; hint?: string; help: string }[];
 const RECAP = S.own.recap as { ask: string; agent: string; found: string; shown: string; decided: string[] };
 const AFTER = S.review.after as { flawLines: number[] };
 
@@ -38,21 +38,20 @@ export function OwnAfter() {
         <p className="lead">{S.own.now}</p>
         {/* What happened, right above the lines that say it: the disclosure is written from it. */}
         <Mine label={S.own.recapLabel}><Recap /></Mine>
-        {STEMS.map((stem) => <Field key={stem.id} name={("own_" + stem.id) as TextKey} label={stem.label + (stem.hint ? " (" + stem.hint + ")" : "")} rows={2} />)}
+        {STEMS.map((stem) => <Field key={stem.id} name={("own_" + stem.id) as TextKey} label={stem.label + (stem.hint ? " (" + stem.hint + ")" : "")} hint={stem.help} rows={2} />)}
         {/* Both are about your current assignment, one click away and marked with it, so they are not mistaken for the next assignment. */}
         <ForComparison task="current" example title={S.own.example} art="b-note">
           {STEMS.map((stem) => <p key={stem.id}><strong>{stem.label + ": "}</strong>{stem.example}</p>)}
         </ForComparison>
         {a.note1 ? <ForComparison task="current" title={S.own.earlier}><p className="quote-text">{a.note1}</p></ForComparison> : null}
       </Turn>
-      {/* Read your three lines back against what each is for. Only to think about: nothing is checked. */}
+      {/* Why telling your part from the AI's matters. Only to think about: nothing is written or checked. */}
       <Turn think>
-        <p className="lead">Read your three lines back.</p>
-        <ul className="story">{(S.own.selfCheck as string[]).map((question) => <li key={question}>{question}</li>)}</ul>
+        {(S.own.reflect as string[]).map((question) => <p key={question} className="lead">{question}</p>)}
       </Turn>
       <Turn>
         <h2>Keep your log</h2>
-        <p>None of it was written by the AI. Copy it somewhere you will find it.</p>
+        <p>{S.own.keepLog}</p>
         <div className="row"><CopyButton className="primary" label="Copy my log" text={() => logText(a)} /></div>
       </Turn>
     </>

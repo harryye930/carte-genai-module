@@ -215,7 +215,9 @@ def main() -> int:
           and not any(re.search(part["pattern"], recap, flags=re.I) for part in S["ask"]["parts"] for recap in recaps),
           "each of the six parts has a reminder for its question mark that says what the part is for and is not a sentence to copy: it is never the example, and pasting it into a prompt ticks no part")
     ask_chips = tool_source("components/Ask.tsx").split("function Chips")[1].split("\nfunction ")[0]
-    check("{part.recap}" in ask_chips and "part.example" not in ask_chips and ask_chips.count("<button") == 2 and 'role="tooltip"' in ask_chips and "aria-describedby" in ask_chips and '"Escape"' in ask_chips and "pointerdown" in ask_chips
+    hint_row = tool_source("components/ui.tsx").split("export function HintRow")[1].split("\nexport function ")[0]
+    check("hint={part.recap}" in ask_chips and "part.example" not in ask_chips and "<HintRow" in ask_chips
+          and hint_row.count("<button") == 1 and 'role="tooltip"' in hint_row and "aria-describedby" in hint_row and '"Escape"' in hint_row and "pointerdown" in hint_row
           and ".recap-button:focus-visible + .recap" in tool_source("app/globals.css"),
           "the question mark is a control of its own beside each part: pressing it never ticks the part, and it works on hover, by keyboard and on touch")
     check(all(row["where"] in deck and row["help"] in deck for row in S["ask"]["stuck"]), "the deck pairs each place to be stuck with the same help as the tool's content file")

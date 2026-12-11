@@ -13,7 +13,7 @@ import Markdown from "react-markdown";
 import { isWholeFunction, partsFor, replyKind, type ReplyKind } from "@/lib/parts";
 import { has, type PartId, type Parts, type StoredCheck, type StoredReply } from "@/lib/state";
 import { PenLoop, PenNote, PenSide, PenUnder } from "./pen";
-import { Art, Card, CodeLines, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice, type ArtName, type Task } from "./ui";
+import { Art, Card, CodeLines, Exercise, Field, ForComparison, Head, HintRow, Mine, Pause, S, Turn, usePractice, type ArtName, type Task } from "./ui";
 
 type SentKey = "sent1" | "sent2";
 const PARTS = S.ask.parts as { id: PartId; name: string; recap: string; example: string }[];
@@ -295,16 +295,6 @@ function Reply({ sentKey, storeKey, task }: { sentKey: SentKey; storeKey: "reply
 function Chips({ check, keywords }: { check: StoredCheck | null; keywords: boolean }) {
   const { a, set } = usePractice();
   const guessed = partsFor(a, "prompt2");
-  const [open, setOpen] = useState<PartId | null>(null);
-  const [hushed, setHushed] = useState<PartId | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || !event.target.closest("[data-recap='" + open + "']")) setOpen(null);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
   return (
     <div className={"chips" + (check ? " checked" : "")}>
       {PARTS.map((part) => {
@@ -314,17 +304,12 @@ function Chips({ check, keywords }: { check: StoredCheck | null; keywords: boole
         const note = check && check.notes ? check.notes[part.id] : null;
         return (
           <div key={part.id} className="chip-item">
-            <div data-recap={part.id} className={"chip-row" + (open === part.id ? " open" : "") + (hushed === part.id ? " hushed" : "")}>
+            <HintRow name={part.name} hint={part.recap}>
               {keywords ? (
                 <button type="button" className={look} aria-pressed={Boolean(found)} title="Click if we got this wrong"
                   onClick={() => set({ over2: { ...(a.over2 || {}), [part.id]: !found } })}>{name}</button>
               ) : <span className={look}>{name}{found === null ? null : <span className="sr-only">{found ? ", found" : ", not found"}</span>}</span>}
-              <button type="button" className="recap-button" aria-label={"What is this part: " + part.name + "?"} aria-expanded={open === part.id} aria-describedby={"recap-" + part.id}
-                onClick={() => { setHushed(null); setOpen(open === part.id ? null : part.id); }}
-                onBlur={() => { setOpen(null); setHushed(null); }}
-                onKeyDown={(event) => { if (event.key === "Escape") { setOpen(null); setHushed(part.id); } }}>?</button>
-              <span id={"recap-" + part.id} role="tooltip" className="recap">{part.recap}</span>
-            </div>
+            </HintRow>
             {note ? <p className={"chip-note " + (found ? "yes" : "no")}>{note}</p> : null}
           </div>
         );

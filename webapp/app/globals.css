@@ -180,7 +180,9 @@ details.compare[open] .compare-title::before { content: "\25BE"; }
 
 /* ---------- things a student types in or presses ---------- */
 
-label.field { display: block; font-weight: 700; font-size: 18px; }
+label.field, .field > .chip-row label { display: block; font-weight: 700; font-size: 18px; }
+.turn .field { margin-top: 6px; }
+.field > textarea, .field > input { display: block; }
 textarea, input[type="text"] {
   width: 100%; margin-top: 8px; padding: 12px 14px; font: inherit; font-weight: 400; color: var(--ink);
   background: #fff; border: 1.5px solid var(--edge); border-radius: 6px; resize: vertical;

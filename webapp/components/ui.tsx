@@ -2,7 +2,7 @@
 
 /* Small pieces shared by the screens, and the context that gives every screen the student's answers. */
 import Image from "next/image";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import SCENARIO from "@/scenario";
 import type { Answers, TextKey } from "@/lib/state";
 
@@ -152,24 +152,59 @@ export function Pause() {
   return <p className={"pause" + (nextStep === "open" ? " go" : "")}>{text}</p>;
 }
 
-/* A text box bound to one of the student's answers. */
-export function Field({ name, label, rows = 4, single, placeholder, onChange }: {
-  name: TextKey; label: string; rows?: number; single?: boolean; placeholder?: string; onChange?: (value: string) => void;
+/* Something, and beside it a question mark that opens a short note about it: what a part of the prompt
+   is for in Ask, what a line should say in Own. The note shows on hover and on keyboard focus, and a click or
+   a tap keeps it open until the next click or tap anywhere else; Escape puts it away. The question mark is a
+   control of its own, so pressing it never does what the thing beside it does. */
+export function HintRow({ name, hint, children }: { name: string; hint: string; children: ReactNode }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [hushed, setHushed] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-hint='" + id + "']")) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open, id]);
+  return (
+    <div data-hint={id} className={"chip-row" + (open ? " open" : "") + (hushed ? " hushed" : "")}>
+      {children}
+      <button type="button" className="recap-button" aria-label={"What is this: " + name + "?"} aria-expanded={open} aria-describedby={id}
+        onClick={() => { setHushed(false); setOpen(!open); }}
+        onBlur={() => { setOpen(false); setHushed(false); }}
+        onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); setHushed(true); } }}>?</button>
+      <span id={id} role="tooltip" className="recap">{hint}</span>
+    </div>
+  );
+}
+
+/* A text box bound to one of the student's answers. With `hint`, a question mark beside the label opens a
+   short note on what to write (HintRow). */
+export function Field({ name, label, hint, rows = 4, single, placeholder, onChange }: {
+  name: TextKey; label: string; hint?: string; rows?: number; single?: boolean; placeholder?: string; onChange?: (value: string) => void;
 }) {
   const { a, set } = usePractice();
+  const id = useId();
   const value = a[name] || "";
   const change = (next: string) => {
     set({ [name]: next });
     if (onChange) onChange(next);
   };
-  return (
-    <label className="field">
-      {label}
-      {single
-        ? <input type="text" autoComplete="off" placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} />
-        : <textarea rows={rows} placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} />}
-    </label>
-  );
+  const box = single
+    ? <input id={hint ? id : undefined} type="text" autoComplete="off" placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} />
+    : <textarea id={hint ? id : undefined} rows={rows} placeholder={placeholder} value={value} onChange={(event) => change(event.target.value)} />;
+  /* A button may not sit inside a label, so with a question mark the label and the box are side by side. */
+  if (hint) {
+    return (
+      <div className="field">
+        <HintRow name={label} hint={hint}><label htmlFor={id}>{label}</label></HintRow>
+        {box}
+      </div>
+    );
+  }
+  return <label className="field">{label}{box}</label>;
 }
 
 export type Task = "current" | "next";
