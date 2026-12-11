@@ -44,6 +44,11 @@ export function OwnAfter() {
         </ForComparison>
         {a.note1 ? <ForComparison task="current" title={S.own.earlier}><p className="quote-text">{a.note1}</p></ForComparison> : null}
       </Turn>
+      {/* Read your three lines back against what each is for. Only to think about: nothing is checked. */}
+      <Turn think>
+        <p className="lead">Read your three lines back.</p>
+        <ul className="story">{(S.own.selfCheck as string[]).map((question) => <li key={question}>{question}</li>)}</ul>
+      </Turn>
       <Turn>
         <h2>Keep your log</h2>
         <p>None of it was written by the AI. Copy it somewhere you will find it.</p>

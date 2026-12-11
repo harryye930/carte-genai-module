@@ -407,6 +407,13 @@ const SCENARIO = {
       decided: ["You decided to keep it as it is.", "You decided to fix it yourself.", "You decided to ask the agent to fix it.", "You decided to throw it away and write it yourself."]
     },
     now: "Your handout asks you to say how you used AI. Write it up in three lines. Your log on the right has the details.",
+    /* Under the three lines, to think about and not to answer: one question per line, on what each line is
+       for. No model reads the lines. */
+    selfCheck: [
+      "Does your first line say what the AI did, and what you asked it?",
+      "Does your second line say how you checked, not only that you did?",
+      "Does your third line name one choice, and the reason for it?"
+    ],
     /* One click away under the three lines: the student's own note from before the lesson, and Student B's lines.
        Both are about your current assignment, so they are marked with it. */
     earlier: "The note you wrote before the lesson",
@@ -415,7 +422,7 @@ const SCENARIO = {
        for and asked; what the student changed or checked, and how; and one decision the student can explain.
        The examples are Student B's, for your current assignment, shown in the lesson. */
     stems: [
-      { id: "used", label: "What I used AI for", hint: "and what I asked it", example: "An AI agent wrote quiz_average and four tests. I asked it to write the function from the assignment." },
+      { id: "used", label: "What the AI did", hint: "and what I asked it", example: "An AI agent wrote quiz_average and four tests. I asked it to write the function from the assignment." },
       { id: "changed", label: "What I changed or checked", hint: "and how", example: "Before reading it, I decided that [6, 9, 3] should average 7.5 and keep all three scores. I ran it, and it deleted the 3. I changed it myself to work on a copy, and added a test." },
       { id: "decision", label: "One decision I made", hint: "and why", example: "I kept the agent's average but not its remove(), because the assignment says the record keeps every score." }
     ]

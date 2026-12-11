@@ -430,7 +430,7 @@ Pictures carry the story. Five hand-drawn characters recur: "you" in grey, in th
 
 **0:39, 1 min**. On the current assignment (blue)
 
-- **On the slide:** The three lines, each with an example: What I used AI for (and what I asked it) / What I changed or checked (and how) / One decision I made (and why)
+- **On the slide:** The three lines, each with an example: What the AI did (and what I asked it) / What I changed or checked (and how) / One decision I made (and why)
 - **Clicks:** 1. what I used AI for. 2. what I changed or checked. 3. one decision I made.
 - **Say:** "Three lines are a way to look at what you built on what the AI gave you, while you can still do something about it, and to be able to explain it later. B's would read like this."
 - **Say:** "The first says what the AI did for you and what you asked it. The name of the tool on its own tells a reader almost nothing."

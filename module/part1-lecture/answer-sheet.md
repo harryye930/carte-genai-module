@@ -278,13 +278,13 @@ If a student asks why people do not already do this: in the same study, what stu
 
 **A strong note** says what the AI was used for and asked, names one specific thing the student changed or checked and how, and gives one decision with its reason.
 
-> What I used AI for: an AI agent wrote `quiz_average` and four tests. I asked it to write the function from the assignment.
+> What the AI did: an AI agent wrote `quiz_average` and four tests. I asked it to write the function from the assignment.
 > What I changed or checked: before reading it, I decided that [6, 9, 3] should average 7.5 and keep all three scores. I ran it, and it deleted the 3. I changed it myself to work on a copy, and added a test.
 > One decision I made: I kept the agent's average but not its `remove()`, because the assignment says the record keeps every score.
 
 That is Student B's note for the current assignment, shown in the lesson. For the next assignment, a strong note written from the log reads like this:
 
-> What I used AI for: a tutor prompt to plan `letter_grade` (it asked which check should stop 85.0 after my F check), then an agent to write the function and four tests.
+> What the AI did: a tutor prompt to plan `letter_grade` (it asked which check should stop 85.0 after my F check), then an agent to write the function and four tests.
 > What I changed or checked: the agent's tests only asked whether a grade was F, so before reading its code I decided that 85.0 should give an A. It gave a D: its first check after the F caught everything from 50 up. I rewrote the comparisons myself and added a test for each letter.
 > One decision I made: I fixed it myself instead of asking the agent to, because I could see which line was wrong and I wanted a test on every cut-off.
 
