@@ -1,6 +1,6 @@
 # Part 1 answer sheet
 
-For the facilitator. The code has been run; see `code/check_materials.py`.
+For the facilitator. Every claim here about what the code does has been run; the code is in `code/`.
 
 ## The two pieces of work
 

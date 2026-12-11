@@ -192,7 +192,7 @@ For the facilitator, not the students. The choices here that rest on research ar
 
 ## Still open
 
-1. The tool is a Next.js app and can give live replies from Claude in Ask (see `../webapp/README.md`). It has been run with a real key by one person; it still needs a place to host it (Vercel is the simplest) and a check of the key's rate limit against the size of the class. Without a key the tool shows illustrated replies.
+1. The tool is a Next.js app and can give live replies from Claude in Ask (see `../webapp/README.md`). It has been run with a real key by one person; it still needs a place to host it (Vercel is the simplest) and a check of the key's rate limit against the size of the class. Without a key it falls back to illustrated replies; we recommend running it with one.
 2. Three evidence lines come from our group's ongoing research. No task content or code comes from it.
 3. Whether the host courses' students already did the CSC108 prompting lab.
 4. A pilot with students. None of the timings, in either half, has been tried with a class.

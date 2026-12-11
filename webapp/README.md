@@ -70,9 +70,9 @@ Start it:
 npm run dev --prefix webapp
 ```
 
-Open `http://localhost:8765`. Without an API key it works fully and shows illustrated replies in Ask.
+Open `http://localhost:8765`. Without an API key it runs with illustrated replies in Ask, the fallback. For a class, we recommend live replies: see the next section.
 
-### Turn on live replies from Claude
+### Turn on live replies from Claude (recommended)
 
 1. Copy the template:
 
@@ -270,7 +270,7 @@ Set these in `webapp/.env.local` on your own machine, or in the hosting service'
 
 ## What live AI does, and what it does not
 
-| | Without a key | With a key |
+| | Without a key (the fallback) | With a key (recommended) |
 |---|---|---|
 | What students get in Ask | Illustrated replies, chosen by keywords in their prompt | A real reply from Claude to each prompt they write, appearing as it is written, and a checking phase before the second prompt is sent: Claude reads it for the six parts and says, part by part, what is there and what to add |
 | What leaves the browser | Nothing | The two prompts a student writes in Ask |
@@ -349,7 +349,7 @@ The tool is styled to match the slide deck, so students see one thing, not two.
 
 ## Changing the content
 
-Everything the tool says and shows about the two assignments is in `scenario.js`: the assignments, what to ask for instead of the answer, the six parts of the prompt, the agent's code, the prediction, the statement stems, and how long each screen takes. To teach a different task, edit it, then make the same changes on the slides and in the module's code, as [Changing the materials](../module/README.md#changing-the-materials) says, and run the check.
+Everything the tool says and shows about the two assignments is in `scenario.js`: the assignments, what to ask for instead of the answer, the six parts of the prompt, the agent's code, the prediction, the statement stems, and how long each screen takes. To teach a different task, edit it, then make the same changes on the slides and in the module's code, as [Changing the materials](../module/README.md#changing-the-materials) says.
 
 To change a drawing, edit `make_art.py` in the deck's art folder (`module/part1-lecture/slides/art/`) and run it. It redraws the pictures and copies the ones the tool uses into `public/art/`.
 

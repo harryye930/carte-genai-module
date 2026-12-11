@@ -12,7 +12,6 @@ On this page:
 - [Before the session](#before-the-session)
 - [How the pieces line up](#how-the-pieces-line-up): the clock, the slides and the tool, side by side
 - [AI tools and the fallback](#ai-tools-and-the-fallback): what to do if the wifi, the tool or the AI fails
-- [What CARTE asks for](carte-checklist.md): each requirement, and where it is met
 - [Changing the materials](#changing-the-materials)
 
 ## How it is taught
@@ -37,8 +36,10 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 | | Needs |
 |---|---|
 | Students | A laptop with a browser, one between two is fine, and something to write on. First-year Python: functions, lists, reading a short test. No new account and no install: for the tutorial, Microsoft Copilot Chat with their U of T account, and for the practice tool, nothing, or their UTORid if it is set up with sign-in. |
-| Facilitator | A laptop on the projector, with PowerPoint or anything that opens a `.pptx`. Comfortable reading Python and explaining why changing a list inside a function changes it for the caller. Has used Copilot Chat once, on the tutorial's sample task. The full list is in [What CARTE asks for](carte-checklist.md#facilitator-background). |
+| Facilitator | A PhD student or postdoc in computer science who has been a TA or instructor for a first-year programming course, and is comfortable running discussion in a large room. Fluent first-year Python: reading a short function and its tests, and explaining why changing a list inside a function changes it for the caller. Has read the session plan and gone through the deck with the script, and tried the tutorial's sample task once with Copilot Chat. Experience with AI coding tools helps but is not needed. A laptop on the projector, with PowerPoint or anything that opens a `.pptx`. Running or hosting the practice tool is a separate job, for someone comfortable deploying a Next.js app. |
 | Host instructor | To permit AI use for this class, and to tell students to bring a laptop. |
+
+**Courses it fits:** any where students can read a short Python function and its tests. In first year, from the second half of term: CSC108, CSC148, CSC110 and CSC111, and the same courses at Mississauga and Scarborough. In second year: CSC207 or CSCB07, where code review and testing are already on the syllabus.
 
 ## The materials, in the order to read them
 
@@ -49,11 +50,10 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 | 3 | [part1-lecture/facilitator-script.md](part1-lecture/facilitator-script.md) | The same content as the speaker notes, as a readable script, plus where students get stuck and what to cut | Facilitator, to prepare |
 | 4 | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | The answers for both pieces of work: the flaws, the fixes, the prediction key, strong and weak notes, and the sources, including the research on teaching critical thinking | Facilitator |
 | 5 | [../webapp/](../webapp/README.md) | The practice tool for the six required tasks, two per habit. Its README says how to run it and put it online. | Students; whoever hosts it |
-| 6 | [part1-lecture/code/](part1-lecture/code/README.md) | The code the slides and the tool show, runnable, with the check script | Facilitator, to verify |
+| 6 | [part1-lecture/code/](part1-lecture/code/README.md) | The code students review, as Python files you can run to see each flaw for yourself | Facilitator, optional |
 | 7 | [part2-tutorial/handout.md](part2-tutorial/handout.md) | **The tutorial handout.** The open-ended task (a late policy for the gradebook), the record of one of each moment, and the reflection paragraph | Students, one each |
 | 8 | [part2-tutorial/facilitator-notes.md](part2-tutorial/facilitator-notes.md) | The tutorial step by step: timing, what to ask while walking the room, where students get stuck, other scenarios, and a sample record | Facilitator |
 | 9 | [survey-template.md](survey-template.md) | Our three suggested questions for the programme's survey | The programme |
-| 10 | [carte-checklist.md](carte-checklist.md) | What CARTE asks for and where each is met; facilitator background; suggested courses; privacy and research flags | The programme; whoever prepares a delivery |
 
 ## Before the session
 
@@ -87,9 +87,9 @@ The 90-minute session. Slide numbers are the deck's. In the tool, each activity 
 ## AI tools and the fallback
 
 - **Two AI tools, both without a new account.** The practice tool, below, for the six tasks in the lecture; and Microsoft Copilot Chat, which U of T provides, signed in with students' U of T accounts, for the tutorial.
-- **The practice tool needs no AI account.** It has no login unless whoever hosts it switches on UTORid sign-in through U of T's Weblogin; students then sign in once with their UTORid. How to set that up is in [Sign-in with UTORid](../webapp/README.md#sign-in-with-utorid). The tool is a Next.js app that someone has to run or host, and it works in one of two ways:
-  - **Without an API key.** Nothing leaves the browser, and the AI replies in Ask are illustrations chosen by keywords in the student's prompt.
-  - **With an Anthropic API key** set on the server. Each student's two Ask prompts go to Claude (Sonnet 5.5) for a real reply and a check of the six parts. Calls are capped per student and for the class, and the tool falls back to the illustrations if a call fails. Setup, hosting, cost and privacy are in [the practice tool's README](../webapp/README.md).
+- **The practice tool needs no AI account.** It has no login unless whoever hosts it switches on UTORid sign-in through U of T's Weblogin; students then sign in once with their UTORid. How to set that up is in [Sign-in with UTORid](../webapp/README.md#sign-in-with-utorid). The tool is a Next.js app that someone has to run or host.
+  - **We recommend live AI.** With an Anthropic API key set on the server, each student's Ask prompts get a real reply from Claude (Sonnet 5.5), and a real check of the six parts. Ask works because students see what an AI actually does with their own prompt, so this is the way to run it. Calls are capped per student, and a spend limit on the key is the hard stop. Setup, hosting, cost and privacy are in [the practice tool's README](../webapp/README.md).
+  - **The fallback is illustrated replies.** Without a key, or when a call fails or a student reaches the cap, Ask shows a written example reply chosen by keywords in the student's prompt, and nothing leaves the browser. The lesson still runs, but students see an example rather than a real reply.
 - **Review and Own never use a live model.** The agent's work is fixed text so that every student reviews the same code.
 - **If the live AI fails or runs out:** the tool says so and shows the illustration. The activity carries on.
 - **If the site is down:** there is no offline copy of the tool.
@@ -98,24 +98,14 @@ The 90-minute session. Slide numbers are the deck's. In the tool, each activity 
 
 ## Changing the materials
 
-The deck, the practice tool, the code and the documents are separate files that repeat the same assignments, code and timings. Change the file named here, make the same change in the others listed, then run the check: it tells you anything you missed.
+The deck, the practice tool, the code and the documents are separate files that repeat the same assignments, code and timings. Change the file named here, then make the same change in the others listed.
 
 | To change | Edit | Then also change |
 |---|---|---|
 | The current or the next assignment, what to ask for instead of the answer, the six parts of the prompt, the agent's code, the prediction, the three stems | [../webapp/scenario.js](../webapp/scenario.js), which is what the tool shows | The same text on the slides in `lecture.pptx`. If the code changed, the files in [part1-lecture/code/](part1-lecture/code/README.md) and the answer sheet. |
-| What a slide shows, or what to say on it | `part1-lecture/slides/lecture.pptx`, in PowerPoint. What to say, and on some slides why it is taught that way, is in each slide's speaker notes. | The same words in `facilitator-script.md`. If you add, remove or move a slide, or change its minutes, `outline.json` (below). |
+| What a slide shows, or what to say on it | `part1-lecture/slides/lecture.pptx`, in PowerPoint. What to say, and on some slides why it is taught that way, is in each slide's speaker notes. | The same words in `facilitator-script.md`. |
 | The answers | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | |
-| Timings, the shape of the session, the 50-minute version | [session-plan-90min.md](session-plan-90min.md) | The table above, and `outline.json` if a slide's clock or minutes change |
+| Timings, the shape of the session, the 50-minute version | [session-plan-90min.md](session-plan-90min.md) | The table above, and the timing table in `facilitator-script.md` |
 | A drawing | `part1-lecture/slides/art/make_art.py`, then run it (needs Python with Pillow). It redraws the PNG files beside it and copies the ones the tool uses into `../webapp/public/art/`. | The picture on the slide: replace it in PowerPoint. |
 | The tutorial's task, record or reflection | [part2-tutorial/handout.md](part2-tutorial/handout.md) | [part2-tutorial/facilitator-notes.md](part2-tutorial/facilitator-notes.md), and the timing in the session plan |
 | The survey | Nothing here: the programme runs it. We only suggest three questions, in [survey-template.md](survey-template.md). | |
-
-`part1-lecture/slides/outline.json` lists the slides in order, one entry each: its title and section, whether it is an Activity or Discuss slide, whether it has the yellow box, its clock and minutes, which steps of the tool it sends students to and which assignment it is on, and how many clicks it builds in. The check reads the deck through it, so keep it in step with the deck.
-
-To check that the deck, the tool, the code and these documents still agree (needs Python 3 with `pytest`, and Node):
-
-```bash
-python3 module/part1-lecture/code/check_materials.py
-```
-
-It ends with "Everything agrees." or lists what is out of step.

@@ -5,6 +5,9 @@
 CLAUDE.md
 /TODO.md
 module/part1-lecture/slides/build_lecture.js
+module/part1-lecture/slides/outline.json
+module/part1-lecture/code/check_materials.py
+module/carte-checklist.md
 # Written by `next dev` for coding agents; not for instructors
 webapp/AGENTS.md
 
