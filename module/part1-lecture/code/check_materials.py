@@ -326,7 +326,7 @@ def main() -> int:
 
     print("The survey")
     skills = re.findall(r"^\d\. \*\*(.+?)\*\*$", (MODULE / "survey-skills.md").read_text(), flags=re.M)
-    check(len(skills) == 2 and all(skill in plan for skill in skills), "the two suggested skills read the same in survey-skills.md and the session plan")
+    check(len(skills) == 3 and all(skill in plan for skill in skills), "the three suggested questions read the same in survey-skills.md and the session plan")
     tool_files = tool_source()
     check("survey" not in tool_files.lower(), "the practice tool does not contain or link to a survey")
     check("survey" not in deck.lower(), "no slide contains or links to a survey")

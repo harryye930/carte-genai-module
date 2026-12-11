@@ -1,30 +1,50 @@
-# Suggested skills for the programme's survey
+# Suggested questions for the programme's survey
 
-The programme runs its own anonymous pre- and post-session survey. It is not part of this module's materials and does not appear in the practice tool. This page is our suggestion for the two skills students rate before and after.
+The programme runs its own anonymous pre- and post-session survey. It is not part of this module's materials and does not appear in the practice tool. This page is our suggestion for the three questions students answer before and after, one for each habit the session teaches.
 
-## The two skills
+## The three questions
 
-Wording as a student would see it, to be rated for confidence or familiarity:
+Asked with the same wording before and after the session.
 
-1. **Writing a prompt that gets an AI tool to tutor me through a problem instead of giving me the answer.**
-2. **Judging whether code written by an AI agent does what it should before I accept it.**
+> When you use an AI tool (such as ChatGPT or Copilot) to help you write code, how important is each of these to you?
 
-## Why these two
+1. **Telling the AI how I want it to help me, not just taking what it gives me.**
+2. **Checking the AI's code for myself before I use it, even when it looks right.**
+3. **Being able to say what the AI did in my work and what I did myself.**
 
-| Skill | Where the session teaches it | What a student does |
-|---|---|---|
-| 1. Tutoring prompt | Ask, in the lecture; Year 1 of the game | Writes a prompt, sees what it gets, rewrites it with a role, their level, a guardrail and a teaching method |
-| 2. Judging agent code | Review, in the lecture; Year 2 of the game | Commits a prediction before reading the code, then finds the line that breaks it |
+Each is rated on the same five-point scale:
 
-Both are things a student can do or not do, and both change visibly within the session.
+| 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| Not at all important | Slightly important | Moderately important | Very important | Extremely important |
 
-## If the programme wants an alternative
+## Where the session teaches each one
 
-The third practice, Own, would be worded:
+| Question | Habit | Where | What a student does |
+|---|---|---|---|
+| 1. Telling the AI how to help | Ask | Ask, in the lecture; Year 1 of the game | Sends the prompt they would usually send and sees what comes back, then writes one that asks for help that teaches them |
+| 2. Checking its code | Review | Review, in the lecture; Year 2 of the game | Says what the code should do before reading it, then finds the line where it does something else |
+| 3. Saying who did what | Own | Own, in the lecture; Year 3 of the game | Writes three lines: what the AI did, what they checked, what they decided |
 
-- **Describing which parts of my work were done by AI and which parts I checked or changed.**
+## Why they are worded this way
 
-We suggest the first two because they map to separate halves of the lecture and are the more distinct from each other.
+Students answer the first time before anything has been taught, so the questions use no words from the session: no "steer", "agent", "critical thinking" or "contribution". Each says what a student would actually be doing.
+
+The style follows the surveys that AI literacy and introductory programming research already give to students:
+
+- **Short, in the first person, one idea each.** The Meta AI Literacy Scale (Carolus and others, 2023) is 34 items of this kind, most under 12 words, such as "I can operate AI applications."
+- **Tools named the way students name them.** Surveys of programming students ask about "ChatGPT" or "GenAI tools", not about models or agents (Prather and others, 2023; Padiyath and others, 2024; Keuning and others, 2024).
+- **One stem and one scale for every question,** so the second and third take a few seconds each.
+
+Those surveys have items close to the first two questions: using AI to reach your own goals, and reading AI-written code with some doubt. We found none for the third, so its wording is ours, from the three lines in Own.
+
+## Why importance, and not confidence
+
+The session starts from the view that students can already do all three, and that with a coding agent they often choose not to. So what it tries to change is how much students think each one is worth doing, not whether they are able to.
+
+A confidence rating would also be hard to read. A student who finds in Review that they would have handed in code that breaks may rate their confidence lower afterwards, and be right to.
+
+Expect many students to rate all three as important before the session. When reading the results, look at how many move to "Extremely important", not only at the average.
 
 ## Time reserved for the survey
 

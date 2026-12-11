@@ -133,12 +133,13 @@ The 50-minute lecture is the first half plus the ending, with the game left out.
 
 There is no slack, and none of this has been timed with students. If the room is behind, show the first and last of the two-students slides and tell the middle of the story from the timeline. The game becomes a tutorial activity or something students play on their own, without gates. Full notes to follow.
 
-## Suggested skills for the programme's survey
+## Suggested questions for the programme's survey
 
-The survey is the programme's. We only suggest the two skills; the reasoning and an alternative are in `survey-skills.md`.
+The survey is the programme's. We only suggest three questions, one for each habit, asked before and after. Students rate how important each one is to them when they use AI to write code, from 1 (not at all important) to 5 (extremely important). The reasoning is in `survey-skills.md`.
 
-1. Writing a prompt that gets an AI tool to tutor me through a problem instead of giving me the answer.
-2. Judging whether code written by an AI agent does what it should before I accept it.
+1. Telling the AI how I want it to help me, not just taking what it gives me.
+2. Checking the AI's code for myself before I use it, even when it looks right.
+3. Being able to say what the AI did in my work and what I did myself.
 
 ## What the research says, and what the session does
 

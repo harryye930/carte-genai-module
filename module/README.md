@@ -49,7 +49,7 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 | 4 | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | The answers for both pieces of work: the flaws, the fixes, the prediction key, strong and weak notes, and the sources, including the research on teaching critical thinking | Facilitator |
 | 5 | [../webapp/](../webapp/README.md) | The practice tool for the six required tasks, two per habit. Its README says how to run it and put it online. | Students; whoever hosts it |
 | 6 | [part1-lecture/code/](part1-lecture/code/README.md) | The code the slides and the tool show, runnable, with the check script | Facilitator, to verify |
-| 7 | [survey-skills.md](survey-skills.md) | Our two suggested skills for the programme's survey | The programme |
+| 7 | [survey-skills.md](survey-skills.md) | Our three suggested questions for the programme's survey | The programme |
 
 ## Before the session
 
@@ -100,7 +100,7 @@ The deck, the practice tool, the code and the documents are separate files that 
 | The answers | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | |
 | Timings, the shape of the session, the 50-minute version | [session-plan-90min.md](session-plan-90min.md) | The table above, and `outline.json` if a slide's clock or minutes change |
 | A drawing | `part1-lecture/slides/art/make_art.py`, then run it (needs Python with Pillow). It redraws the PNG files beside it and copies the ones the tool uses into `../webapp/public/art/`. | The picture on the slide: replace it in PowerPoint. |
-| The survey | Nothing here: the programme runs it. We only suggest two skills, in [survey-skills.md](survey-skills.md). | |
+| The survey | Nothing here: the programme runs it. We only suggest three questions, in [survey-skills.md](survey-skills.md). | |
 
 `part1-lecture/slides/outline.json` lists the slides in order, one entry each: its title and section, whether it is an Activity or Discuss slide, whether it has the yellow box, its clock and minutes, which steps of the tool it sends students to and which assignment it is on, and how many clicks it builds in. The check reads the deck through it, so keep it in step with the deck.
 
