@@ -110,19 +110,19 @@ function Checkpoint() {
 
   return (
     <Turn>
-      <h2>Before you see the code: what should it do, and what would you check?</h2>
+      <h2>Before you see the code: which check would you add?</h2>
       <p className="lead">{A.predict.question}</p>
       {/* No A to D in front of the choices: the choices themselves are about grade letters. */}
       <Choices options={OPTIONS.map((option) => option.text)} value={a.prediction} disabled={done} onChange={(index) => set({ prediction: index })} />
-      {last && last.correct ? <Card className="feedback good"><p className="tag good">That check could catch a mistake</p><p>{A.predict.reference}</p></Card> : null}
-      {last && !last.correct && !done ? <Card className="feedback warn"><p className="tag warn">Not quite</p><p>{last.hint}</p><p className="small muted">Choose again. You have one more try.</p></Card> : null}
-      {last && !last.correct && done ? <Card className="feedback warn"><p className="tag warn">Not quite</p><p>{"A check that could catch a mistake: " + RIGHT.text + "."}</p><p className="small muted">{A.predict.reference}</p></Card> : null}
+      {last && last.correct ? <Card className="feedback good"><p className="tag good">Yes!</p><p>{A.predict.reference}</p></Card> : null}
+      {last && !last.correct && !done ? <Card className="feedback warn"><p className="tag warn">Not quite</p><p>{last.hint}</p><p className="small muted">One more try.</p></Card> : null}
+      {last && !last.correct && done ? <Card className="feedback warn"><p className="tag warn">Not quite</p><p>{"The one to add: " + RIGHT.text + "."}</p><p className="small muted">{A.predict.reference}</p></Card> : null}
       {!done && chosen ? <div className="row"><button type="button" onClick={check}>{attempts ? "Check again" : "Check"}</button></div> : null}
     </Turn>
   );
 }
 
-/* The code, read against what it should do, which stays on screen. Then what was wrong, and a decision. */
+/* The code, read against what it should do, which stays on screen. Then what was wrong, a decision, and only then one way to fix it. */
 function Reveal() {
   const { a, set } = usePractice();
   if (!a.shown) {
@@ -152,15 +152,20 @@ function Reveal() {
             <p>{A.found}</p>
             <Session steps={A.session} />
           </Card>
-          <div className="fix">
-            <p className="label">One way to fix it</p>
-            <CodeLines lines={A.fix} changed={CHANGED} />
-          </div>
+          {/* The decision comes before the fix: with a fix already on screen, there is nothing left to decide. */}
           <Turn>
             <p className="lead">{A.decisionQuestion}</p>
             <Choices options={A.decisions} value={a.decision} onChange={(index) => set({ decision: index })} />
           </Turn>
-          {typeof a.decision === "number" ? <Pause /> : null}
+          {typeof a.decision === "number" ? (
+            <>
+              <div className="fix">
+                <p className="label">One way to fix it</p>
+                <CodeLines lines={A.fix} changed={CHANGED} />
+              </div>
+              <Pause />
+            </>
+          ) : null}
         </>
       ) : null}
     </>

@@ -322,13 +322,13 @@ const SCENARIO = {
       /* Every option is true of a correct letter_grade. Only one could catch a mistake the agent's tests miss:
          the others are its own tests, or ask only whether a grade is F, as all of its tests do. */
       predict: {
-        question: "The agent's tests all pass: open them above. Before you see its code, pick the one check you would add. Each says what a correct letter_grade should give.",
-        reference: "Every one of the agent's tests asks only whether a grade is F, so nothing has checked A, B, C or D. A check that names the letter, such as 85.0 giving \"A\", is the first that could catch a mistake there.",
+        question: "The agent's tests all pass: open them above. Pick the one check you would add. All four are true of a correct letter_grade.",
+        reference: "The agent's tests never check an actual letter grade (A, B, C or D), only whether it is an F.",
         options: [
-          { text: "letter_grade(49.9) should give \"F\"", hint: "The agent already tests 49.9, and it passes. Look at what every one of its tests asks. What has none of them checked?" },
+          { text: "letter_grade(49.9) should give \"F\"", hint: "The agent already tests 49.9. What do its tests never check?" },
           { text: "letter_grade(85.0) should give \"A\"", correct: true },
-          { text: "letter_grade(65.0) should not give \"F\"", hint: "That asks only whether the grade is F, like all of the agent's tests. Would it notice if 65.0 got the wrong letter?" },
-          { text: "letter_grade(85.0) should not give \"F\"", hint: "That is the agent's own last test, and it passes. Would it still pass if 85.0 got a D?" }
+          { text: "letter_grade(65.0) should not give \"F\"", hint: "Like the agent's tests, that only asks whether it is an F. Would it notice a wrong letter?" },
+          { text: "letter_grade(85.0) should not give \"F\"", hint: "That is the agent's own last test. Would it still pass if 85.0 got a D?" }
         ]
       },
       code: [
@@ -347,14 +347,14 @@ const SCENARIO = {
       ],
       /* The first check after the F is where 85.0 goes wrong. Clicking it or the line it returns counts as finding it. */
       flawLines: [4, 5],
-      lookPrompt: "Read it against what it should do. Click the first line that does not match.",
-      found: "Line 5 catches every percentage of 50 or more, so 85.0 stops there and gets a D. The checks for C, B and A below it can never be reached. All four tests passed because each one only asked whether a grade was F.",
+      lookPrompt: "Click the first line that gets it wrong.",
+      found: "Line 5 catches every grade from 50 up, so the lines below it never run. The tests only asked whether a grade was F.",
       /* What the student found, for the log. */
       result: "85.0 gets a D",
       session: [
         { input: "letter_grade(85.0)", output: "'D'", mark: "Should be an A." },
-        { input: "letter_grade(72.0)", output: "'D'", mark: "Every grade from 50 up gets a D." },
-        { input: "letter_grade(85.0) != \"F\"", output: "True", mark: "So the agent's test still passes." }
+        { input: "letter_grade(72.0)", output: "'D'", mark: "Should be a B." },
+        { input: "letter_grade(85.0) != \"F\"", output: "True", mark: "Not an F, so the test passes." }
       ],
       /* The agent's order kept, F first and then up; each check now compares with the next cut-off. */
       fix: [

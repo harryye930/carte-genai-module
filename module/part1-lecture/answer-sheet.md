@@ -111,8 +111,8 @@ These are illustrations, chosen by keyword. They are not live model output. The 
 | The agent says it is done (the current assignment) | Students see the agent's report, "4 of 4 tests pass", the assignment again and the code. They press Hand it in or click the line they would change. The tool repeats their choice and says the facilitator is about to run the code; it does not say whether they were right. Nobody is asked what they chose. | It shows their default, privately. The facilitator then runs the code for the room. |
 | The lesson | The code, the tests and the summary all came from the agent. Expect, compare, spot, act, worked through on `quiz_average`. | They had nothing to check the code against. One example, decided before reading, gives them something. |
 | Before you see the code (next assignment) | One prediction, A to D, then Check: a hint and one more try, then what fits the assignment. The assignment is at the top of the screen, above the agent's report, so students work from it, not from memory. | An expectation formed before the code is seen cannot be shaped by it. |
-| Now read the code | The code appears for the first time, with what it should do kept above it. Students click the first line that does not match, then see what was wrong, the session and the fix. | They read against one stated thing, not for whether it looks fine. |
-| What do you do with it? | Keep it, fix it, ask the agent to fix it, or throw it away. | The decision belongs to the student. Handing it in should not be the default. |
+| Now read the code | The code appears for the first time, with what it should do kept above it. Students click the first line that does not match, then see what was wrong and the session. | They read against one stated thing, not for whether it looks fine. |
+| What do you do with it? | Keep it, fix it, ask the agent to fix it, or throw it away. One way to fix it appears only after they choose. | The decision belongs to the student. Handing it in should not be the default. |
 
 ### Before the lesson: `quiz_average`
 
@@ -194,14 +194,14 @@ def test_high_score():
 
 They look careful: both sides of the pass mark, and a high score. But every one of them asks only whether a grade is F. None says which letter a passing grade should get.
 
-**The prediction.** "The agent's tests all pass. Before you see its code, pick the one check you would add. Each says what a correct letter_grade should give." Every option is true of a correct version, so the question is which one could catch a mistake.
+**The prediction.** "The agent's tests all pass: open them above. Pick the one check you would add. All four are true of a correct letter_grade." Every option is true of a correct version, so the question is which one could catch a mistake.
 
 | Option | | Why someone picks it | Hint the tool gives |
 |---|---|---|---|
-| letter_grade(49.9) should give "F" | Already tested | It looks like a careful check, just under a cut-off | The agent already tests 49.9, and it passes. Look at what every one of its tests asks. What has none of them checked? |
+| letter_grade(49.9) should give "F" | Already tested | It looks like a careful check, just under a cut-off | The agent already tests 49.9. What do its tests never check? |
 | **letter_grade(85.0) should give "A"** | Could catch a mistake | It names the letter | |
-| letter_grade(65.0) should not give "F" | Same kind as the agent's | A new value, but the same question: F or not | That asks only whether the grade is F, like all of the agent's tests. Would it notice if 65.0 got the wrong letter? |
-| letter_grade(85.0) should not give "F" | The agent's own test | It sounds right, and it is | That is the agent's own last test, and it passes. Would it still pass if 85.0 got a D? |
+| letter_grade(65.0) should not give "F" | Same kind as the agent's | A new value, but the same question: F or not | Like the agent's tests, that only asks whether it is an F. Would it notice a wrong letter? |
+| letter_grade(85.0) should not give "F" | The agent's own test | It sounds right, and it is | That is the agent's own last test. Would it still pass if 85.0 got a D? |
 
 Settle the prediction from the agent's tests and the assignment, never from the code. It is the same trap as the current assignment: there the tests checked the average and never the record; here they check F and never the letter.
 
