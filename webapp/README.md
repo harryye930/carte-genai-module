@@ -103,7 +103,7 @@ The app runs anywhere that runs Next.js. On Vercel:
 3. Set up Firebase and add `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_DATABASE_ID` (see [Where the data is kept](#where-the-data-is-kept)). The limits, and with the dashboard on everything students do, are then kept in Firestore. Without it they are counted in memory, which does not hold on serverless hosting where each request may run on a different instance.
 4. To steer the class from the [instructor dashboard](#instructor-dashboard), add `INSTRUCTOR_PASSWORD`.
 5. Set a monthly spend limit on the key's workspace in the Anthropic Console. That is the hard stop if anything else fails.
-6. Type the site's address on slide 10 of the deck, in place of "Your facilitator will show the address of the practice tool."
+6. Type the site's address on slide 11 of the deck, in place of "Your facilitator will show the address of the practice tool."
 7. Before each class, check the key's rate limit against the size of the class (see [Limits and cost](#limits-and-cost)), and open the address on a laptop other than your own.
 
 Another instructor can deploy their own copy with their own key in the same way.

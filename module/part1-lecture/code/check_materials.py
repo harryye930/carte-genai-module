@@ -291,8 +291,11 @@ def main() -> int:
     with zipfile.ZipFile(SLIDES / "lecture.pptx") as pptx:
         clicks = {int(re.search(r"\d+", n).group()): len(set(re.findall(r'name="Step (\d+) ', pptx.read(n).decode()))) for n in pptx.namelist()
                   if re.match(r"ppt/slides/slide\d+\.xml$", n) and "<p:timing>" in pptx.read(n).decode()}
-    story, interlude = first("Your first job"), first("Where do you learn these three?")
+    story, interlude = first("Your first job"), first("Where does it become a habit?")
     check(clicks.get(story) == 4 and clicks.get(interlude) == 3, "the job story builds as a comic strip, one panel per click, and the interlude builds in three clicks")
+    already = first("You already do all three")
+    check(first("What the job still needs you for") < already < interlude and clicks.get(already) == 4,
+          "straight after the three things the job needs, one slide says students already do all three, before the lecture moves to coursework")
     check(all(clicks.get(entry["slide"], 0) == entry["clicks"] for entry in outline["slides"]), "every slide that builds on click says in its notes what each click shows, and the animation has that many steps")
     check(not any(clicks.get(entry["slide"]) for entry in outline["slides"] if entry["tool"]), "slides that send students to the tool do not build on click: students work from the whole yellow box")
     check(sum(1 for entry in outline["slides"] if entry["clicks"]) >= 25, "most slides build on click: every slide with a sequence, a list or more than a line or two, except the tasks")

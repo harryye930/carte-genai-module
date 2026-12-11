@@ -53,17 +53,29 @@
     {
       "slide": 5,
       "section": "Opening",
-      "title": "Where do you learn these three?",
+      "title": "You already do all three",
       "mode": null,
       "box": false,
       "clock": "0:08",
       "min": 1,
       "tool": [],
       "work": null,
-      "clicks": 3
+      "clicks": 4
     },
     {
       "slide": 6,
+      "section": "Opening",
+      "title": "Where does it become a habit?",
+      "mode": null,
+      "box": false,
+      "clock": "0:09",
+      "min": 1,
+      "tool": [],
+      "work": null,
+      "clicks": 3
+    },
+    {
+      "slide": 7,
       "section": "Opening",
       "title": "Back to this term",
       "mode": null,
@@ -75,19 +87,19 @@
       "clicks": 2
     },
     {
-      "slide": 7,
+      "slide": 8,
       "section": "Opening",
       "title": "Today you work on two assignments",
       "mode": null,
       "box": false,
-      "clock": "0:09",
+      "clock": "0:10",
       "min": 1,
       "tool": [],
       "work": null,
       "clicks": 4
     },
     {
-      "slide": 8,
+      "slide": 9,
       "section": "Ask",
       "title": "Ask",
       "mode": null,
@@ -99,24 +111,24 @@
       "clicks": 0
     },
     {
-      "slide": 9,
+      "slide": 10,
       "section": "Ask",
       "title": "Your current assignment",
       "mode": null,
       "box": false,
-      "clock": "0:10",
+      "clock": "0:11",
       "min": 1,
       "tool": [],
       "work": "current",
       "clicks": 4
     },
     {
-      "slide": 10,
+      "slide": 11,
       "section": "Ask",
       "title": "Activity 1: what would you send?",
       "mode": "Activity",
       "box": true,
-      "clock": "0:11",
+      "clock": "0:12",
       "min": 2,
       "tool": [
         "Ask 1"
@@ -125,72 +137,72 @@
       "clicks": 0
     },
     {
-      "slide": 11,
+      "slide": 12,
       "section": "Ask",
       "title": "What came back?",
       "mode": "Discuss",
       "box": false,
-      "clock": "0:13",
+      "clock": "0:14",
       "min": 1,
       "tool": [],
       "work": "current",
       "clicks": 1
     },
     {
-      "slide": 12,
-      "section": "Ask",
-      "title": "Does it matter how you ask?",
-      "mode": null,
-      "box": false,
-      "clock": "0:14",
-      "min": 1,
-      "tool": [],
-      "work": null,
-      "clicks": 5
-    },
-    {
       "slide": 13,
       "section": "Ask",
-      "title": "Ask for help that teaches you, not for the answer",
+      "title": "Does it matter how you ask?",
       "mode": null,
       "box": false,
       "clock": "0:15",
       "min": 1,
       "tool": [],
       "work": null,
-      "clicks": 2
+      "clicks": 5
     },
     {
       "slide": 14,
       "section": "Ask",
-      "title": "A prompt that gets you a tutor",
+      "title": "Ask for help that teaches you, not for the answer",
       "mode": null,
       "box": false,
       "clock": "0:16",
+      "min": 1,
+      "tool": [],
+      "work": null,
+      "clicks": 2
+    },
+    {
+      "slide": 15,
+      "section": "Ask",
+      "title": "A prompt that gets you a tutor",
+      "mode": null,
+      "box": false,
+      "clock": "0:17",
       "min": 1,
       "tool": [],
       "work": "current",
       "clicks": 6
     },
     {
-      "slide": 15,
+      "slide": 16,
       "section": "Ask",
       "title": "Your next assignment",
       "mode": null,
       "box": false,
-      "clock": "0:17",
+      "clock": "0:18",
       "min": 1,
       "tool": [],
       "work": "next",
       "clicks": 0
     },
     {
-      "slide": 16,
+      "slide": 17,
       "section": "Ask",
       "title": "Activity 1: ask for help on your next assignment",
       "mode": "Activity",
       "box": true,
-      "clock": "0:18",
+      "clock": "0:19",
       "min": 4,
       "tool": [
         "Ask 2"
@@ -199,19 +211,19 @@
       "clicks": 0
     },
     {
-      "slide": 17,
+      "slide": 18,
       "section": "Ask",
       "title": "Compare the two replies",
       "mode": "Discuss",
       "box": false,
-      "clock": "0:22",
+      "clock": "0:23",
       "min": 1,
       "tool": [],
       "work": "next",
       "clicks": 0
     },
     {
-      "slide": 18,
+      "slide": 19,
       "section": "Review",
       "title": "Review",
       "mode": null,
@@ -223,12 +235,12 @@
       "clicks": 0
     },
     {
-      "slide": 19,
+      "slide": 20,
       "section": "Review",
       "title": "Activity 2: the agent says it is done",
       "mode": "Activity",
       "box": true,
-      "clock": "0:23",
+      "clock": "0:24",
       "min": 2,
       "tool": [
         "Review 1"
@@ -237,19 +249,19 @@
       "clicks": 0
     },
     {
-      "slide": 20,
+      "slide": 21,
       "section": "Review",
       "title": "Run it",
       "mode": null,
       "box": false,
-      "clock": "0:25",
-      "min": 2,
+      "clock": "0:26",
+      "min": 1,
       "tool": [],
       "work": "current",
       "clicks": 4
     },
     {
-      "slide": 21,
+      "slide": 22,
       "section": "Review",
       "title": "What went wrong",
       "mode": null,
@@ -261,7 +273,7 @@
       "clicks": 4
     },
     {
-      "slide": 22,
+      "slide": 23,
       "section": "Review",
       "title": "The code, the tests, the summary. All three came from the agent.",
       "mode": "Discuss",
@@ -273,7 +285,7 @@
       "clicks": 2
     },
     {
-      "slide": 23,
+      "slide": 24,
       "section": "Review",
       "title": "Decide what it should do before you read it",
       "mode": null,
@@ -285,7 +297,7 @@
       "clicks": 5
     },
     {
-      "slide": 24,
+      "slide": 25,
       "section": "Review",
       "title": "Activity 2: check letter_grade",
       "mode": "Activity",
@@ -299,7 +311,7 @@
       "clicks": 0
     },
     {
-      "slide": 25,
+      "slide": 26,
       "section": "Review",
       "title": "What you found",
       "mode": "Discuss",
@@ -311,7 +323,7 @@
       "clicks": 4
     },
     {
-      "slide": 26,
+      "slide": 27,
       "section": "Own",
       "title": "Own",
       "mode": null,
@@ -323,7 +335,7 @@
       "clicks": 0
     },
     {
-      "slide": 27,
+      "slide": 28,
       "section": "Own",
       "title": "Activity 3: hand in your current assignment",
       "mode": "Activity",
@@ -337,7 +349,7 @@
       "clicks": 0
     },
     {
-      "slide": 28,
+      "slide": 29,
       "section": "Own",
       "title": "Two students, the same note",
       "mode": "Discuss",
@@ -349,7 +361,7 @@
       "clicks": 4
     },
     {
-      "slide": 29,
+      "slide": 30,
       "section": "Own",
       "title": "Using AI, or building on it",
       "mode": "Discuss",
@@ -361,7 +373,7 @@
       "clicks": 3
     },
     {
-      "slide": 30,
+      "slide": 31,
       "section": "Own",
       "title": "Say what you did, in three lines",
       "mode": null,
@@ -373,7 +385,7 @@
       "clicks": 3
     },
     {
-      "slide": 31,
+      "slide": 32,
       "section": "Own",
       "title": "What three lines do for you",
       "mode": null,
@@ -385,7 +397,7 @@
       "clicks": 4
     },
     {
-      "slide": 32,
+      "slide": 33,
       "section": "Own",
       "title": "Activity 3: three lines for your next assignment",
       "mode": "Activity",
@@ -399,7 +411,7 @@
       "clicks": 0
     },
     {
-      "slide": 33,
+      "slide": 34,
       "section": "Close",
       "title": "From now on",
       "mode": null,
@@ -411,7 +423,7 @@
       "clicks": 4
     },
     {
-      "slide": 34,
+      "slide": 35,
       "section": "Ending",
       "title": "This week: same mark, and A finishes first",
       "mode": null,
@@ -423,7 +435,7 @@
       "clicks": 3
     },
     {
-      "slide": 35,
+      "slide": 36,
       "section": "Ending",
       "title": "The midterm, on paper",
       "mode": null,
@@ -435,7 +447,7 @@
       "clicks": 3
     },
     {
-      "slide": 36,
+      "slide": 37,
       "section": "Ending",
       "title": "The second-year project",
       "mode": null,
@@ -447,7 +459,7 @@
       "clicks": 3
     },
     {
-      "slide": 37,
+      "slide": 38,
       "section": "Ending",
       "title": "The internship interview",
       "mode": null,
@@ -459,7 +471,7 @@
       "clicks": 3
     },
     {
-      "slide": 38,
+      "slide": 39,
       "section": "Ending",
       "title": "What made the difference",
       "mode": null,
@@ -471,7 +483,7 @@
       "clicks": 3
     },
     {
-      "slide": 39,
+      "slide": 40,
       "section": "Ending",
       "title": "What do you do that the agent does not?",
       "mode": "Discuss",

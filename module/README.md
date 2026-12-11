@@ -18,6 +18,8 @@ On this page:
 
 It is a lecture in an active classroom. The slides carry the teaching; the room answers questions, votes by show of hands, talks in pairs and hears volunteers.
 
+It starts from what students can already do. Students think critically every day: they look up a hint and not the whole solution, they turn a laptop on before they pay for it. With a coding agent it is easy to choose not to, so the session does not teach critical thinking as a skill students lack. It teaches three moments to notice when working with AI, and a question to ask yourself at each. The research behind this, and behind how each habit is taught, is in the session plan under [What the research says, and what the session does](session-plan-90min.md#what-the-research-says-and-what-the-session-does).
+
 It uses two settings and keeps them apart. The opening is a job a few years from now, where an agent writes code faster and better than the new graduate does, and a manager asks what the graduate adds. The lecture then moves to this term, and everything students practise is set in their own coursework: an assignment, handing it in, a TA. The ending follows two students from their current assignment to their first job, and the closing question is the manager's again. For each habit, students turn to a laptop twice for a short required task in a practice tool: once before the lesson, on the current assignment, privately, to see how they work now; and once after it, on their next assignment, to use what they were taught on new work. The tool is supplementary: it holds those six tasks and nothing else.
 
 <table>
@@ -42,9 +44,9 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 | | File | What it is | Who uses it |
 |---|---|---|---|
 | 1 | [session-plan-90min.md](session-plan-90min.md) | The whole session: timing, both halves, the 50-minute version | Facilitator, first read |
-| 2 | [part1-lecture/slides/lecture.pptx](part1-lecture/slides/lecture.pptx) | **The slide deck for the first half, and the ending.** 39 slides in large type, with hand-drawn characters (you, the agent, the manager and two students) carrying the story. Wherever students have to do something themselves, a yellow box with a round sign says what and for how long. Each slide's speaker notes say what to say, what to ask the room and what to listen for. | Facilitator, during delivery |
+| 2 | [part1-lecture/slides/lecture.pptx](part1-lecture/slides/lecture.pptx) | **The slide deck for the first half, and the ending.** 40 slides in large type, with hand-drawn characters (you, the agent, the manager and two students) carrying the story. Wherever students have to do something themselves, a yellow box with a round sign says what and for how long. Each slide's speaker notes say what to say, what to ask the room and what to listen for, and on some slides why it is taught that way. | Facilitator, during delivery |
 | 3 | [part1-lecture/facilitator-script.md](part1-lecture/facilitator-script.md) | The same content as the speaker notes, as a readable script, plus where students get stuck and what to cut | Facilitator, to prepare |
-| 4 | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | The answers for both pieces of work: the flaws, the fixes, the prediction key, strong and weak notes, sources | Facilitator |
+| 4 | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | The answers for both pieces of work: the flaws, the fixes, the prediction key, strong and weak notes, and the sources, including the research on teaching critical thinking | Facilitator |
 | 5 | [../webapp/](../webapp/README.md) | The practice tool for the six required tasks, two per habit. Its README says how to run it and put it online. | Students; whoever hosts it |
 | 6 | [part1-lecture/code/](part1-lecture/code/README.md) | The code the slides and the tool show, runnable, with the check script | Facilitator, to verify |
 | 7 | [survey-skills.md](survey-skills.md) | Our two suggested skills for the programme's survey | The programme |
@@ -54,7 +56,7 @@ More of both, and how to set them up: [What students do](../webapp/README.md#wha
 - [ ] Read the session plan, then go through the deck with the facilitator script beside it.
 - [ ] Get the practice tool running at an address students can reach: [Put it online for a class](../webapp/README.md#put-it-online-for-a-class). Decide whether Ask gets live replies from Claude, which needs an API key, whether students sign in with their UTORid, and whether you steer the class from the [instructor dashboard](../webapp/README.md#instructor-dashboard).
 - [ ] With the control room: open `/instructor` before the session and press **New session**. During the session, open each step as the class reaches it: the slide that sends students to the tool is the moment to open its step. A step stays open once opened, so slower students can finish it.
-- [ ] Type the tool's address on slide 10, in place of "Your facilitator will show the address of the practice tool."
+- [ ] Type the tool's address on slide 11, in place of "Your facilitator will show the address of the practice tool."
 - [ ] Open that address on a laptop other than your own and go through the start page and the first Ask step.
 - [ ] With live replies: check the key's spend limit and rate limit against the size of the class ([Limits and cost](../webapp/README.md#limits-and-cost)).
 - [ ] Ask the host instructor to permit AI use for this class and to tell students to bring a laptop.
@@ -68,13 +70,13 @@ The 90-minute session. Slide numbers are the deck's. In the tool, each activity 
 | Clock | Segment | Slides | In the room | Practice tool | Goes in the student's log |
 |---|---|---|---|---|---|
 | 0:00 | Programme survey | | The programme's link | | |
-| 0:04 | Hook | 1–7 | The job story; write and share an answer; the three moves; where you learn them (the timeline, back from the job to now); back to this term; the two assignments, current and next | | |
-| 0:10 | Ask | 8–17 | What came back, privately; what to ask for instead of the answer; the six-part prompt; the next assignment; comparing the two replies | Ask, 2 steps: the current assignment, then the next assignment | The prompt I sent |
-| 0:23 | Review | 18–25 | The agent's code shown at once, handed in or not, privately; the facilitator runs it; expect, compare, spot, act; then the next assignment, predicting before the code is shown; what students found | Review, 2 steps: the current assignment, then the next assignment | What I expected, and what I found |
-| 0:36 | Own | 26–32 | The usual note, privately; two students, one sentence; using AI, or building on it; the three lines and what they do for the student; a volunteer reads | Own, 2 steps: the current assignment, then the next assignment and copy the log | My three lines |
-| 0:44 | Bridge | 33 | The three moves, from now on | | |
+| 0:04 | Hook | 1–8 | The job story; write and share an answer; the three moves; you already do all three, and why it is easy not to with an agent; where they become habits (the timeline, back from the job to now); back to this term; the two assignments, current and next | | |
+| 0:11 | Ask | 9–18 | What came back, privately; what to ask for instead of the answer; the six-part prompt; the next assignment; comparing the two replies | Ask, 2 steps: the current assignment, then the next assignment | The prompt I sent |
+| 0:24 | Review | 19–26 | The agent's code shown at once, handed in or not, privately; the facilitator runs it; expect, compare, spot, act; then the next assignment, predicting before the code is shown; what students found | Review, 2 steps: the current assignment, then the next assignment | What I expected, and what I found |
+| 0:36 | Own | 27–33 | The usual note, privately; two students, one sentence; using AI, or building on it; the three lines and what they do for the student; a volunteer reads | Own, 2 steps: the current assignment, then the next assignment and copy the log | My three lines |
+| 0:44 | Bridge | 34 | The three moves, each with its moment, from now on | | |
 | 0:45 | The game | Not built yet | Groups play four years | Not built yet | |
-| 1:16 | Debrief and close | 34–39 | The two students from Own, drawn as figures and followed along a timeline from this week to their first job, with the room guessing each next stop; back to the job: answer the opening question again; "When …, I will …" | | |
+| 1:16 | Debrief and close | 35–40 | The two students from Own, drawn as figures and followed along a timeline from this week to their first job, with the room guessing each next stop; back to the job: answer the opening question again; "When …, I will …" | | |
 | 1:25 | Programme survey | | The programme's link | | |
 
 ## AI tools and the fallback
@@ -94,7 +96,7 @@ The deck, the practice tool, the code and the documents are separate files that 
 | To change | Edit | Then also change |
 |---|---|---|
 | The current or the next assignment, what to ask for instead of the answer, the six parts of the prompt, the agent's code, the prediction, the three stems | [../webapp/scenario.js](../webapp/scenario.js), which is what the tool shows | The same text on the slides in `lecture.pptx`. If the code changed, the files in [part1-lecture/code/](part1-lecture/code/README.md) and the answer sheet. |
-| What a slide shows, or what to say on it | `part1-lecture/slides/lecture.pptx`, in PowerPoint. What to say is in each slide's speaker notes. | The same words in `facilitator-script.md`. If you add, remove or move a slide, or change its minutes, `outline.json` (below). |
+| What a slide shows, or what to say on it | `part1-lecture/slides/lecture.pptx`, in PowerPoint. What to say, and on some slides why it is taught that way, is in each slide's speaker notes. | The same words in `facilitator-script.md`. If you add, remove or move a slide, or change its minutes, `outline.json` (below). |
 | The answers | [part1-lecture/answer-sheet.md](part1-lecture/answer-sheet.md) | |
 | Timings, the shape of the session, the 50-minute version | [session-plan-90min.md](session-plan-90min.md) | The table above, and `outline.json` if a slide's clock or minutes change |
 | A drawing | `part1-lecture/slides/art/make_art.py`, then run it (needs Python with Pillow). It redraws the PNG files beside it and copies the ones the tool uses into `../webapp/public/art/`. | The picture on the slide: replace it in PowerPoint. |

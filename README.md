@@ -23,7 +23,7 @@ module/                          Everything for teaching the session
 ├── survey-skills.md             Two skills we suggest for the programme's own survey
 └── part1-lecture/               The first half: the lecture
     ├── slides/
-    │   ├── lecture.pptx         The slide deck, 39 slides, with speaker notes
+    │   ├── lecture.pptx         The slide deck, 40 slides, with speaker notes
     │   ├── outline.json         One entry per slide (its time, the tool step it sends students to), read by the check
     │   └── art/                 The hand-drawn characters, and make_art.py, which draws them
     ├── facilitator-script.md    The speaker notes as one script, to read before the session

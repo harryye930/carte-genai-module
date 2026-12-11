@@ -356,9 +356,9 @@ const SCENARIO = {
      It is never shown: students see the activity name and "Step 1 of 2". */
   pace: [
     { label: "Start", now: "Open this page. Wait for your facilitator." },
-    { label: "Ask 1", clock: "0:11", min: 2, now: "Type the prompt you would usually send. Send it and read the reply. Then look up." },
-    { label: "Ask 2", clock: "0:18", min: 4, now: "Write a prompt for your next assignment until all six parts are found. Send it. Compare the reply with your first." },
-    { label: "Review 1", clock: "0:23", min: 2, now: "Read the agent's code. Hand it in, or click the line you would change. Then look up." },
+    { label: "Ask 1", clock: "0:12", min: 2, now: "Type the prompt you would usually send. Send it and read the reply. Then look up." },
+    { label: "Ask 2", clock: "0:19", min: 4, now: "Write a prompt for your next assignment until all six parts are found. Send it. Compare the reply with your first." },
+    { label: "Review 1", clock: "0:24", min: 2, now: "Read the agent's code. Hand it in, or click the line you would change. Then look up." },
     { label: "Review 2", clock: "0:30", min: 5, now: "Say what letter_grade should give. Then read its code, click the line that does not match, and decide." },
     { label: "Own 1", clock: "0:36", min: 1, now: "Write the AI-use note you would usually write. Then look up." },
     { label: "Own 2", clock: "0:41", min: 3, now: "Write your three lines from your log. Then copy your log." }
