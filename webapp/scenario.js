@@ -394,7 +394,7 @@ const SCENARIO = {
 
   own: {
     before: "You fixed line 7 and you are handing in your current assignment. You have to say how you used AI. Write that note.",
-    after: "Your next assignment, letter_grade, is done. Before you hand it in, look back at how you got here:",
+    after: "Your next assignment, letter_grade, is done, and you are about to hand it in.",
     /* What happened on the next assignment, told back to the student from their own answers in Ask and
        Review, so the three lines have something definite to be about. Lines whose step the student has not
        done are left out. Nothing from the current assignment is told back: those tasks stay private. */
@@ -406,7 +406,8 @@ const SCENARIO = {
       /* One for each of review.after.decisions, in the same order, said to the student. */
       decided: ["You decided to keep it as it is.", "You decided to fix it yourself.", "You decided to ask the agent to fix it.", "You decided to throw it away and write it yourself."]
     },
-    now: "Your handout asks you to say how you used AI. Write it up in three lines. Your log on the right has the details.",
+    now: "Your handout asks you to say how you used AI. Write it up in three lines, from what you did:",
+    recapLabel: "What you did on letter_grade",
     /* Under the three lines, to think about and not to answer: one question per line, on what each line is
        for. No model reads the lines. */
     selfCheck: [

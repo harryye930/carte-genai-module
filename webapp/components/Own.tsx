@@ -4,7 +4,7 @@
    After it, on the next assignment: three lines written from the log, and the log to keep. No model is called. */
 import { logText } from "@/lib/log";
 import type { TextKey } from "@/lib/state";
-import { CopyButton, Exercise, Field, ForComparison, Head, Pause, S, Turn, usePractice } from "./ui";
+import { CopyButton, Exercise, Field, ForComparison, Head, Mine, Pause, S, Turn, usePractice } from "./ui";
 
 const STEMS = S.own.stems as { id: string; label: string; example: string; hint?: string }[];
 const RECAP = S.own.recap as { ask: string; agent: string; found: string; shown: string; decided: string[] };
@@ -32,11 +32,12 @@ export function OwnAfter() {
     <>
       <Head title="Hand in your next assignment" art="you-cheer">
         <p className="lead">{S.own.after}</p>
-        <Recap />
       </Head>
       <Exercise task="next" fold />
       <Turn>
         <p className="lead">{S.own.now}</p>
+        {/* What happened, right above the lines that say it: the disclosure is written from it. */}
+        <Mine label={S.own.recapLabel}><Recap /></Mine>
         {STEMS.map((stem) => <Field key={stem.id} name={("own_" + stem.id) as TextKey} label={stem.label + (stem.hint ? " (" + stem.hint + ")" : "")} rows={2} />)}
         {/* Both are about your current assignment, one click away and marked with it, so they are not mistaken for the next assignment. */}
         <ForComparison task="current" example title={S.own.example} art="b-note">
