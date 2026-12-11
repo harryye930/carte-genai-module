@@ -402,10 +402,9 @@ const SCENARIO = {
       { name: "Review", art: "icon-review", when: "When AI's code comes back", question: "What should this code do?" },
       { name: "Own", art: "icon-own", when: "When you hand it in", question: "What part of this is mine?" }
     ],
-    nextTime: "Next time nobody sets the pace. The three moments are your reminder.",
+    nextTime: "Next time try use the three moments are your reminder, and use your favourite chatbot more effectively!",
     keepLog: "Your log has what you did today. Copy it somewhere you will find it, if you have not yet.",
-    lookUp: "You are done. Look up: your facilitator will close the session.",
-    pace: "Look up."
+    pace: "Done with all three."
   },
 
   own: {

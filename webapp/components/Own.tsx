@@ -71,9 +71,9 @@ function Recap() {
   return <ul className="story">{lines.map((line) => <li key={line}>{line}</li>)}</ul>;
 }
 
-const DONE = S.done as { title: string; lead: string; habits: { name: string; art: ArtName; when: string; question: string }[]; nextTime: string; keepLog: string; lookUp: string };
+const DONE = S.done as { title: string; lead: string; habits: { name: string; art: ArtName; when: string; question: string }[]; nextTime: string; keepLog: string };
 
-/* After Finish: congratulations, the three moments to take away, and the log once more. */
+/* After Finish: congratulations, the three moments to take away, and the log once more. Nothing more to do. */
 export function Done() {
   const { a } = usePractice();
   return (
@@ -99,7 +99,6 @@ export function Done() {
         <p>{DONE.keepLog}</p>
         <div className="row"><CopyButton className="primary" label="Copy my log" text={() => logText(a)} /></div>
       </Turn>
-      <p className="pause">{DONE.lookUp}</p>
     </>
   );
 }
